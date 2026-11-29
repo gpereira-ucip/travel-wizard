@@ -33,7 +33,7 @@ Pedido de Gonzalo (9 nov 2026): «la mejor de todas» las apps de este tipo, par
 - [x] 25. Ítems patrocinados en la valija (protector solar, adaptador, seguro) con enlace a la marca. — v0.23
 - [x] 26. Medición propia y anónima de impresiones y clics por sponsor (sin cookies de terceros) con reporte exportable para el anunciante. — v0.24 (necesita: servidor propio para sumar los datos de todos los usuarios)
 - [x] 27. Enlaces de afiliado configurables (Booking, GetYourGuide, Skyscanner, Rentalcars, seguros, eSIM) desde un solo lugar. (v0.25)
-- [ ] 28. Comparador de seguros de viaje y eSIM como bloque comercial en Reservas.
+- [x] 28. Comparador de seguros de viaje y eSIM como bloque comercial en Reservas. (v0.27)
 - [ ] 29. Plan Premium: más viajes, IA ilimitada, bitácora exportable sin marca, viaje compartido; pantalla de planes.
 - [ ] 30. Límite gratuito amable (ej.: 3 viajes activos) con invitación a Premium.
 - [ ] 31. Código de descuento / cupón de lanzamiento.

@@ -393,6 +393,26 @@ kbd{display:inline-block;font-family:var(--sans);font-size:12px;font-weight:800;
 .spon p{margin:2px 0 0;font-size:13px;color:var(--muted)}
 .spon .cta{font-weight:800;font-size:12px;color:var(--teal-ink);margin-top:4px;display:inline-block}
 .sponbox{margin:18px 0}.sponbox .spon{margin:0}
+.cz .czh{display:flex;flex-direction:column;gap:2px;padding:14px 14px 10px}.cz .czh b{font-family:var(--serif,inherit);font-size:18px}
+.cz .seg{margin:0 14px 10px}.czuse button{display:flex;flex-direction:column;align-items:center;gap:1px}.czuse small{font-size:10.5px;font-weight:600}
+.czneed{display:flex;flex-wrap:wrap;gap:6px;padding:0 14px 10px}.czneed span{font-size:13px;background:var(--bg2);border-radius:999px;padding:5px 11px;color:var(--ink)}
+.cznote{margin:0 14px 10px!important;font-size:13px}.cznote a{color:var(--teal-ink);font-weight:700}
+.czhave{margin:0 14px 10px;padding:9px 12px;border-radius:12px;font-size:13px;background:color-mix(in srgb,var(--teal) 13%,transparent);color:var(--teal-ink)}
+.czlist{padding:0 14px}.czq{display:flex;gap:10px;align-items:flex-start;padding:12px;border:1px solid var(--line);border-radius:14px;margin-bottom:8px;background:var(--bg)}
+.czq.on{border-color:color-mix(in srgb,var(--teal) 60%,var(--line));box-shadow:inset 3px 0 0 var(--teal)}
+.czq b{font-size:14.5px}.czp{font-size:17px;font-weight:800;margin:2px 0 1px}.czacts{display:flex;flex-direction:column;align-items:flex-end;gap:6px;flex:none}
+.czacts .ib{border:0;background:none;font-size:16px;cursor:pointer;padding:2px 4px}
+.czmed{font-weight:700;color:var(--ink);margin-bottom:2px}
+.czwarn{margin-top:6px;font-size:12.5px;color:var(--coral-ink);font-weight:600}
+.tag.czbest{background:color-mix(in srgb,var(--gold) 24%,transparent);color:var(--gold-ink)}.tag.czok{background:color-mix(in srgb,var(--teal) 16%,transparent);color:var(--teal-ink)}
+.czempty{padding:14px;border:1.5px dashed var(--line);border-radius:14px;font-size:13.5px;color:var(--muted);margin-bottom:8px}
+.czbtns{padding:4px 14px 10px;gap:8px;flex-wrap:wrap}.czbtns a{display:inline-flex;align-items:center;gap:6px;padding:8px 12px;border-radius:999px;border:1px solid var(--line);text-decoration:none;color:var(--ink);font-weight:700;font-size:13px}
+.czoff{position:relative;margin:0 14px 10px;padding:14px;border-radius:14px;background:linear-gradient(135deg,color-mix(in srgb,var(--gold) 14%,var(--card)),var(--card));border:1px solid color-mix(in srgb,var(--gold) 45%,var(--line))}
+.czoff .sl,.czhouse .sl{position:absolute;top:8px;right:12px;font-size:10.5px;font-weight:800;letter-spacing:1.2px;text-transform:uppercase;color:var(--muted)}.czoff b{display:block;padding-right:80px}
+.czhouse{position:relative;display:block;width:calc(100% - 28px);margin:0 14px 10px;padding:26px 14px 12px;border-radius:14px;border:1px dashed color-mix(in srgb,var(--gold) 55%,var(--line));background:none;font:inherit;font-size:13px;text-align:left;color:var(--ink);cursor:pointer}
+.czsrc{margin:0 14px 12px;font-size:12px;color:var(--muted)}
+.cztips{margin:0 14px 8px;font-size:13px}.cztips summary{cursor:pointer;font-weight:700;padding:6px 0;color:var(--ink)}.cztips ul{margin:4px 0 6px;padding-left:18px;color:var(--ink)}.cztips li{margin:3px 0}
+
 .sponwhy{background:none;border:0;padding:6px 4px 2px;font:inherit;font-size:12px;font-weight:700;color:var(--muted);cursor:pointer;text-decoration:underline;text-underline-offset:2px;min-height:32px}
 .sponwhy:hover{color:var(--ink)}
 .sponwhyt{margin:2px 4px 0;font-size:12.5px;line-height:1.45;color:var(--muted);background:var(--bg2);border:1px solid var(--line);border-radius:12px;padding:9px 11px}
@@ -627,7 +647,7 @@ body.touring{overflow:hidden}
    Un solo archivo. Funciona con conexión (fotos, clima y lugares en vivo),
    dentro de Claude (itinerario armado por Claude) o en modo básico.
    ========================================================= */
-const VERSION = '0.26';
+const VERSION = '0.27';
 const $ = (s, r=document) => r.querySelector(s);
 const $$ = (s, r=document) => [...r.querySelectorAll(s)];
 const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
@@ -745,6 +765,7 @@ function affTableHTML(){ const o=affLoad();
 
 /* Novedades por versión (mejora 1) */
 const NEWS = [
+  ['0.27','29 nov 2026',['En Reservas, «Seguro y datos»: un comparador de seguros de viaje y eSIM. Te muestra lo que necesita tu viaje (días, viajeros, si pasa por Schengen y cuántos datos vas a usar) y compara las cotizaciones que cargues.','Marca cuál sale menos por persona y día, cuál cubre más y si una eSIM te queda corta. Con «Elegir» queda guardada en Reservas y en el presupuesto.','Las ofertas de marcas aparecen siempre como «Patrocinado». Travel Wizard no cotiza ni vende seguros: los precios los cargás vos o los informa cada marca.']],
   ['0.26','28 nov 2026',['Botón «📲 Instalar la app»: en la portada y arriba a la derecha. En Android abre el aviso de instalación del navegador; si no está disponible (o en iPhone), te muestra los pasos.','La brújula de la portada ahora se puede tocar: repite el efecto de apertura y abre una brújula grande con tus coordenadas abajo y los puntos cardinales orientados al norte real (con el sensor del celular).','Desde la brújula podés copiar tus coordenadas o verlas en el mapa. Tu ubicación no se guarda ni sale del teléfono.']],
   ['0.25','28 nov 2026',['Enlaces de afiliado desde un solo lugar: hoteles (Booking), excursiones (GetYourGuide), vuelos (Skyscanner), autos (Rentalcars), seguros y eSIM se configuran juntos y llevan el código solos, también en los viajes que ya tenías.','En Reservas aparece «Para el viaje», con el alquiler de autos (y el seguro y la eSIM cuando haya empresa).','Transparencia: cuando un enlace es de afiliado, Reservas lo avisa («puede recibir una comisión, sin costo extra para vos»). En «Para marcas» se ve el estado de cada programa y cuántos clics recibió.']],
   ['0.24','27 nov 2026',['Medición propia de los avisos: la app cuenta cuántas veces se vio cada espacio patrocinado (con al menos la mitad a la vista durante un segundo) y cuántas veces se tocó, por lugar y por día.','Sin cookies, sin identificadores y sin nombres: solo números por aviso, lugar y día, guardados en tu teléfono.','En «Para marcas» → «Medición» está el reporte de cada anunciante (vistas, clics y porcentaje de clics), para descargar en CSV o JSON.']],
@@ -789,7 +810,7 @@ function applyAccent(k){
   document.documentElement.classList.toggle('acc', !!a); document.documentElement.dataset.acc = a?k:'clasico';
 }
 function accVars(t){ const a=accOf(t&&t.accent); if(!a) return ''; const [n,n2,g,g2]=a.v; return `--night:${n};--night2:${n2};--gold:${g};--gold2:${g2};--tacc:${g};`; }
-const ROADMAP = {total:200, done:[1,2,3,4,5,6,7,8,9,10,11,12,13,14,15,16,17,18,19,20,21,22,23,24,25,26,27]};
+const ROADMAP = {total:200, done:[1,2,3,4,5,6,7,8,9,10,11,12,13,14,15,16,17,18,19,20,21,22,23,24,25,26,27,28]};
 const BK = {
   vuelo:{e:'✈️',l:'Vuelo'}, tren:{e:'🚆',l:'Tren'}, bus:{e:'🚌',l:'Micro / bus'}, barco:{e:'⛴️',l:'Barco / ferry'},
   hotel:{e:'🏨',l:'Hotel'}, airbnb:{e:'🏠',l:'Airbnb / depto'}, auto:{e:'🚗',l:'Alquiler de auto'},
@@ -1973,15 +1994,140 @@ function renderBookings(){
       <a target="_blank" rel="noopener" href="https://www.google.com/travel/flights?q=${encodeURIComponent(`vuelos de ${f} a ${to} el ${d}`)}">✈️ Vuelos</a>
       ${affLink('skyscanner','reservas',{from:f,to,date:d})}
       <a target="_blank" rel="noopener" href="https://www.rome2rio.com/map/${encodeURIComponent(f)}/${encodeURIComponent(to)}">🚆 Tren · micro · auto</a></div>`).join('')}<div style="height:6px"></div></div>`:''}
-    ${(()=>{ const intl=isIntl(t), p={q:t.stops[0].name, a:t.start, b:date, adults, kids}; const ls=['rentalcars','seguro','esim'].filter(k=>intl||!AFFILIATES[k].intl).map(k=>affLink(k,'reservas',p)).filter(Boolean);
+    ${cmpHTML(t)}
+    ${(()=>{ const intl=isIntl(t), p={q:t.stops[0].name, a:t.start, b:date, adults, kids}; const ls=['rentalcars'].filter(k=>intl||!AFFILIATES[k].intl).map(k=>affLink(k,'reservas',p)).filter(Boolean);
       return ls.length?`<div class="card" style="margin-bottom:10px" id="bkMore"><div style="padding:12px 14px 0"><b>Para el viaje</b></div><div class="links">${ls.join('')}</div></div>`:''; })()}
     <div class="srcnote">Los enlaces abren búsquedas con tus fechas y viajeros ya cargados.${affAny()?' '+AFF_NOTE:''}</div>`;
   $('#addBk').onclick=()=>bookingModal();
   $('#mailBk').onclick=importMailModal;
+  wireCmp(B);
   if($('#esMail')){ $('#esMail').onclick=()=>importMailModal(); $('#esAdd').onclick=()=>bookingModal(); }
   $$('[data-edit]',B).forEach(b=>b.onclick=()=>bookingModal(t.bookings.find(x=>x.id===b.dataset.edit)));
   $$('[data-del]',B).forEach(b=>b.onclick=()=>confirmModal('¿Borrar esta reserva?','',()=>{ const x=t.bookings.find(y=>y.id===b.dataset.del); if(x) dropFile(x.fileId, x.id); t.bookings=t.bookings.filter(y=>y.id!==b.dataset.del); saveCur(); renderTrip(); }));
   $$('[data-open]',B).forEach(b=>b.onclick=async()=>{ const x=t.bookings.find(y=>y.id===b.dataset.open); try{ const f=await idb.get(x.fileId); if(!f) throw 0; viewFile(f, x.fileName); }catch(e){ toast('No encontré el adjunto en este dispositivo'); } });
+}
+
+/* ---------- comparador de seguros de viaje y eSIM (mejora 28) ----------
+   Bloque comercial en Reservas con dos pestañas. Muestra lo que necesita el viaje (días, viajeros, si pasa por Schengen, datos estimados),
+   compara las cotizaciones que carga el usuario (campo nuevo opcional t.cmp = {seguro:[], esim:[], use, tab}) por precio por persona y día
+   o por GB, suma las ofertas de marcas (SPONSORS con where:['comparador'] y cmp:'seguro'|'esim'; opcionales plan, price (número), cur,
+   med y mcur (cobertura médica), gb (0 = ilimitado), days (validez), perks:[...]) SIEMPRE marcadas «Patrocinado», y el enlace de
+   afiliado de AFFILIATES.seguro / AFFILIATES.esim. «Elegir» lo guarda en Reservas. Nunca se inventan precios ni requisitos. */
+const SCHENGEN=new Set('AT BE BG CH CZ DE DK EE ES FI FR GR HR HU IS IT LI LT LU LV MT NL NO PL PT RO SE SI SK'.split(' '));
+const SCHENGEN_URL='https://home-affairs.ec.europa.eu/policies/schengen/schengen-visas_en';
+const ESIM_USE={poco:{l:'Poco',d:'mapas y mensajes',gb:.5},normal:{l:'Normal',d:'+ redes y fotos',gb:1},mucho:{l:'Mucho',d:'+ videos y videollamadas',gb:2}};
+const INS_PERKS=[['pre','Preexistencias'],['dep','Deportes y aventura'],['can','Cancelación del viaje'],['eq','Equipaje']];
+const CMP_TIPS={
+  seguro:['Cobertura médica total y si tiene deducible (lo que pagás vos primero).','Si cubre enfermedades preexistentes y la edad de cada viajero.','Deportes o actividades que pensás hacer (nieve, buceo, trekking).','Cancelación del viaje, demoras y pérdida de equipaje.','Asistencia 24 h en castellano y cómo se pide (app, WhatsApp, teléfono).'],
+  esim:['Que tu celular acepte eSIM: marcá *#06# y fijate si aparece un número «EID».','Que cubra todos los países del viaje y la validez alcance para todos los días.','Si incluye llamadas o un número local, o solo datos.','Si se puede recargar desde el celular si te quedás sin datos.','Instalala antes de salir, con wifi, y activala al llegar.']};
+function cmpOf(t){ const c=t.cmp=(t.cmp&&typeof t.cmp==='object')?t.cmp:{}; if(!Array.isArray(c.seguro)) c.seguro=[]; if(!Array.isArray(c.esim)) c.esim=[];
+  if(!ESIM_USE[c.use]) c.use='normal'; if(c.tab!=='esim') c.tab='seguro'; return c; }
+function tripDays(t){ return t.end?Math.max(1,D.diff(t.start,t.end)+1):Math.max(1,t.stops.reduce((a,s)=>a+s.nights,0)+1); }
+/* null = no sabemos (origen o destinos sin país): se muestra todo */
+function cmpIntl(t){ return t.origin&&t.origin.cc&&t.stops.every(s=>s.cc)?!!isIntl(t):null; }
+const cmpSchengen=t=>t.stops.some(s=>SCHENGEN.has((s.cc||'').toUpperCase()));
+const money=(c,n)=>`${c} ${(+n||0).toLocaleString('es-AR',{maximumFractionDigits:n<100?2:0})}`;
+function cmpBest(t,kind){ const c=cmpOf(t), days=tripDays(t), n=Math.max(1,t.travelers.length), cu=t.budget.cur, out={};
+  if(kind==='seguro'){
+    c.seguro.forEach(q=>{ q._pd=q.price?q.price/(days*n):null; q._low=SCHENGEN&&cmpSchengen(t)&&q.mcur==='EUR'&&q.med&&q.med<30000; });
+    const same=c.seguro.filter(q=>q._pd&&q.cur===cu); if(same.length>1){ out.cheap=same.reduce((a,b)=>b._pd<a._pd?b:a).id; }
+    const meds=c.seguro.filter(q=>q.med); if(meds.length>1&&new Set(meds.map(q=>q.mcur)).size===1){ const m=meds.reduce((a,b)=>b.med>a.med?b:a); if(meds.some(q=>q.med<m.med)) out.cover=m.id; }
+  } else {
+    const need=days*ESIM_USE[c.use].gb;
+    c.esim.forEach(q=>{ q._pg=q.price&&q.gb?q.price/q.gb:null; q._short=!!q.gb&&q.gb<need; q._brief=!!q.days&&q.days<days; });
+    const ok=c.esim.filter(q=>q.price&&q.cur===cu&&!q._short&&!q._brief); if(ok.length>1||(ok.length===1&&c.esim.length>1)) out.best=ok.reduce((a,b)=>b.price<a.price?b:a).id;
+  }
+  return out; }
+function cmpRow(t,kind,q,best){ const days=tripDays(t), n=Math.max(1,t.travelers.length), cu=t.budget.cur;
+  const tags=[]; let warn='';
+  if(kind==='seguro'){
+    if(best.cheap===q.id) tags.push('<span class="tag czbest">💲 Más barato</span>'); if(best.cover===q.id) tags.push('<span class="tag czbest">🩺 Más cobertura</span>');
+    INS_PERKS.forEach(([k,l])=>{ if(q[k]) tags.push(`<span class="tag">✓ ${l}</span>`); });
+    if(q._low) warn='⚠️ Cubre menos de €30.000 en gastos médicos: si tramitás visa Schengen, piden al menos eso.';
+  } else {
+    if(best.best===q.id) tags.push('<span class="tag czbest">⭐ Mejor opción</span>');
+    if(q._short) warn=`⚠️ Te puede quedar corto: calculamos unos ${fmtGB(days*ESIM_USE[cmpOf(t).use].gb)} para tu uso.`;
+    if(q._brief) warn+=(warn?' ':'⚠️ ')+`Dura ${q.days} días y el viaje tiene ${days}.`;
+  }
+  const other=q.price&&q.cur!==cu?`<span class="small muted"> · en ${esc(q.cur)}, no se compara con ${esc(cu)}</span>`:'';
+  const unit=kind==='seguro'?(q._pd?`${money(q.cur,q._pd)} por persona y día`:''):(q.gb?`${fmtGB(q.gb)}${q.days?' · '+q.days+' días':''}${q._pg?' · '+money(q.cur,q._pg)+' por GB':''}`:`Ilimitado${q.days?' · '+q.days+' días':''}`);
+  return `<div class="czq ${q.bk?'on':''}" data-cq="${q.id}"><div class="grow"><b>${esc(q.co)}${q.plan?` <span class="muted">· ${esc(q.plan)}</span>`:''}</b>
+    <div class="czp">${q.price?money(q.cur,q.price):'Sin precio'}</div>${kind==='seguro'&&q.med?`<div class="small czmed">🩺 Cobertura médica ${money(q.mcur,q.med)}</div>`:''}
+    <div class="small muted">${unit}${other}${kind==='seguro'&&q.price&&!other?` · ${days} días × ${n} viajero${n>1?'s':''}`:''}</div>
+    ${tags.length?`<div class="tags" style="margin-top:6px">${tags.join('')}</div>`:''}${warn?`<div class="czwarn">${warn}</div>`:''}
+    ${q.spon?`<div class="small muted" style="margin-top:4px">Datos informados por ${esc(q.spon)} (patrocinado).</div>`:''}</div>
+    <div class="czacts">${q.bk?`<span class="tag czok">✓ Elegido</span>`:`<button class="btn sm" data-cpick="${q.id}">Elegir</button>`}<button class="ib" data-cedit="${q.id}" aria-label="Editar">✏️</button><button class="ib" data-cdel="${q.id}" aria-label="Borrar">🗑️</button></div></div>`; }
+const fmtGB=g=>g<1?`${Math.round(g*1000)} MB`:`${(+g).toLocaleString('es-AR',{maximumFractionDigits:1})} GB`;
+function cmpOffers(kind){ return activeSponsors('comparador').filter(x=>x.s.cmp===kind); }
+function cmpHTML(t){
+  const c=cmpOf(t), intl=cmpIntl(t), tabs=intl===false?['seguro']:['seguro','esim']; if(!tabs.includes(c.tab)) c.tab='seguro';
+  const k=c.tab, days=tripDays(t), n=Math.max(1,t.travelers.length), best=cmpBest(t,k), list=c[k];
+  const mayores=t.travelers.filter(x=>x.age==='mayor').length, nk=t.travelers.filter(x=>x.age==='nino'||x.age==='bebe').length;
+  const have=(t.bookings||[]).find(b=>k==='seguro'?b.type==='seguro':/\besim\b|chip|datos m[oó]viles/i.test((b.title||'')+' '+(b.notes||'')));
+  const offers=cmpOffers(k).filter(x=>!list.some(q=>q.sid===x.s.id));
+  const aff=AFFILIATES[k].intl&&intl===false?'':affLink(k,'reservas',{q:t.stops.map(s=>s.country||s.name).filter((v,i,a)=>a.indexOf(v)===i).join(', '),a:t.start,b:t.end||t.start,adults:t.travelers.filter(x=>['adulto','mayor','adolescente'].includes(x.age)).length||1,kids:nk},`${AFFILIATES[k].e} Cotizar en ${esc(AFFILIATES[k].name||'')}`);
+  const need=k==='seguro'
+    ? `<div class="czneed"><span>📅 <b>${days}</b> días</span><span>👥 <b>${n}</b> viajero${n>1?'s':''}${mayores?` · ${mayores} mayor${mayores>1?'es':''} de 65`:''}${nk?` · ${nk} chico${nk>1?'s':''}`:''}</span>${intl===false?'<span>🇦🇷 Viaje dentro del país</span>':''}</div>
+       ${cmpSchengen(t)?`<div class="note cznote">🇪🇺 El viaje pasa por el espacio Schengen. Si necesitás visa, el seguro tiene que cubrir al menos €30.000 en gastos médicos; aunque no la necesites, conviene viajar con uno. <a href="${SCHENGEN_URL}" target="_blank" rel="noopener">Confirmalo en el sitio oficial</a>.</div>`:''}
+       ${mayores?`<div class="small muted" style="margin:0 14px 8px">Con mayores de 65, preguntá si hay tope de edad o recargo.</div>`:''}`
+    : `<div class="czneed"><span>📅 <b>${days}</b> días</span><span>📶 unos <b>${fmtGB(days*ESIM_USE[c.use].gb)}</b> por celular</span></div>
+       <div class="seg czuse" role="group" aria-label="Cuánto usás los datos">${Object.entries(ESIM_USE).map(([u,v])=>`<button type="button" data-cuse="${u}" aria-pressed="${c.use===u}">${v.l}<small>${v.d}</small></button>`).join('')}</div>
+       <div class="small muted" style="margin:6px 14px 8px">Cálculo orientativo: ${ESIM_USE[c.use].gb<1?'medio GB':ESIM_USE[c.use].gb+' GB'} por día por celular.</div>`;
+  return `<div class="card cz" id="bkCmp" style="margin-bottom:10px">
+    <div class="czh"><b>🛡️ Seguro y 📶 datos</b><span class="small muted">Compará antes de contratar</span></div>
+    ${tabs.length>1?`<div class="seg cztabs" role="tablist">${tabs.map(x=>`<button type="button" role="tab" data-ctab="${x}" aria-pressed="${k===x}" aria-selected="${k===x}">${x==='seguro'?'🛡️ Seguro de viaje':'📶 eSIM'}</button>`).join('')}</div>`:''}
+    ${have?`<div class="czhave">✓ Ya tenés cargado en Reservas: <b>${esc(have.title||BK[have.type].l)}</b></div>`:''}
+    ${need}
+    ${offers.map(({s,why})=>`<div class="czoff" data-adid="${esc(s.id)}" data-adplace="comparador"><span class="sl">Patrocinado</span><div class="grow"><b>${esc(s.emoji||'')} ${esc(s.brand||'')}${s.plan?` · ${esc(s.plan)}`:''}</b>
+      <div class="small muted">${esc(s.text||'')}${s.price?` · desde ${money(s.cur||t.budget.cur,s.price)}`:''}${k==='seguro'&&s.med?` · cobertura ${money(s.mcur||'USD',s.med)}`:''}${k==='esim'&&s.gb!=null?` · ${s.gb?fmtGB(s.gb):'ilimitado'}${s.days?' · '+s.days+' días':''}`:''}</div>
+      <div class="row" style="margin-top:8px;gap:8px"><a class="btn sm" href="${esc(s.url)}" target="_blank" rel="noopener sponsored" data-spon="${esc(s.id)}">${esc(s.cta||'Ver oferta')}</a><button class="btn sm ghost" data-recadd="1" data-coff="${esc(s.id)}">＋ Comparar</button></div>${sponWhy(why)}</div></div>`).join('')}
+    <div class="czlist">${list.length?list.map(q=>cmpRow(t,k,q,best)).join(''):`<div class="czempty">${k==='seguro'?'Pedí dos o tres cotizaciones y cargalas acá: te digo cuál sale menos por persona y día y cuál cubre más.':'Cargá dos o tres planes de eSIM: te digo cuál alcanza para tus días y tu uso al mejor precio.'}</div>`}</div>
+    <div class="row czbtns"><button class="btn dark sm" id="cmpAdd">＋ Cargar una cotización</button>${aff}</div>
+    ${!offers.length&&!cmpOffers(k).length?`<button class="czhouse" data-house="1" data-adid="house" data-adplace="comparador"><span class="sl">Espacio disponible</span>${k==='seguro'?'¿Sos aseguradora o asistencia al viajero? Aparecé acá.':'¿Vendés eSIM? Aparecé acá, cuando eligen datos.'}</button>`:''}
+    <details class="cztips"><summary>Qué mirar antes de contratar</summary><ul>${CMP_TIPS[k].map(x=>`<li>${esc(x)}</li>`).join('')}</ul></details>
+    <div class="czsrc">Los precios los cargás vos o los informa cada marca: Travel Wizard no cotiza ni vende seguros.</div></div>`;
+}
+function cmpRedraw(){ const el=$('#bkCmp'); if(!el) return; el.outerHTML=cmpHTML(cur); wireCmp($('#tabBody')); }
+function wireCmp(B){ const el=$('#bkCmp',B); if(!el) return; const t=cur, c=cmpOf(t);
+  $$('[data-ctab]',el).forEach(b=>b.onclick=()=>{ c.tab=b.dataset.ctab; saveCur(); cmpRedraw(); });
+  $$('[data-cuse]',el).forEach(b=>b.onclick=()=>{ c.use=b.dataset.cuse; saveCur(); cmpRedraw(); });
+  $('#cmpAdd',el).onclick=()=>cmpModal(c.tab);
+  $$('[data-cedit]',el).forEach(b=>b.onclick=()=>cmpModal(c.tab,c[c.tab].find(q=>q.id===b.dataset.cedit)));
+  $$('[data-cdel]',el).forEach(b=>b.onclick=()=>confirmModal('¿Borrar esta cotización?','Si ya la elegiste, la reserva sigue en tu lista.',()=>{ c[c.tab]=c[c.tab].filter(q=>q.id!==b.dataset.cdel); saveCur(); cmpRedraw(); }));
+  $$('[data-cpick]',el).forEach(b=>b.onclick=()=>cmpPick(c.tab,b.dataset.cpick));
+  $$('[data-coff]',el).forEach(b=>b.onclick=()=>{ const s=SPONSORS.find(x=>x.id===b.dataset.coff); if(!s) return; const num=v=>typeof v==='number'?v:priceNum(v);
+    c[c.tab].push({id:uid(), sid:s.id, spon:s.brand||'', co:s.brand||'', plan:s.plan||'', price:num(s.price)||0, cur:s.cur||t.budget.cur, med:num(s.med)||0, mcur:s.mcur||'USD', gb:s.gb!=null?num(s.gb):0, days:num(s.days)||0, ...Object.fromEntries((s.perks||[]).map(p=>[p,true]))});
+    saveCur(); cmpRedraw(); toast('Sumada a la comparación'); });
+  wireSponsors(el); }
+function cmpPick(kind,id){ const t=cur, c=cmpOf(t), q=c[kind].find(x=>x.id===id); if(!q) return; t.bookings=t.bookings||[];
+  const prev=c[kind].find(x=>x.bk&&x.id!==id); let b=prev&&t.bookings.find(x=>x.id===prev.bk);
+  if(prev) delete prev.bk;
+  const days=tripDays(t), same=q.cur===t.budget.cur;
+  const notes=[kind==='seguro'?`Cubre del ${D.nice(t.start,{day:'numeric',month:'short'})} al ${D.nice(t.end||t.start,{day:'numeric',month:'short'})}`:`Validez ${q.days||days} días`,
+    kind==='seguro'&&q.med?`cobertura médica ${money(q.mcur,q.med)}`:'', kind==='esim'?(q.gb?fmtGB(q.gb):'datos ilimitados'):'',
+    q.price&&!same?`precio ${money(q.cur,q.price)}`:'', 'Elegido en el comparador'].filter(Boolean).join(' · ');
+  const data={type:kind==='seguro'?'seguro':'otro', title:kind==='seguro'?[q.co,q.plan].filter(Boolean).join(' · '):`eSIM ${q.co}${q.plan?' · '+q.plan:''}`,
+    date:t.start, endDate:kind==='seguro'?(t.end||''):'', price:q.price&&same?String(q.price):'', cur:t.budget.cur, notes, cmp:kind};
+  if(b) Object.assign(b,data); else { b={id:uid(), ...data}; t.bookings.push(b); }
+  q.bk=b.id; saveCur(); renderTrip(); scheduleNotifs(t); toast(kind==='seguro'?'Seguro guardado en Reservas':'eSIM guardada en Reservas'); }
+function cmpModal(kind,q){ const t=cur, c=cmpOf(t), isNew=!q; q=q?{...q}:{id:uid(), cur:t.budget.cur, mcur:'USD'};
+  const curs=[...new Set([t.budget.cur,'USD','ARS','EUR',q.cur,q.mcur].filter(Boolean))], opt=(v)=>curs.map(x=>`<option ${x===v?'selected':''}>${esc(x)}</option>`).join('');
+  openModal(`<h3>${isNew?'Nueva cotización':'Editar cotización'} · ${kind==='seguro'?'🛡️ seguro':'📶 eSIM'}</h3>
+    <div class="field"><label>Empresa</label><input class="inp" id="cq_co" value="${esc(q.co||'')}" placeholder="${kind==='seguro'?'Ej.: la asistencia que te cotizó':'Ej.: la empresa de la eSIM'}"></div>
+    <div class="field"><label>Plan (opcional)</label><input class="inp" id="cq_plan" value="${esc(q.plan||'')}"></div>
+    <div class="g2"><div class="field"><label>Precio total${kind==='seguro'?' (todo el grupo)':''}</label><input class="inp" id="cq_price" inputmode="decimal" value="${q.price||''}"></div><div class="field"><label>Moneda</label><select class="inp" id="cq_cur">${opt(q.cur)}</select></div></div>
+    ${kind==='seguro'?`<div class="g2"><div class="field"><label>Cobertura médica</label><input class="inp" id="cq_med" inputmode="decimal" value="${q.med||''}" placeholder="Ej.: 60000"></div><div class="field"><label>Moneda</label><select class="inp" id="cq_mcur">${opt(q.mcur)}</select></div></div>
+      <div class="field"><label>Incluye</label><div class="chips">${INS_PERKS.map(([k,l])=>`<button type="button" class="chip ${q[k]?'on':''}" data-cpk="${k}" aria-pressed="${!!q[k]}">${l}</button>`).join('')}</div></div>`
+    :`<div class="g2"><div class="field"><label>Datos (GB)</label><input class="inp" id="cq_gb" inputmode="decimal" value="${q.gb||''}" placeholder="Vacío = ilimitado"></div><div class="field"><label>Validez (días)</label><input class="inp" id="cq_days" inputmode="numeric" value="${q.days||''}"></div></div>`}
+    <div class="row"><button class="btn ghost" data-close>Cancelar</button><button class="btn dark grow" id="cq_ok">Guardar</button></div>`);
+  $$('[data-cpk]').forEach(b=>b.onclick=()=>{ const on=!b.classList.contains('on'); b.classList.toggle('on',on); b.setAttribute('aria-pressed',String(on)); });
+  $('#cq_ok').onclick=()=>{ const co=$('#cq_co').value.trim(); if(!co){ $('#cq_co').focus(); toast('Poné el nombre de la empresa'); return; }
+    Object.assign(q,{co, plan:$('#cq_plan').value.trim(), price:priceNum($('#cq_price').value), cur:$('#cq_cur').value});
+    if(kind==='seguro'){ q.med=priceNum($('#cq_med').value); q.mcur=$('#cq_mcur').value; $$('[data-cpk]').forEach(b=>q[b.dataset.cpk]=b.classList.contains('on')); }
+    else { q.gb=parseFloat(String($('#cq_gb').value).replace(',','.'))||0; q.days=parseInt($('#cq_days').value)||0; }
+    ['_pd','_low','_pg','_short','_brief'].forEach(k=>delete q[k]);
+    const i=c[kind].findIndex(x=>x.id===q.id); if(i>=0) c[kind][i]=q; else c[kind].push(q);
+    saveCur(); closeModal(); cmpRedraw(); };
 }
 /* ---------- importar reservas desde el mail ---------- */
 function priceNum(v){ let x=String(v??'').replace(/[^\d.,]/g,''); if(!x) return 0;
@@ -2538,7 +2684,7 @@ function activeSponsors(where){
 function pickSponsor(list){ const w=list.map(x=>x.score*x.score); let r=Math.random()*w.reduce((a,b)=>a+b,0); for(let i=0;i<list.length;i++){ r-=w[i]; if(r<0) return list[i]; } return list[0]; }
 /* Texto del aviso propio según el viaje: «Mostrate a familias con chicos que viajan a Italia en marzo». */
 function houseCopy(where,seg){
-  const base={home:'Llegá a familias y viajeros justo cuando planifican.',reservas:'Seguros, eSIM, traslados: aparecé cuando reservan.',valijas:'Tu producto en la lista de la valija, en el momento justo.',alertas:'Tu marca en la previa del viaje.'}[where]||'';
+  const base={home:'Llegá a familias y viajeros justo cuando planifican.',reservas:'Seguros, eSIM, traslados: aparecé cuando reservan.',comparador:'Aparecé en el comparador de seguros y eSIM.',valijas:'Tu producto en la lista de la valija, en el momento justo.',alertas:'Tu marca en la previa del viaje.'}[where]||'';
   if(!seg) return base;
   const dest=seg.countries.length===1?seg.countries[0]:seg.cities.length===1?seg.cities[0]:seg.countries.length?seg.countries.slice(0,2).join(' y '):seg.cities.slice(0,2).join(' y ');
   const verb={home:'Mostrate a',reservas:'Llegá a',valijas:'Tu producto para',alertas:'Acompañá a'}[where]||'Llegá a';
@@ -2667,7 +2813,7 @@ function wirePackSpons(root){
    AD_ENDPOINT vacío = nada sale del teléfono. Si algún día hay servidor propio, se le mandan solo los contadores nuevos del día (sendBeacon).
    tw.adstats = {v:1, since:'YYYY-MM-DD', s:{[id]:{brand, title, p:{[lugar]:{imp,clk,add,hide}}, d:{['YYYY-MM-DD']:{imp,clk}}}}} */
 const AD_ENDPOINT=''; // necesita: servidor propio que sume los contadores de todos los usuarios
-const AD_PLACES={home:'Inicio',itinerario:'Itinerario',reservas:'Reservas',valijas:'Valijas (tarjeta)',valija:'Valija (al lado del ítem)',alertas:'Alertas'};
+const AD_PLACES={home:'Inicio',itinerario:'Itinerario',reservas:'Reservas',comparador:'Comparador de seguro y eSIM',valijas:'Valijas (tarjeta)',valija:'Valija (al lado del ítem)',alertas:'Alertas'};
 const AD_EV=['imp','clk','add','hide'];
 let AD_PEND=[]; const AD_SEEN=new Map(); let adIO=null;
 function adLoad(){ try{ const o=JSON.parse(localStorage.getItem('tw.adstats')||'null'); if(o&&o.v===1&&o.s) return o; }catch(e){} return {v:1, since:D.today(), s:{}}; }

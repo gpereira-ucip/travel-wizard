@@ -640,7 +640,7 @@ with sync_playwright() as p:
     h=pg.get_attribute('#tabBody a[data-aff=booking]','href'); assert 'booking.com/searchresults' in h and 'aid=' not in h, h
     assert pg.get_attribute('#tabBody a[data-aff=booking]','rel')=='noopener' and 'comisión' not in pg.inner_text('#tabBody'), 'sin código: enlace común y sin aviso'
     assert not pg.query_selector('#tabBody a[data-aff=skyscanner]') and pg.query_selector('#bkMore a[data-aff=rentalcars]'), 'autos sí, Skyscanner solo con código'
-    assert not pg.query_selector('#bkMore a[data-aff=seguro]'), 'seguro sin empresa no aparece'
+    assert not pg.query_selector('#tabBody a[data-aff=seguro]'), 'seguro sin empresa no aparece'
     pg.evaluate("""AFFILIATES.booking.id='TEST123'; AFFILIATES.skyscanner.id='SKY9'; AFFILIATES.getyourguide.id='GYG7';
       Object.assign(AFFILIATES.seguro,{name:'Seguros Prueba',tpl:'https://seguros.example.com/cotizar?destino={q}&desde={a}&hasta={b}',param:'ref',id:'TW'}); renderBookings()""")
     pg.wait_for_timeout(300)
@@ -648,8 +648,8 @@ with sync_playwright() as p:
     assert 'sponsored' in pg.get_attribute('#tabBody a[data-aff=booking]','rel') and 'comisión, sin costo extra' in pg.inner_text('#tabBody .srcnote')
     assert 'associateid=SKY9' in pg.get_attribute('#tabBody a[data-aff=skyscanner]','href')
     if pg.evaluate('!!isIntl(cur)'):
-        hs=pg.get_attribute('#bkMore a[data-aff=seguro]','href'); assert 'ref=TW' in hs and 'destino=' in hs and 'desde=' in hs, hs
-    else: assert not pg.query_selector('#bkMore a[data-aff=seguro]'), 'seguro solo en viajes internacionales'
+        hs=pg.get_attribute('#bkCmp a[data-aff=seguro]','href'); assert 'ref=TW' in hs and 'destino=' in hs and 'desde=' in hs, hs
+    elif pg.evaluate('cmpIntl(cur)===false'): assert not pg.query_selector('#tabBody a[data-aff=seguro]'), 'seguro solo en viajes internacionales'
     assert pg.get_attribute('#tabBody a[data-aff=airbnb]','rel')=='noopener', 'Airbnb sin programa: nunca sponsored'
     assert 'partner_id=GYG7' in pg.evaluate("affAttrs('https://www.getyourguide.com/s/?q=Praga%20tour','itinerario')"), 'URLs guardadas suman el código al mostrarse'
     assert 'data-aff' not in pg.evaluate("affAttrs('https://es.wikipedia.org/wiki/Praga','itinerario')")
@@ -688,5 +688,69 @@ with sync_playwright() as p:
     pg.evaluate("document.documentElement.setAttribute('data-theme','dark')"); pg.wait_for_timeout(200); pg.screenshot(path=f'shots/{mode}_34compassDark.png'); pg.evaluate("setTheme('light')")
     print('scrollWidthBrujula', pg.evaluate('document.documentElement.scrollWidth')); assert pg.evaluate('document.documentElement.scrollWidth')==390
     pg.click('.modal [data-close]'); pg.wait_for_timeout(300); assert not pg.query_selector('#cmpRose')
+
+    # v0.27 (mejora 28): comparador de seguros de viaje y eSIM en Reservas
+    pg.click('#goHome'); pg.wait_for_timeout(500); pg.click('.tripcard'); pg.wait_for_selector('.thero'); pg.click('.tab[data-t=reservas]'); pg.wait_for_timeout(400)
+    pg.evaluate("Object.assign(AFFILIATES.seguro,{name:'',tpl:'',param:'',id:''}); cur.bookings=(cur.bookings||[]).filter(b=>b.type!=='seguro'); delete cur.cmp; saveCur(); renderBookings()"); pg.wait_for_timeout(300)
+    assert pg.query_selector('#bkCmp') and pg.query_selector('#bkCmp .czempty'), 'comparador vacío'
+    days=pg.evaluate('tripDays(cur)'); n=pg.evaluate('cur.travelers.length'); intl=pg.evaluate('cmpIntl(cur)')
+    assert f'{days} días' in pg.inner_text('#bkCmp .czneed'), pg.inner_text('#bkCmp .czneed')
+    assert pg.query_selector('#bkCmp .czhouse[data-adid=house][data-adplace=comparador]'), 'espacio propio sin sponsors'
+    if pg.evaluate('cmpSchengen(cur)'): assert 'Schengen' in pg.inner_text('#bkCmp') and pg.query_selector('#bkCmp a[href*="home-affairs.ec.europa.eu"]'), 'aviso Schengen con enlace oficial'
+    def addq(co,price,cur_=None,med=None,mcur=None,perks=(),gb=None,dd=None):
+        pg.click('#cmpAdd'); pg.wait_for_timeout(200); pg.fill('#cq_co',co); pg.fill('#cq_price',price)
+        if cur_: pg.select_option('#cq_cur',cur_)
+        if med is not None: pg.fill('#cq_med',med)
+        if mcur: pg.select_option('#cq_mcur',mcur)
+        for k in perks: pg.click(f'[data-cpk={k}]')
+        if gb is not None: pg.fill('#cq_gb',gb)
+        if dd is not None: pg.fill('#cq_days',dd)
+        pg.click('#cq_ok'); pg.wait_for_timeout(250)
+    bc=pg.evaluate('cur.budget.cur')
+    pg.click('#cmpAdd'); pg.wait_for_timeout(200); pg.click('#cq_ok'); pg.wait_for_timeout(200); assert pg.query_selector('#cq_co'), 'sin empresa no guarda'; pg.click('.modal [data-close]'); pg.wait_for_timeout(200)
+    addq('Asistencia Uno','300',bc,'60000','USD',('pre',)); addq('Asistencia Dos','450',bc,'150000','USD',('pre','dep','eq')); addq('Asistencia Tres','20000','ARS' if bc!='ARS' else 'EUR','25000','EUR')
+    rows=pg.query_selector_all('#bkCmp .czq'); assert len(rows)==3
+    t1=pg.inner_text('#bkCmp .czq >> nth=0'); t2=pg.inner_text('#bkCmp .czq >> nth=1'); t3=pg.inner_text('#bkCmp .czq >> nth=2')
+    assert 'Más barato' in t1 and 'Más cobertura' not in t1 and 'Más cobertura' not in t2, (t1,t2)
+    pd=round(300/(days*n),2); assert 'por persona y día' in t1 and 'Preexistencias' in t1, t1
+    assert 'no se compara' in t3 and 'Más barato' not in t3, t3
+    if pg.evaluate('cmpSchengen(cur)'): assert 'menos de €30.000' in t3, t3
+    pg.query_selector('#bkCmp').scroll_into_view_if_needed(); pg.screenshot(path=f'shots/{mode}_35cmpSeguro.png'); aa(pg,'comparador de seguros')
+    pg.click('#bkCmp [data-cpick] >> nth=0'); pg.wait_for_timeout(400)
+    bk=pg.evaluate("cur.bookings.filter(b=>b.cmp==='seguro')"); assert len(bk)==1 and bk[0]['type']=='seguro' and bk[0]['title']=='Asistencia Uno' and bk[0]['price']=='300', bk
+    assert 'Ya tenés cargado' in pg.inner_text('#bkCmp') and 'Elegido' in pg.inner_text('#bkCmp .czq.on'), 'elegido'
+    assert 'Asistencia Uno' in pg.inner_text('#tabBody .list'), 'aparece en la lista de reservas'
+    pg.click('#bkCmp [data-cpick] >> nth=0'); pg.wait_for_timeout(400)
+    bk=pg.evaluate("cur.bookings.filter(b=>b.cmp==='seguro')"); assert len(bk)==1 and bk[0]['title']=='Asistencia Dos', ('elegir otra reemplaza la misma reserva', bk)
+    pg.click('#bkCmp [data-cedit] >> nth=0'); pg.wait_for_timeout(200); assert pg.input_value('#cq_co')=='Asistencia Uno'; pg.fill('#cq_plan','Plan Europa'); pg.click('#cq_ok'); pg.wait_for_timeout(250)
+    assert 'Plan Europa' in pg.inner_text('#bkCmp .czq >> nth=0')
+    pg.click('#bkCmp [data-cdel] >> nth=2'); pg.wait_for_timeout(200); pg.click('#cfOk'); pg.wait_for_timeout(300); assert len(pg.query_selector_all('#bkCmp .czq'))==2
+    pg.reload(); pg.wait_for_timeout(900)
+    if not pg.query_selector('#bkCmp'): pg.click('.tripcard'); pg.wait_for_selector('.thero'); pg.click('.tab[data-t=reservas]'); pg.wait_for_timeout(400)
+    assert len(pg.query_selector_all('#bkCmp .czq'))==2, 'las cotizaciones quedan guardadas'
+    if intl is not False:
+        pg.click('#bkCmp [data-ctab=esim]'); pg.wait_for_timeout(300)
+        assert pg.query_selector('#bkCmp [data-cuse=normal][aria-pressed=true]') and pg.query_selector('#bkCmp .czempty')
+        need=days*1
+        addq('eSIM Corta','10',bc,gb=str(max(1,need-3)),dd=str(days)); addq('eSIM Justa','25',bc,gb=str(need+2),dd=str(days+5)); addq('eSIM Breve','12',bc,gb=str(need+5),dd=str(max(1,days-2)))
+        e1=pg.inner_text('#bkCmp .czq >> nth=0'); e2=pg.inner_text('#bkCmp .czq >> nth=1'); e3=pg.inner_text('#bkCmp .czq >> nth=2')
+        assert 'quedar corto' in e1 and 'Mejor opción' in e2 and 'Dura' in e3 and 'Mejor opción' not in e1+e3, (e1,e2,e3)
+        pg.click('#bkCmp [data-cuse=poco]'); pg.wait_for_timeout(250); assert 'quedar corto' not in pg.inner_text('#bkCmp .czq >> nth=0'), 'uso poco: ya alcanza'
+        pg.click('#bkCmp [data-cuse=normal]'); pg.wait_for_timeout(250)
+        pg.query_selector('#bkCmp').scroll_into_view_if_needed(); pg.screenshot(path=f'shots/{mode}_36cmpEsim.png'); aa(pg,'comparador de eSIM')
+        pg.click('#bkCmp [data-cpick] >> nth=1'); pg.wait_for_timeout(400)
+        bk=pg.evaluate("cur.bookings.filter(b=>b.cmp==='esim')"); assert len(bk)==1 and bk[0]['title']=='eSIM eSIM Justa' and bk[0]['type']=='otro', bk
+        assert pg.evaluate('cur.cmp.tab')=='esim'
+    # oferta patrocinada desde SPONSORS (catálogo de prueba)
+    pg.evaluate("""SPONSORS.length=0; SPONSORS.push({id:'tcmp', brand:'Asistencia Patro', plan:'Global', text:'Asistencia 24 h', url:'https://example.com/seg', where:['comparador'], cmp:'seguro', price:200, cur:cur.budget.cur, med:100000, mcur:'USD', perks:['pre']}); cur.cmp.tab='seguro'; renderBookings()"""); pg.wait_for_timeout(300)
+    off=pg.inner_text('#bkCmp .czoff'); assert 'patrocinado' in off.lower() and 'Asistencia Patro' in off and '¿Por qué veo esto?' in off, off
+    assert pg.get_attribute('#bkCmp .czoff a[data-spon]','rel')=='noopener sponsored' and not pg.query_selector('#bkCmp .czhouse')
+    pg.click('#bkCmp [data-coff=tcmp]'); pg.wait_for_timeout(300)
+    assert not pg.query_selector('#bkCmp .czoff'), 'ya sumada a la comparación'
+    q=pg.inner_text('#bkCmp .czlist'); assert 'Asistencia Patro' in q and 'informados por Asistencia Patro (patrocinado)' in q, q
+    st=json.loads(pg.evaluate("localStorage.getItem('tw.adstats')") or '{}'); assert st and st['s']['tcmp']['p']['comparador'].get('add')==1, st
+    pg.evaluate("document.documentElement.setAttribute('data-theme','dark')"); pg.wait_for_timeout(200); pg.query_selector('#bkCmp').screenshot(path=f'shots/{mode}_35cmpDark.png'); aa(pg,'comparador oscuro'); pg.evaluate("setTheme('light')")
+    pg.evaluate("SPONSORS.length=0")
+    print('scrollWidthComparador', pg.evaluate('document.documentElement.scrollWidth')); assert pg.evaluate('document.documentElement.scrollWidth')==390
     print('ERRORS',errs)
     b.close()
