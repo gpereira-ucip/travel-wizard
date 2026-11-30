@@ -751,6 +751,33 @@ with sync_playwright() as p:
     st=json.loads(pg.evaluate("localStorage.getItem('tw.adstats')") or '{}'); assert st and st['s']['tcmp']['p']['comparador'].get('add')==1, st
     pg.evaluate("document.documentElement.setAttribute('data-theme','dark')"); pg.wait_for_timeout(200); pg.query_selector('#bkCmp').screenshot(path=f'shots/{mode}_35cmpDark.png'); aa(pg,'comparador oscuro'); pg.evaluate("setTheme('light')")
     pg.evaluate("SPONSORS.length=0")
+    # v0.28 (mejora 29): pantalla de Planes
+    pg.evaluate("renderHome()"); pg.wait_for_timeout(400); pg.click('#goPlans'); pg.wait_for_timeout(500)
+    assert pg.evaluate('location.hash')=='#/planes' and len(pg.query_selector_all('.plan'))==2
+    assert 'tu plan' in pg.inner_text('#planFree').lower() and 'Precio a definir' in pg.inner_text('#plPrice') and pg.evaluate('isPremium()')==False
+    assert len(pg.query_selector_all('.pltab tbody tr'))==pg.evaluate('PLAN_FEATS.length') and 'próximamente' in pg.inner_text('.pltab').lower()
+    assert 'Viaje compartido' not in pg.inner_text('#planFree') and 'Viaje compartido' in pg.inner_text('#planPre')
+    pg.screenshot(path=f'shots/{mode}_37plans.png', full_page=True); aa(pg,'planes')
+    pg.click('#plWait'); pg.wait_for_timeout(300)
+    assert json.loads(pg.evaluate("localStorage.getItem('tw.plan')"))['wait'] and pg.get_attribute('#plWait','aria-pressed')=='true' and 'Anotado' in pg.inner_text('#plCta')
+    pg.evaluate("PLANS.premium.month=5; PLANS.premium.year=48; PLAN_BILL='year'; renderPlans()"); pg.wait_for_timeout(300)
+    pr=pg.inner_text('#plPrice'); assert 'USD 48' in pr and 'por año' in pr and 'USD 4 por mes' in pr, pr
+    pg.click('[data-bill=month]'); pg.wait_for_timeout(200); pr=pg.inner_text('#plPrice'); assert 'USD 5' in pr and 'por mes' in pr, pr
+    pg.query_selector('#planPre').screenshot(path=f'shots/{mode}_37planPre.png')
+    pg.evaluate("setTheme('dark')"); pg.wait_for_timeout(300); pg.screenshot(path=f'shots/{mode}_37plansDark.png'); pg.evaluate("setTheme('light')")
+    pg.evaluate("PLANS.premium.month=null; PLANS.premium.year=null; PLAN_BILL='year'")
+    pg.reload(); pg.wait_for_timeout(800); assert pg.query_selector('#plansPg') and pg.get_attribute('#plWait','aria-pressed')=='true', 'la ruta y el aviso sobreviven al recargar'
+    pg.click('#plWait'); pg.wait_for_timeout(200); assert not json.loads(pg.evaluate("localStorage.getItem('tw.plan')"))['wait']
+    pg.go_back(); pg.wait_for_timeout(500); assert not pg.query_selector('#plansPg'), 'atrás sale de planes'
+    pg.evaluate("renderHome()"); pg.wait_for_timeout(300); pg.click('#goSet'); pg.wait_for_timeout(300)
+    assert 'Gratis' in pg.inner_text('.setplan'); pg.click('#setPlan'); pg.wait_for_timeout(700)
+    assert pg.query_selector('#plansPg') and not pg.query_selector('.modal') and pg.evaluate('location.hash')=='#/planes', 'Ajustes → Ver planes'
+    pg.go_back(); pg.wait_for_timeout(600); assert not pg.query_selector('#plansPg'), 'atrás desde planes (vía ajustes)'
+    pg.evaluate("openSearch()"); pg.wait_for_timeout(300); pg.fill('#sq','premium'); pg.wait_for_timeout(400)
+    assert 'Planes' in pg.inner_text('#sOut'), 'buscador encuentra Planes'
+    pg.evaluate("closeModal()"); pg.wait_for_timeout(300)
+    pg.evaluate("renderPlans()"); pg.wait_for_timeout(300)
+    print('scrollWidthPlanes', pg.evaluate('document.documentElement.scrollWidth')); assert pg.evaluate('document.documentElement.scrollWidth')==390
     print('scrollWidthComparador', pg.evaluate('document.documentElement.scrollWidth')); assert pg.evaluate('document.documentElement.scrollWidth')==390
     print('ERRORS',errs)
     b.close()

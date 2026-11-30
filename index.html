@@ -440,6 +440,43 @@ kbd{display:inline-block;font-family:var(--sans);font-size:12px;font-weight:800;
 .sbtn svg{width:16px;height:16px;flex:none}
 .sbtn .sbl{display:none}
 .sbtn.ibtn{padding:0 9px}
+/* planes (mejora 29) */
+.plbill{max-width:300px;margin:6px auto 14px}
+.plans{display:grid;grid-template-columns:1fr;gap:12px}
+.plan{position:relative;padding:20px 18px 18px;border-radius:var(--r3);background:var(--card);border:1px solid var(--line);box-shadow:var(--sh1);display:flex;flex-direction:column}
+.plan.pre{border:2px solid var(--gold);box-shadow:var(--sh2);background:linear-gradient(180deg,color-mix(in srgb,var(--gold) 10%,var(--card)),var(--card) 55%)}
+.plan .pltag{position:absolute;top:-11px;right:16px;font-size:11px;font-weight:800;letter-spacing:.7px;text-transform:uppercase;padding:4px 10px;border-radius:20px;background:var(--night);color:#fff}
+[data-theme=dark] .plan .pltag{background:var(--gold);color:#1b1b1b}
+.plan .pltag.mine{left:16px;right:auto;background:var(--bg2);color:var(--ink);border:1px solid var(--line)}
+.plan h3{font-family:var(--serif);font-size:30px;font-weight:600;margin:4px 0 2px}
+.plan .plsub{color:var(--muted);font-size:13.5px;margin:0 0 10px}
+.plprice{font-family:var(--serif);font-size:40px;line-height:1;font-weight:600;margin:6px 0 2px}
+.plprice small{font-family:var(--sans);font-size:13px;font-weight:600;color:var(--muted);margin-left:4px}
+.plprice.tbd{font-size:26px}
+.plnote{font-size:12.5px;color:var(--muted);margin:2px 0 12px;min-height:18px}
+.plan ul{list-style:none;margin:0 0 14px;padding:0;flex:1}
+.plan li{display:flex;gap:9px;align-items:flex-start;font-size:14px;padding:6px 0;border-top:1px dashed var(--line)}
+.plan li:first-child{border-top:0}
+.plan li .ck{flex:none;width:20px;height:20px;border-radius:50%;display:grid;place-items:center;font-size:11px;font-weight:800;background:color-mix(in srgb,var(--teal) 18%,transparent);color:var(--teal-ink)}
+.plan li .ck.no{background:var(--bg2);color:var(--muted)}
+.plan li small{display:block;color:var(--muted);font-size:12px}
+.plwait{font-size:13px;color:var(--teal-ink);font-weight:700;text-align:center;margin:8px 0 0}
+.soonp{display:inline-block;font-size:10.5px;font-weight:800;letter-spacing:.5px;text-transform:uppercase;padding:2px 7px;border-radius:10px;background:var(--bg2);color:var(--gold-ink);border:1px solid var(--line);vertical-align:1px;white-space:nowrap}
+.soonp.ok{color:var(--teal-ink)}
+.pltab{width:100%;border-collapse:collapse;font-size:13.5px}
+.pltab th{font-size:11px;letter-spacing:.6px;text-transform:uppercase;color:var(--muted);font-weight:800;padding:6px 4px;border-bottom:1px solid var(--line);text-align:center}
+.pltab th:first-child{text-align:left}
+.pltab td{padding:9px 4px;border-bottom:1px dashed var(--line);vertical-align:top;text-align:center}
+.pltab td:first-child{text-align:left}
+.pltab tr:last-child td{border-bottom:0}
+.pltab td.y{color:var(--teal-ink);font-weight:800}.pltab td.n{color:var(--muted)}
+.pltab td small{font-size:12px;line-height:1.3;display:block}
+.plfaq details{border-top:1px solid var(--line);padding:10px 0}.plfaq details:first-child{border-top:0}
+.plfaq summary{font-weight:700;cursor:pointer;min-height:32px;display:flex;align-items:center}
+.plfaq p{margin:6px 0 0;color:var(--muted)!important;font-size:14px!important}
+.setplan{display:flex;align-items:center;gap:10px;justify-content:space-between;background:var(--bg2);border:1px solid var(--line);border-radius:14px;padding:10px 12px}
+.setplan b{font-size:15px}
+@media (min-width:640px){.plans{grid-template-columns:1fr 1fr}}
 /* ajustes (mejora 20) */
 .setr{margin:0 0 16px}
 .setr .sh{display:block;font-size:12px;font-weight:700;text-transform:uppercase;letter-spacing:.8px;color:var(--muted);margin-bottom:6px}
@@ -647,7 +684,7 @@ body.touring{overflow:hidden}
    Un solo archivo. Funciona con conexión (fotos, clima y lugares en vivo),
    dentro de Claude (itinerario armado por Claude) o en modo básico.
    ========================================================= */
-const VERSION = '0.27';
+const VERSION = '0.28';
 const $ = (s, r=document) => r.querySelector(s);
 const $$ = (s, r=document) => [...r.querySelectorAll(s)];
 const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
@@ -719,6 +756,27 @@ const IDEAS = [
    Mientras no haya sponsors activos se muestra un aviso propio «Tu marca acá». */
 const SPONSORS = [];
 const CONTACT_EMAIL = ''; // contacto comercial: lo define Gonzalo
+/* Planes (mejora 29). Precios y enlace de pago los define Gonzalo: con month/year en null se muestra «Precio a definir»
+   y el botón pasa a «Avisame cuando esté». checkout = link de pago (Mercado Pago, Stripe…), necesita cuenta y servidor que confirme el pago.
+   free.trips = viajes activos del plan gratuito (se aplica en la mejora 30; hoy no limita nada). */
+const PLANS = {
+  free:{name:'Gratis', trips:3},
+  premium:{name:'Premium', month:null, year:null, cur:'USD', checkout:''}
+};
+/* [ícono, qué, en Gratis (true/false/texto), en Premium, 'ok' ya funciona | 'soon' llega más adelante] */
+const PLAN_FEATS = [
+  ['🧭','Asistente, itinerario día por día, mapas y clima',true,true,'ok'],
+  ['🎫','Reservas desde el mail o PDF, alertas y calendario',true,true,'ok'],
+  ['🧳','Valijas por persona, presupuesto, frases y costumbres',true,true,'ok'],
+  ['🗂️','Viajes activos al mismo tiempo','Hasta '+PLANS.free.trips,'Sin límite','soon'],
+  ['✨','Itinerario armado con IA','Dentro de Claude','Sin límite, también en la web','soon'],
+  ['📖','Bitácora exportable para imprimir o compartir','Con la marca Travel Wizard','Sin marca, con tu portada','soon'],
+  ['👨‍👩‍👧','Viaje compartido: todos ven y tildan',false,'Con tu familia o tu grupo','soon']
+];
+let PLAN_BILL='year';
+function planGet(){ try{ const p=JSON.parse(localStorage.getItem('tw.plan')||'null'); if(p&&typeof p==='object') return {tier:p.tier==='premium'?'premium':'free', wait:p.wait||null}; }catch(e){} return {tier:'free', wait:null}; }
+function planSave(p){ try{ localStorage.setItem('tw.plan', JSON.stringify(p)); }catch(e){} }
+function isPremium(){ return planGet().tier==='premium'; }
 
 /* Enlaces de afiliado (mejora 27): TODOS los enlaces comerciales de la app salen de acá.
    Cada programa: name, e (emoji), l (texto del botón), tpl (URL con {q} {a} {b} {adults} {kids} {from} {to} {date}; se reemplazan ya codificados),
@@ -765,6 +823,7 @@ function affTableHTML(){ const o=affLoad();
 
 /* Novedades por versión (mejora 1) */
 const NEWS = [
+  ['0.28','30 nov 2026',['Pantalla de Planes: Gratis y Premium lado a lado, con precio mensual o anual, qué incluye cada uno y qué está disponible hoy o llega pronto (más viajes, itinerario con IA sin límite, bitácora sin marca, viaje compartido).','«Avisame cuando esté»: dejás anotado que te interesa Premium y lo ves marcado al volver.','Se llega desde «Planes» al pie del inicio, desde Ajustes («Tu plan») y desde el buscador. Lo que ya usás sigue igual y gratis.']],
   ['0.27','29 nov 2026',['En Reservas, «Seguro y datos»: un comparador de seguros de viaje y eSIM. Te muestra lo que necesita tu viaje (días, viajeros, si pasa por Schengen y cuántos datos vas a usar) y compara las cotizaciones que cargues.','Marca cuál sale menos por persona y día, cuál cubre más y si una eSIM te queda corta. Con «Elegir» queda guardada en Reservas y en el presupuesto.','Las ofertas de marcas aparecen siempre como «Patrocinado». Travel Wizard no cotiza ni vende seguros: los precios los cargás vos o los informa cada marca.']],
   ['0.26','28 nov 2026',['Botón «📲 Instalar la app»: en la portada y arriba a la derecha. En Android abre el aviso de instalación del navegador; si no está disponible (o en iPhone), te muestra los pasos.','La brújula de la portada ahora se puede tocar: repite el efecto de apertura y abre una brújula grande con tus coordenadas abajo y los puntos cardinales orientados al norte real (con el sensor del celular).','Desde la brújula podés copiar tus coordenadas o verlas en el mapa. Tu ubicación no se guarda ni sale del teléfono.']],
   ['0.25','28 nov 2026',['Enlaces de afiliado desde un solo lugar: hoteles (Booking), excursiones (GetYourGuide), vuelos (Skyscanner), autos (Rentalcars), seguros y eSIM se configuran juntos y llevan el código solos, también en los viajes que ya tenías.','En Reservas aparece «Para el viaje», con el alquiler de autos (y el seguro y la eSIM cuando haya empresa).','Transparencia: cuando un enlace es de afiliado, Reservas lo avisa («puede recibir una comisión, sin costo extra para vos»). En «Para marcas» se ve el estado de cada programa y cuántos clics recibió.']],
@@ -810,7 +869,7 @@ function applyAccent(k){
   document.documentElement.classList.toggle('acc', !!a); document.documentElement.dataset.acc = a?k:'clasico';
 }
 function accVars(t){ const a=accOf(t&&t.accent); if(!a) return ''; const [n,n2,g,g2]=a.v; return `--night:${n};--night2:${n2};--gold:${g};--gold2:${g2};--tacc:${g};`; }
-const ROADMAP = {total:200, done:[1,2,3,4,5,6,7,8,9,10,11,12,13,14,15,16,17,18,19,20,21,22,23,24,25,26,27,28]};
+const ROADMAP = {total:200, done:[1,2,3,4,5,6,7,8,9,10,11,12,13,14,15,16,17,18,19,20,21,22,23,24,25,26,27,28,29]};
 const BK = {
   vuelo:{e:'✈️',l:'Vuelo'}, tren:{e:'🚆',l:'Tren'}, bus:{e:'🚌',l:'Micro / bus'}, barco:{e:'⛴️',l:'Barco / ferry'},
   hotel:{e:'🏨',l:'Hotel'}, airbnb:{e:'🏠',l:'Airbnb / depto'}, auto:{e:'🚗',l:'Alquiler de auto'},
@@ -1420,7 +1479,7 @@ function renderHome(){
     <div class="ideas">${IDEAS.map((x,i)=>`<button class="idea" data-idea="${i}" style="background:${x.bg}"><span class="ie">${x.e}</span><i>${esc(x.tag)}</i><b>${esc(x.t)}</b><span>${esc(x.sub)}</span></button>`).join('')}</div>
     ${sponsorSlot('home')}
     <div class="toolbar"><button class="btn ghost sm" id="impBtn">⬆️ Importar viaje o copia (.json)</button><input type="file" id="impFile" accept=".json,application/json" class="hidden"></div>
-    <div class="foot">Travel Wizard · versión de prueba ${VERSION}<br>Creado por Gonzalo Gabriel Pereira<br><br><button class="linkbtn" id="goTour">¿Cómo funciona?</button> · <button class="linkbtn" id="goSet">Ajustes</button> · <span class="kbonly"><button class="linkbtn" id="goKeys">Atajos de teclado</button> · </span><button class="linkbtn" id="goNews">Novedades y hoja de ruta</button> · <button class="linkbtn" id="goBrands">Para marcas</button></div>
+    <div class="foot">Travel Wizard · versión de prueba ${VERSION}<br>Creado por Gonzalo Gabriel Pereira<br><br><button class="linkbtn" id="goTour">¿Cómo funciona?</button> · <button class="linkbtn" id="goSet">Ajustes</button> · <span class="kbonly"><button class="linkbtn" id="goKeys">Atajos de teclado</button> · </span><button class="linkbtn" id="goNews">Novedades y hoja de ruta</button> · <button class="linkbtn" id="goPlans">Planes</button> · <button class="linkbtn" id="goBrands">Para marcas</button></div>
   </div>`;
   $('#newTrip').onclick = ()=>startWizard();
   const hl=$('.hero-logo'); if(hl){ hl.setAttribute('tabindex','0'); hl.setAttribute('role','button'); hl.setAttribute('aria-label','Abrir la brújula: tu ubicación y el norte');
@@ -1431,7 +1490,7 @@ function renderHome(){
   if($('#esNew')){ $('#esNew').onclick = ()=>startWizard(); $('#esIdeas').onclick = ()=>{ const el=$('.ideas'); el.scrollIntoView({behavior:motionOK()?'smooth':'auto', block:'center'}); el.classList.remove('pulse'); void el.offsetWidth; el.classList.add('pulse'); }; }
   if($('#nextFeat')) $('#nextFeat').onclick = ()=>openTrip($('#nextFeat').dataset.id);
   $$('[data-idea]').forEach(b=>b.onclick=()=>startWizard(IDEAS[+b.dataset.idea]));
-  $('#goNews').onclick = renderNews; $('#goBrands').onclick = renderBrands;
+  $('#goNews').onclick = renderNews; $('#goBrands').onclick = renderBrands; $('#goPlans').onclick = renderPlans;
   wireSponsors();
   $$('.tripcard').forEach(c=>c.onclick=()=>openTrip(c.dataset.id));
   $('#impBtn').onclick=()=>$('#impFile').click();
@@ -2465,6 +2524,7 @@ function searchIndex(){
   [['🗞️','Novedades y hoja de ruta','Qué cambió y cuántas de las 200 mejoras van','novedades version cambios',()=>renderNews()],
    ['✨','Nuevo viaje','Armá un viaje con el asistente','crear armar planificar',()=>startWizard()],
    ['🤝','Para marcas','Sponsors y publicidad en Travel Wizard','sponsor publicidad anunciar contacto',()=>renderBrands()],
+   ['★','Planes: Gratis y Premium','Qué incluye cada plan y qué llega pronto','planes premium gratis precio suscripcion pagar plan',()=>renderPlans()],
    ['🌓','Cambiar tema claro / oscuro','Modo noche o modo día','oscuro claro noche dia tema',()=>$('#themeBtn').click()],
    ['⚙️','Ajustes','Tema, moneda, °C/°F, km/millas, hora 24 h, borrar datos','ajustes configuracion preferencias moneda temperatura fahrenheit celsius millas kilometros hora 12 24 borrar datos copia',()=>openSettings()],
    ['⌨️','Atajos de teclado','Teclas para usar la app más rápido desde la compu','teclado teclas atajos shortcuts',()=>openKeys()]]
@@ -2935,6 +2995,64 @@ function renderBrands(){
   $$('[data-logo]').forEach(b=>b.onclick=()=>saveFile(`travel-wizard-${b.dataset.logo==='icon'?'icono':'logo-'+(b.dataset.logo==='light'?'claro':'oscuro')}.svg`, logoFile(b.dataset.logo), 'image/svg+xml'));
 }
 
+/* Planes: Gratis y Premium (mejora 29) */
+function planPriceHTML(){
+  const P=PLANS.premium, v=PLAN_BILL==='year'?P.year:P.month;
+  if(v==null) return `<div class="plprice tbd">Precio a definir</div><div class="plnote">Todavía no está a la venta.</div>`;
+  const per=PLAN_BILL==='year'?'por año':'por mes';
+  const note=PLAN_BILL==='year'&&P.month!=null&&P.year<P.month*12?`Equivale a ${P.cur} ${(P.year/12).toFixed(2).replace(/\.00$/,'')} por mes`:'';
+  return `<div class="plprice">${esc(P.cur)} ${esc(String(v))}<small>${per}</small></div><div class="plnote">${note}</div>`;
+}
+function planCtaHTML(pl){
+  const P=PLANS.premium;
+  if(pl.tier==='premium') return `<button class="btn block" disabled>Ya tenés Premium</button>`;
+  if(P.checkout) return `<a class="btn block" id="plBuy" href="${esc(P.checkout)}" target="_blank" rel="noopener">★ Pasar a Premium</a>`;
+  return pl.wait?`<button class="btn ghost block" id="plWait" aria-pressed="true">✓ Te avisamos cuando esté</button><p class="plwait">Anotado el ${esc(D.nice(pl.wait,{day:'numeric',month:'long'}))}. Tocá de nuevo para quitarlo.</p>`
+    :`<button class="btn block" id="plWait" aria-pressed="false">🔔 Avisame cuando esté</button>`;
+}
+function renderPlans(){
+  cur=null; document.body.classList.remove('intrip'); applyAccent(null); window.scrollTo(0,0);
+  const pl=planGet(), mine=pl.tier;
+  const li=(f,i)=>{ const v=f[i]; if(v===false) return '';
+    return `<li><span class="ck">✓</span><span>${esc(f[1])}${v===true?'':`<small>${esc(v)}</small>`}${f[4]==='soon'&&i===3?` <span class="soonp">Próximamente</span>`:''}</span></li>`; };
+  const cell=v=>v===true?'<td class="y" aria-label="Incluido">✓</td>':v===false?'<td class="n" aria-label="No incluido">—</td>':`<td><small>${esc(v)}</small></td>`;
+  app.innerHTML=`<section class="hero">${starsSVG()}<div class="wrap" style="position:relative"><div class="eyebrow">Planes</div><h1>Viajá liviano.<br><em>Premium, cuando quieras más.</em></h1><p>Todo lo que usás hoy sigue en el plan Gratis. Premium suma más viajes a la vez, el itinerario con IA sin límite, la bitácora sin marca y el viaje compartido con tu grupo.</p></div></section>
+  <div class="wrap doc" id="plansPg">
+    <div class="seg plbill" role="group" aria-label="Forma de pago">${[['month','Mensual'],['year','Anual']].map(([v,l])=>`<button type="button" data-bill="${v}" aria-pressed="${PLAN_BILL===v}">${l}</button>`).join('')}</div>
+    <div class="plans">
+      <div class="plan" id="planFree">${mine==='free'?'<span class="pltag mine">Tu plan</span>':''}<h3>Gratis</h3><p class="plsub">Para armar y vivir tus viajes.</p>
+        <div class="plprice">0<small>siempre</small></div><div class="plnote">Con espacios patrocinados, siempre señalados.</div>
+        <ul>${PLAN_FEATS.map(f=>li(f,2)).join('')}</ul>
+        <button class="btn ghost block" id="plFree">${mine==='free'?'Seguir con Gratis':'Volver a Gratis'}</button></div>
+      <div class="plan pre" id="planPre"><span class="pltag">${mine==='premium'?'Tu plan':'★ Recomendado'}</span><h3>Premium</h3><p class="plsub">Para quien viaja seguido o en grupo.</p>
+        <div id="plPrice">${planPriceHTML()}</div>
+        <ul>${PLAN_FEATS.map(f=>li(f,3)).join('')}</ul>
+        <div id="plCta">${planCtaHTML(pl)}</div></div>
+    </div>
+    <h2>Comparación</h2>
+    <div class="card"><table class="pltab"><thead><tr><th>Qué incluye</th><th>Gratis</th><th>Premium</th></tr></thead><tbody>
+      ${PLAN_FEATS.map(f=>`<tr><td>${f[0]} ${esc(f[1])}<br><span class="soonp ${f[4]==='ok'?'ok':''}">${f[4]==='ok'?'Ya está':'Próximamente'}</span></td>${cell(f[2])}${cell(f[3])}</tr>`).join('')}
+    </tbody></table></div>
+    <h2>Preguntas</h2>
+    <div class="card plfaq">
+      <details><summary>¿Lo que uso hoy deja de ser gratis?</summary><p>No. El asistente, el itinerario, las reservas, las alertas, las valijas y el presupuesto siguen en el plan Gratis.</p></details>
+      <details><summary>¿Dónde quedan mis viajes?</summary><p>En este teléfono o compu, como hasta ahora. Podés descargar una copia de todo desde ⚙️ Ajustes cuando quieras.</p></details>
+      <details><summary>¿Cuándo sale Premium?</summary><p>Se está armando. Las funciones marcadas «Próximamente» llegan de a una con las mejoras diarias; tocá «Avisame cuando esté» y lo vas a ver marcado acá.</p></details>
+      <details><summary>¿Qué pasa con la publicidad?</summary><p>Los espacios patrocinados se eligen por el contexto del viaje, sin datos personales, y siempre dicen «Patrocinado».</p></details>
+    </div>
+    <p class="small muted" style="text-align:center;margin:14px 0 0">Versión de prueba: los planes y precios todavía no están a la venta.</p>
+    <div class="toolbar"><button class="btn ghost" id="backHome">← Volver al inicio</button></div>
+    <div class="foot">Travel Wizard · ${VERSION}</div></div>`;
+  $('#backHome').onclick=renderHome;
+  $$('[data-bill]').forEach(b=>b.onclick=()=>{ if(PLAN_BILL===b.dataset.bill) return; PLAN_BILL=b.dataset.bill; $$('[data-bill]').forEach(x=>x.setAttribute('aria-pressed',String(x===b))); $('#plPrice').innerHTML=planPriceHTML(); });
+  $('#plFree').onclick=()=>{ if(planGet().tier==='free'){ renderHome(); return; } const p=planGet(); p.tier='free'; planSave(p); toast('Listo: estás en el plan Gratis'); renderPlans(); };
+  wirePlanCta();
+}
+function wirePlanCta(){
+  const w=$('#plWait'); if(!w) return;
+  w.onclick=()=>{ const p=planGet(); p.wait=p.wait?null:D.today(); planSave(p); toast(p.wait?'Anotado: te avisamos acá cuando salga Premium':'Listo, sacamos el aviso'); $('#plCta').innerHTML=planCtaHTML(p); wirePlanCta(); const n=$('#plWait'); if(n) n.focus(); };
+}
+
 /* Novedades y hoja de ruta (mejora 1) */
 function renderNews(){
   cur=null; document.body.classList.remove('intrip'); applyAccent(null); window.scrollTo(0,0);
@@ -2989,6 +3107,7 @@ function openSettings(){
     <div class="setr"><span class="sh">Distancias</span>${segH('dist',[['km','Kilómetros'],['mi','Millas']])}</div>
     <div class="setr"><span class="sh">Formato de hora</span>${segH('clock',[['24','24 h · 15:30'],['12','12 h · 3:30 p. m.']])}</div>
     ${isStandalone()?'':`<div class="setr"><span class="sh">App en el teléfono</span><button class="btn ghost block" id="setInst">📲 Instalar Travel Wizard</button><div class="hint">Queda con su ícono en la pantalla de inicio y se abre como una app, a pantalla completa.</div></div>`}
+    <div class="setr"><span class="sh">Tu plan</span><div class="setplan"><span><b>${isPremium()?'★ Premium':'Gratis'}</b>${planGet().wait&&!isPremium()?'<br><span class="small muted">Te avisamos cuando salga Premium</span>':''}</span><button class="btn sm ghost" id="setPlan">Ver planes</button></div></div>
     <hr class="setsep">
     <div class="setr"><span class="sh">Tus datos</span>
       <button class="btn ghost block" id="setBak">💾 Descargar una copia de todo (.json)</button>
@@ -2998,6 +3117,7 @@ function openSettings(){
     <button class="btn block" data-close>Listo</button>`);
   const m=$('.modal'); if(m) m.classList.add('setm');
   if($('#setInst')) $('#setInst').onclick=doInstall;
+  $('#setPlan').onclick=()=>{ closeModal(); setTimeout(renderPlans,0); };
   $$('.seg[data-pref]').forEach(g=>$$('button',g).forEach(b=>b.onclick=()=>{ const k=g.dataset.pref, v=b.dataset.v; if(PREFS[k]===v) return;
     $$('button',g).forEach(x=>x.setAttribute('aria-pressed', String(x===b)));
     if(k==='theme'){ setTheme(v); return; }
@@ -3100,6 +3220,7 @@ function route(){
       else { const chg=!cur||cur.id!==t.id; cur=t; tab=TABS.includes(m.tab)?m.tab:'plan'; renderTrip(); if(chg) scheduleNotifs(cur); } }
     else if(h==='#/novedades') renderNews();
     else if(h==='#/marcas') renderBrands();
+    else if(h==='#/planes') renderPlans();
     else { cur=null; renderHome(); }
   }finally{ NAV.routing=false; }
   if(NAV.view&&hereHash()!==NAV.view){ const st=hstate(); navTry(()=>history.replaceState({tw:1, prev:st.prev}, '', NAV.view)); }
@@ -3117,6 +3238,7 @@ addEventListener('popstate',()=>{
   renderTrip=w(renderTrip,()=>'#/viaje/'+encodeURIComponent(cur.id)+'/'+tab);
   renderNews=w(renderNews,()=>'#/novedades');
   renderBrands=w(renderBrands,()=>'#/marcas');
+  renderPlans=w(renderPlans,()=>'#/planes');
   const om=openModal, os=openSearch;
   openModal=function(){ const r=om.apply(this,arguments); navOverlay(); return r; };
   openSearch=function(){ const r=os.apply(this,arguments); navOverlay(); return r; }; }
@@ -3171,7 +3293,8 @@ function motionAfter(key){
   renderWizard=w(renderWizard,()=>'#/nuevo/'+(wz?wz.step:0));
   renderTrip=w(renderTrip,()=>'#/viaje/'+encodeURIComponent(cur.id)+'/'+tab);
   renderNews=w(renderNews,()=>'#/novedades');
-  renderBrands=w(renderBrands,()=>'#/marcas'); }
+  renderBrands=w(renderBrands,()=>'#/marcas');
+  renderPlans=w(renderPlans,()=>'#/planes'); }
 
 /* ---------- inicio ---------- */
 /* Botón «Instalar la app» (pedido de Gonzalo, 28/11/2026). Android/Chrome: usa el aviso propio del navegador (beforeinstallprompt).

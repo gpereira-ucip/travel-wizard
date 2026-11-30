@@ -34,7 +34,7 @@ Pedido de Gonzalo (9 nov 2026): «la mejor de todas» las apps de este tipo, par
 - [x] 26. Medición propia y anónima de impresiones y clics por sponsor (sin cookies de terceros) con reporte exportable para el anunciante. — v0.24 (necesita: servidor propio para sumar los datos de todos los usuarios)
 - [x] 27. Enlaces de afiliado configurables (Booking, GetYourGuide, Skyscanner, Rentalcars, seguros, eSIM) desde un solo lugar. (v0.25)
 - [x] 28. Comparador de seguros de viaje y eSIM como bloque comercial en Reservas. (v0.27)
-- [ ] 29. Plan Premium: más viajes, IA ilimitada, bitácora exportable sin marca, viaje compartido; pantalla de planes.
+- [x] 29. Plan Premium: más viajes, IA ilimitada, bitácora exportable sin marca, viaje compartido; pantalla de planes. *(v0.28: pantalla de Planes con Gratis/Premium, mensual/anual, comparación y «Avisame cuando esté»; necesita: precios, pasarela de pago y servidor que confirme el pago; las funciones Premium llegan con sus mejoras)*
 - [ ] 30. Límite gratuito amable (ej.: 3 viajes activos) con invitación a Premium.
 - [ ] 31. Código de descuento / cupón de lanzamiento.
 - [ ] 32. Programa «Invitá a un amigo» con enlace propio.
