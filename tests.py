@@ -778,6 +778,47 @@ with sync_playwright() as p:
     pg.evaluate("closeModal()"); pg.wait_for_timeout(300)
     pg.evaluate("renderPlans()"); pg.wait_for_timeout(300)
     print('scrollWidthPlanes', pg.evaluate('document.documentElement.scrollWidth')); assert pg.evaluate('document.documentElement.scrollWidth')==390
+    # v0.29 (mejora 30): límite gratuito amable (3 viajes activos) con invitación a Premium
+    pg.evaluate("""(()=>{ const base=JSON.parse(JSON.stringify(trips.find(t=>t.days&&t.days.length)||trips[0])); const keep=JSON.stringify(trips); window.__keep=keep;
+      trips.length=0; const mk=(n,off)=>{ const c=JSON.parse(JSON.stringify(base)); c.id=uid(); c.name=n; c.start=D.add(D.today(),off); delete c.archived; delete c.end; return c; };
+      trips.push(mk('Viaje Uno',10), mk('Viaje Dos',40), mk('Pasado',-90)); saveTrips(); const p=planGet(); p.tier='free'; planSave(p); renderHome(); })()""")
+    pg.wait_for_timeout(400)
+    assert '2 de 3 viajes activos' in pg.inner_text('.plmeter'), pg.inner_text('.plmeter')
+    pg.click('#newTrip'); pg.wait_for_timeout(400); assert not pg.query_selector('.lim') and pg.evaluate('location.hash').startswith('#/nuevo'), 'con lugar no hay aviso'
+    pg.evaluate("trips.push(Object.assign(JSON.parse(JSON.stringify(trips[0])),{id:uid(),name:'Viaje Tres',start:D.add(D.today(),70),end:undefined})); saveTrips(); renderHome()"); pg.wait_for_timeout(400)
+    assert 'Llegaste a los 3' in pg.inner_text('.plmeter') and pg.query_selector('.plmeter.full')
+    pg.query_selector('.plmeter').screenshot(path=f'shots/{mode}_38meter.png')
+    pg.click('#newTrip'); pg.wait_for_timeout(400)
+    assert pg.query_selector('.lim') and 'Ya tenés 3 viajes en marcha' in pg.inner_text('.lim') and len(pg.query_selector_all('[data-arch]'))==3, 'aviso al tope'
+    assert 'Pasado' not in pg.inner_text('.limlist') and pg.query_selector('#limGo') and 'versión de prueba' in pg.inner_text('#limGo')
+    assert pg.get_attribute('.modal .sheet','role')=='dialog'
+    pg.screenshot(path=f'shots/{mode}_38limit.png'); aa(pg,'límite')
+    pg.evaluate("setTheme('dark')"); pg.wait_for_timeout(250); pg.screenshot(path=f'shots/{mode}_38limitDark.png'); aa(pg,'límite oscuro'); pg.evaluate("setTheme('light')")
+    print('scrollWidthLimite', pg.evaluate('document.documentElement.scrollWidth')); assert pg.evaluate('document.documentElement.scrollWidth')==390
+    n0=pg.evaluate('trips.length'); pg.click('[data-arch]'); pg.wait_for_timeout(700)
+    assert not pg.query_selector('.lim') and pg.evaluate('location.hash').startswith('#/nuevo') and pg.evaluate('!!wz'), 'archivar abre el asistente'
+    st=json.loads(pg.evaluate("localStorage.getItem('tw.trips')")); assert len(st)==n0 and sum(1 for t in st if t.get('archived'))==1, 'archivar no borra'
+    pg.evaluate("wz=null; renderHome()"); pg.wait_for_timeout(400)
+    tl=pg.text_content('#tripList'); assert 'Archivados' in tl and 'Archivado' in tl and '2 de 3' in pg.inner_text('.plmeter'), tl
+    assert pg.evaluate("nextTripFeature().indexOf('Viaje Uno')")<0 or pg.evaluate("trips.find(t=>t.name==='Viaje Uno').archived")==None
+    pg.screenshot(path=f'shots/{mode}_38archived.png', full_page=True)
+    pg.click('[data-unarch]'); pg.wait_for_timeout(400)
+    assert not pg.query_selector('.lim') and 'Archivados' not in pg.text_content('#tripList') and pg.evaluate("trips.filter(t=>t.archived).length")==0, 'reactivar con lugar'
+    pg.click('#newTrip'); pg.wait_for_timeout(400); pg.click('#limGo'); pg.wait_for_timeout(600)
+    assert pg.evaluate('location.hash').startswith('#/nuevo') and not pg.query_selector('.lim'), 'crear igual (versión de prueba)'
+    pg.evaluate("wz=null; renderHome()"); pg.wait_for_timeout(300)
+    pg.click('#pmPlans'); pg.wait_for_timeout(300); assert pg.query_selector('.lim'), 'Ver opciones abre el aviso'
+    pg.click('#limPlans'); pg.wait_for_timeout(700); assert pg.query_selector('#plansPg') and not pg.query_selector('.modal') and 'activos a la vez' in pg.text_content('.plfaq')
+    pg.evaluate("PLANS.free.strict=true; renderHome()"); pg.wait_for_timeout(300); pg.click('#newTrip'); pg.wait_for_timeout(400)
+    assert pg.query_selector('.lim') and not pg.query_selector('#limGo'), 'estricto: sin crear igual'
+    pg.click('.lim [data-close]'); pg.wait_for_timeout(400); assert not pg.query_selector('.modal') and not pg.evaluate('!!wz')
+    pg.evaluate("openTrip(trips.find(t=>t.name==='Viaje Dos').id)"); pg.wait_for_timeout(500); pg.evaluate("duplicateTrip()"); pg.wait_for_timeout(400)
+    assert 'Duplicar igual' not in pg.inner_text('.lim') and len(pg.query_selector_all('[data-arch]'))==3, 'duplicar también avisa'
+    n1=pg.evaluate('trips.length'); pg.click('[data-arch]'); pg.wait_for_timeout(900)
+    assert pg.evaluate('trips.length')==n1+1 and pg.evaluate("cur.name").endswith('(copia)') and not pg.evaluate("cur.archived"), 'duplicar tras archivar'
+    pg.evaluate("closeModal(); PLANS.free.strict=false; const p=planGet(); p.tier='premium'; planSave(p); renderHome()"); pg.wait_for_timeout(300)
+    assert not pg.query_selector('.plmeter'); pg.click('#newTrip'); pg.wait_for_timeout(400); assert not pg.query_selector('.lim'), 'Premium sin límite'
+    pg.evaluate("wz=null; const p=planGet(); p.tier='free'; planSave(p); trips.length=0; trips.push(...JSON.parse(window.__keep)); saveTrips(); renderHome()"); pg.wait_for_timeout(300)
     print('scrollWidthComparador', pg.evaluate('document.documentElement.scrollWidth')); assert pg.evaluate('document.documentElement.scrollWidth')==390
     print('ERRORS',errs)
     b.close()
