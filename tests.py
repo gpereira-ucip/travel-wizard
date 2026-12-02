@@ -820,5 +820,56 @@ with sync_playwright() as p:
     assert not pg.query_selector('.plmeter'); pg.click('#newTrip'); pg.wait_for_timeout(400); assert not pg.query_selector('.lim'), 'Premium sin límite'
     pg.evaluate("wz=null; const p=planGet(); p.tier='free'; planSave(p); trips.length=0; trips.push(...JSON.parse(window.__keep)); saveTrips(); renderHome()"); pg.wait_for_timeout(300)
     print('scrollWidthComparador', pg.evaluate('document.documentElement.scrollWidth')); assert pg.evaluate('document.documentElement.scrollWidth')==390
+    # v0.30 (mejora 31): código de descuento / cupón de lanzamiento
+    pg.evaluate("""(()=>{ window.__cps=JSON.stringify(COUPONS); COUPONS.length=0; const t=D.today();
+      COUPONS.push({code:'LANZAMIENTO',pct:20,months:12,bills:['month','year'],from:D.add(t,-1),to:D.add(t,60),public:true},
+        {code:'VIEJO',pct:50,months:3,from:D.add(t,-90),to:D.add(t,-2)},{code:'FUTURO',pct:10,months:null,from:D.add(t,10),to:D.add(t,40)},
+        {code:'ANUAL-15',pct:15,months:12,bills:['year']});
+      const p=planGet(); p.tier='free'; p.coupon=null; p.wait=null; planSave(p); PLAN_BILL='year'; renderPlans(); })()"""); pg.wait_for_timeout(400)
+    L=pg.inner_text('#cpLaunch'); assert 'cupón de lanzamiento' in L.lower() and '20 % off el primer año' in L and 'LANZAMIENTO' in L, L
+    pg.screenshot(path=f'shots/{mode}_39cupon.png', full_page=True); aa(pg,'cupón')
+    pg.click('#cpUse'); pg.wait_for_timeout(300)
+    assert json.loads(pg.evaluate("localStorage.getItem('tw.plan')"))['coupon']['code']=='LANZAMIENTO' and not pg.query_selector('#cpLaunch .cpt')
+    assert 'LANZAMIENTO' in pg.inner_text('.cpchip') and 'para cuando salga' in pg.inner_text('#plPrice'), pg.inner_text('#plPrice')
+    assert pg.evaluate('document.activeElement.id')=='cpDel'
+    pg.evaluate("PLANS.premium.month=5; PLANS.premium.year=48; PLANS.premium.checkout='https://pago.example/x'; PLANS.premium.couponParam='prefilled_promo_code'; renderPlans()"); pg.wait_for_timeout(300)
+    pr=pg.inner_text('#plPrice'); assert 'USD 48' in pr and 'USD 38,40' in pr and 'ahorrás USD 9,60' in pr and pg.query_selector('#plPrice s.plold'), pr
+    assert pg.get_attribute('#plBuy','href').endswith('?prefilled_promo_code=LANZAMIENTO')
+    pg.query_selector('#planPre').screenshot(path=f'shots/{mode}_39planCupon.png'); aa(pg,'precio con cupón')
+    pg.click('[data-bill=month]'); pg.wait_for_timeout(200); pr=pg.inner_text('#plPrice'); assert 'USD 4' in pr and 'los primeros 12 meses' in pr and 'por mes' in pr, pr
+    pg.evaluate("setTheme('dark')"); pg.wait_for_timeout(250); pg.query_selector('#planPre').screenshot(path=f'shots/{mode}_39planCuponDark.png'); aa(pg,'cupón oscuro'); pg.evaluate("setTheme('light')")
+    pg.click('#cpDel'); pg.wait_for_timeout(300)
+    assert not json.loads(pg.evaluate("localStorage.getItem('tw.plan')"))['coupon'] and pg.query_selector('#cpLaunch') and pg.evaluate('document.activeElement.id')=='cpIn'
+    for code,txt in [('xx','No encontramos «XX»'),('viejo','venció'),('futuro','empieza a valer'),('',' tal como te llegó')]:
+        pg.fill('#cpIn',code); pg.click('#cpForm button'); pg.wait_for_timeout(200)
+        m=pg.inner_text('#cpMsg'); assert txt in m and pg.get_attribute('#cpIn','aria-invalid')=='true', (code,m)
+    assert not json.loads(pg.evaluate("localStorage.getItem('tw.plan')"))['coupon']
+    pg.screenshot(path=f'shots/{mode}_39cuponError.png'); aa(pg,'cupón error')
+    pg.fill('#cpIn',' anual 15 '); pg.click('#cpForm button'); pg.wait_for_timeout(300)
+    assert json.loads(pg.evaluate("localStorage.getItem('tw.plan')"))['coupon']['code']=='ANUAL-15'
+    pr=pg.inner_text('#plPrice'); assert 'vale en el plan anual' in pr and 'USD 5' in pr and 'prefilled' not in pg.get_attribute('#plBuy','href'), pr
+    pg.click('[data-billgo]'); pg.wait_for_timeout(200); assert 'USD 40,80' in pg.inner_text('#plPrice') and pg.get_attribute('[data-bill=year]','aria-pressed')=='true'
+    pg.evaluate("PLANS.premium.month=null; PLANS.premium.year=null; PLANS.premium.checkout=''; PLANS.premium.couponParam=''")
+    # enlace con el código (?cupon= y #/cupon/)
+    url=pg.url.split('?')[0].split('#')[0]
+    pg.goto(url+'?cupon=lanzamiento'); pg.wait_for_timeout(900)
+    assert pg.query_selector('#plansPg') and pg.evaluate('location.hash')=='#/planes' and 'cupon' not in pg.url, pg.url
+    if pg.evaluate("cpCheck('LANZAMIENTO').ok"):   # el cupón real vence el 31/03/2027: después solo se prueba el mensaje
+        assert json.loads(pg.evaluate("localStorage.getItem('tw.plan')"))['coupon']['code']=='LANZAMIENTO' and 'quedó guardado' in pg.inner_text('#cpBox')
+        pg.goto(url+'#/cupon/NOEXISTE'); pg.wait_for_timeout(900)
+        assert pg.query_selector('#plansPg') and json.loads(pg.evaluate("localStorage.getItem('tw.plan')"))['coupon']['code']=='LANZAMIENTO', 'un código malo no pisa el bueno'
+    else: assert pg.inner_text('#cpMsg')
+    pg.evaluate("cpSet('LANZAMIENTO'); renderPlans()"); pg.wait_for_timeout(200)
+    pg.click('#cpDel'); pg.wait_for_timeout(200); pg.goto(url+'#/cupon/NOEXISTE'); pg.wait_for_timeout(900)
+    assert pg.evaluate("document.querySelector('#cpDet').open") and 'No encontramos' in pg.inner_text('#cpMsg') and pg.input_value('#cpIn')=='NOEXISTE'
+    pg.evaluate("cpSet('LANZAMIENTO'); renderHome()"); pg.wait_for_timeout(300); pg.click('#goSet'); pg.wait_for_timeout(300)
+    assert 'LANZAMIENTO guardado' in pg.inner_text('.setplan'); pg.evaluate("closeModal()"); pg.wait_for_timeout(300)
+    pg.evaluate("openSearch()"); pg.wait_for_timeout(300); pg.fill('#sq','cupon'); pg.wait_for_timeout(400); assert 'Planes' in pg.inner_text('#sOut'); pg.evaluate("closeModal()"); pg.wait_for_timeout(300)
+    pg.evaluate("(()=>{ const p=planGet(); p.tier='premium'; planSave(p); renderPlans(); })()"); pg.wait_for_timeout(300)
+    assert not pg.query_selector('#cpLaunch') and not pg.query_selector('.cpchip') and 'Ya tenés Premium' in pg.inner_text('#plCta'), 'Premium no ve cupones'
+    pg.evaluate("localStorage.setItem('tw.plan', JSON.stringify({tier:'free',wait:'2026-11-30'})); renderPlans()"); pg.wait_for_timeout(300)
+    assert pg.evaluate('planGet().coupon')==None and pg.evaluate('planGet().wait')=='2026-11-30', 'tw.plan viejo sin cupón sigue andando'
+    pg.evaluate("if(window.__cps){ COUPONS.length=0; COUPONS.push(...JSON.parse(window.__cps)); } renderPlans()"); pg.wait_for_timeout(300)
+    print('scrollWidthCupon', pg.evaluate('document.documentElement.scrollWidth')); assert pg.evaluate('document.documentElement.scrollWidth')==390
     print('ERRORS',errs)
     b.close()
