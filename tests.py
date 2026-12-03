@@ -871,5 +871,48 @@ with sync_playwright() as p:
     assert pg.evaluate('planGet().coupon')==None and pg.evaluate('planGet().wait')=='2026-11-30', 'tw.plan viejo sin cupón sigue andando'
     pg.evaluate("if(window.__cps){ COUPONS.length=0; COUPONS.push(...JSON.parse(window.__cps)); } renderPlans()"); pg.wait_for_timeout(300)
     print('scrollWidthCupon', pg.evaluate('document.documentElement.scrollWidth')); assert pg.evaluate('document.documentElement.scrollWidth')==390
+    # v0.31 (mejora 32): «Invitá a un amigo» con enlace propio
+    pg.evaluate("localStorage.removeItem('tw.ref'); renderHome()"); pg.wait_for_timeout(300)
+    assert not pg.query_selector('#rfWel'), 'sin invitación no hay bienvenida'
+    if pg.evaluate('trips.length'): assert pg.query_selector('#rfPromo')
+    pg.click('#goInvite'); pg.wait_for_timeout(400)
+    assert pg.query_selector('#invitePg') and pg.evaluate('location.hash')=='#/invitar'
+    code=pg.inner_text('#rfCode'); assert re.fullmatch(r'[A-HJKMNP-Z2-9]{6}',code), code
+    lk=pg.inner_text('#rfLink'); assert lk=='https://gpereira-ucip.github.io/travel-wizard/?amigo='+code, lk
+    pg.evaluate("renderHome()"); pg.wait_for_timeout(200); pg.evaluate("renderInvite()"); pg.wait_for_timeout(300)
+    assert pg.inner_text('#rfCode')==code, 'el código no cambia'
+    assert not pg.query_selector('#rfShare') or pg.evaluate("typeof navigator.share==='function'")
+    wa=pg.get_attribute('#rfWa','href'); assert wa.startswith('https://wa.me/?text=') and up.quote(code) in wa and pg.get_attribute('#rfWa','target')=='_blank', wa
+    pg.fill('#rfName','Gonza <b>'); pg.wait_for_timeout(200)
+    lk=pg.inner_text('#rfLink'); assert lk.endswith('&de=Gonza%20b'), lk
+    assert json.loads(pg.evaluate("localStorage.getItem('tw.ref')"))['name']=='Gonza b'
+    pg.fill('#rfName','Gonza'); pg.wait_for_timeout(200); assert pg.inner_text('#rfLink').endswith('&de=Gonza')
+    pg.evaluate("navigator.clipboard.writeText=async t=>{ window.__clip=t; }"); pg.click('#rfCopy'); pg.wait_for_timeout(300)
+    assert pg.evaluate('window.__clip').endswith('?amigo='+code+'&de=Gonza') and '1 vez' in pg.inner_text('#rfStat'), pg.inner_text('#rfStat')
+    pg.evaluate("document.querySelector('#rfMail').addEventListener('click',e=>e.preventDefault())"); pg.click('#rfMail'); pg.wait_for_timeout(200); assert '2 veces' in pg.inner_text('#rfStat')
+    pg.screenshot(path=f'shots/{mode}_40invitar.png', full_page=True); aa(pg,'invitar')
+    pg.evaluate("setTheme('dark')"); pg.wait_for_timeout(250); pg.screenshot(path=f'shots/{mode}_40invitarDark.png', full_page=True); pg.evaluate("setTheme('light')")
+    print('scrollWidthInvitar', pg.evaluate('document.documentElement.scrollWidth')); assert pg.evaluate('document.documentElement.scrollWidth')==390
+    # el amigo abre el enlace (otro teléfono: se simula borrando tw.ref)
+    pg.evaluate("localStorage.removeItem('tw.ref')")
+    pg.goto(url+'?amigo=k7q2mx&de=Dani'); pg.wait_for_timeout(900)
+    assert 'amigo' not in pg.url, pg.url
+    r=json.loads(pg.evaluate("localStorage.getItem('tw.ref')")); assert r['by']['code']=='K7Q2MX' and r['by']['name']=='Dani', r
+    assert 'Dani te invitó' in pg.inner_text('#rfWel'), 'bienvenida'
+    pg.screenshot(path=f'shots/{mode}_40bienvenida.png'); aa(pg,'bienvenida')
+    pg.goto(url+'?amigo=OTRO99&de=Otro'); pg.wait_for_timeout(900)
+    assert json.loads(pg.evaluate("localStorage.getItem('tw.ref')"))['by']['code']=='K7Q2MX', 'el primero que invita queda'
+    pg.click('#rfWelX'); pg.wait_for_timeout(200); assert not pg.query_selector('#rfWel')
+    pg.evaluate("renderHome()"); pg.wait_for_timeout(200); assert not pg.query_selector('#rfWel'), 'cerrada no vuelve'
+    pg.evaluate("renderInvite()"); pg.wait_for_timeout(300); assert 'te invitó Dani' in pg.inner_text('#rfBy')
+    mine=pg.inner_text('#rfCode'); pg.evaluate(f"(()=>{{const r=rfGet(); r.by=null; rfSave(r);}})()")
+    pg.goto(url+'?amigo='+mine+'&cupon=lanzamiento'); pg.wait_for_timeout(900)
+    assert not json.loads(pg.evaluate("localStorage.getItem('tw.ref')"))['by'], 'tu propio enlace no cuenta'
+    assert pg.query_selector('#plansPg') and 'amigo' not in pg.url, 'amigo + cupón juntos'
+    pg.evaluate("renderHome()"); pg.wait_for_timeout(200); pg.click('#goSet'); pg.wait_for_timeout(300); pg.click('#setInv'); pg.wait_for_timeout(400); assert pg.query_selector('#invitePg')
+    pg.evaluate("openSearch()"); pg.wait_for_timeout(300); pg.fill('#sq','invitar'); pg.wait_for_timeout(400); assert 'Invitá a un amigo' in pg.inner_text('#sOut'); pg.evaluate("closeModal()"); pg.wait_for_timeout(300)
+    pg.evaluate("localStorage.setItem('tw.ref','{\"code\":\"<x>\",\"shares\":\"no\"}'); renderInvite()"); pg.wait_for_timeout(300)
+    assert re.fullmatch(r'[A-Z0-9]{6}',pg.inner_text('#rfCode')) and not pg.inner_text('#rfStat'), 'tw.ref dañado se rehace'
+    pg.evaluate("renderHome()"); pg.wait_for_timeout(300)
     print('ERRORS',errs)
     b.close()

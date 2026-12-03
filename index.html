@@ -516,6 +516,31 @@ kbd{display:inline-block;font-family:var(--sans);font-size:12px;font-weight:800;
 .plfaq p{margin:6px 0 0;color:var(--muted)!important;font-size:14px!important}
 .setplan{display:flex;align-items:center;gap:10px;justify-content:space-between;background:var(--bg2);border:1px solid var(--line);border-radius:14px;padding:10px 12px}
 .setplan b{font-size:15px}
+/* Invitá a un amigo (mejora 32) */
+.rfcard{padding:18px}
+.rfcode{display:flex;align-items:baseline;justify-content:space-between;gap:10px;margin:0 0 10px}
+.rfcode span{font-size:12px;font-weight:700;text-transform:uppercase;letter-spacing:.8px;color:var(--muted)}
+.rfcode b{font-family:ui-monospace,SFMono-Regular,Menlo,monospace;font-size:22px;letter-spacing:3px;color:var(--gold-ink)}
+.rflink{display:block;padding:11px 12px;border-radius:12px;background:var(--bg2);border:1px solid var(--line);font-family:ui-monospace,SFMono-Regular,Menlo,monospace;font-size:12.5px;line-height:1.45;color:var(--ink);word-break:break-all;user-select:all}
+.rfname{margin:14px 0 0}.rfname label{display:block;font-size:13px;font-weight:600;margin-bottom:5px}
+.rfacts{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:14px 0 0}
+.rfacts .btn{justify-content:center;text-align:center;text-decoration:none;min-height:44px}
+.rfacts .rfmain{grid-column:1/-1}
+.rfstat{margin:12px 0 0;font-size:13px;color:var(--muted)}
+.rfsteps{counter-reset:rf;list-style:none;padding:0;margin:0}
+.rfsteps li{display:flex;gap:12px;align-items:flex-start;padding:12px 0;border-top:1px solid var(--line)}.rfsteps li:first-child{border-top:0;padding-top:0}.rfsteps li:last-child{padding-bottom:0}
+.rfsteps li::before{counter-increment:rf;content:counter(rf);flex:none;width:30px;height:30px;border-radius:50%;display:grid;place-items:center;background:linear-gradient(135deg,#14213d,#1f3160);color:#fff;font-family:var(--serif);font-size:17px;font-weight:700}
+.rfsteps b{display:block}.rfsteps small{display:block;color:var(--muted);font-size:13px;margin-top:2px}
+.rfwel,.rfpromo{display:flex;align-items:center;gap:12px;padding:14px 16px;border-radius:var(--r3);background:var(--card);box-shadow:var(--sh1)}
+.rfwel{border:1.5px solid var(--gold-ink);margin:18px 0 0;align-items:flex-start}
+.rfpromo{border:1px solid var(--line);margin:18px 0 0}
+.rfgift{flex:none;width:44px;height:44px;border-radius:14px;display:grid;place-items:center;font-size:22px;background:linear-gradient(135deg,#14213d,#1f3160)}
+.rfwel .grow,.rfpromo .grow{flex:1;min-width:0}
+.rfwel b,.rfpromo b{display:block;font-family:var(--serif);font-size:19px;line-height:1.2;font-weight:600}
+.rfwel small,.rfpromo small{display:block;font-size:13px;color:var(--muted);margin-top:2px}
+.rfwel .rfwacts{display:flex;gap:6px;flex-wrap:wrap;margin-top:10px}
+.rfx{align-self:flex-start;flex:none;width:36px;height:36px;border-radius:50%;border:0;background:transparent;color:var(--muted);font-size:16px;cursor:pointer}
+.rfx:hover{background:var(--bg2)}
 @media (min-width:640px){.plans{grid-template-columns:1fr 1fr}}
 /* ajustes (mejora 20) */
 .setr{margin:0 0 16px}
@@ -724,7 +749,7 @@ body.touring{overflow:hidden}
    Un solo archivo. Funciona con conexión (fotos, clima y lugares en vivo),
    dentro de Claude (itinerario armado por Claude) o en modo básico.
    ========================================================= */
-const VERSION = '0.30';
+const VERSION = '0.31';
 const $ = (s, r=document) => r.querySelector(s);
 const $$ = (s, r=document) => [...r.querySelectorAll(s)];
 const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
@@ -854,6 +879,92 @@ function cpFromLink(code){ const r=cpCheck(code);
 function planGet(){ try{ const p=JSON.parse(localStorage.getItem('tw.plan')||'null'); if(p&&typeof p==='object') return {tier:p.tier==='premium'?'premium':'free', wait:p.wait||null, coupon:p.coupon&&p.coupon.code?{code:cpNorm(p.coupon.code), at:p.coupon.at||null}:null}; }catch(e){} return {tier:'free', wait:null, coupon:null}; }
 function planSave(p){ try{ localStorage.setItem('tw.plan', JSON.stringify(p)); }catch(e){} }
 function isPremium(){ return planGet().tier==='premium'; }
+/* «Invitá a un amigo» (mejora 32). Cada teléfono tiene su código propio (tw.ref, se crea la primera vez) y su enlace: SITIO?amigo=CODIGO
+   (&de=Nombre, solo si la persona lo escribe). Quien lo abre ve una bienvenida y el código queda guardado en ref.by para cuando haya cuentas.
+   REFERRAL.reward = texto del premio que define Gonzalo (null = «Próximamente»). Contar quién se sumó y dar premios necesita
+   cuentas y un servidor (REFERRAL.endpoint): hasta entonces nada sale del teléfono y solo se cuenta cuántas veces compartiste. */
+const REFERRAL = {reward:null, endpoint:''};
+const SITE_URL='https://gpereira-ucip.github.io/travel-wizard/';
+const RF_ABC='ABCDEFGHJKMNPQRSTUVWXYZ23456789';   // sin 0/O, 1/I/L: se dicta sin confusiones
+function rfNorm(s){ return String(s||'').toUpperCase().replace(/[^A-Z0-9]/g,'').slice(0,12); }
+function rfName(s){ return String(s||'').replace(/[<>{}\[\]\\\/"`=&?#]/g,'').replace(/\s+/g,' ').trim().slice(0,24); }
+function rfGet(){ let r=null; try{ r=JSON.parse(localStorage.getItem('tw.ref')||'null'); }catch(e){} r=r&&typeof r==='object'?r:{};
+  return {code:rfNorm(r.code), made:r.made||null, name:rfName(r.name), shares:Math.max(0,+r.shares||0), last:r.last||null,
+    by:r.by&&r.by.code?{code:rfNorm(r.by.code), name:rfName(r.by.name), at:r.by.at||null}:null, hello:!!r.hello}; }
+function rfSave(r){ try{ localStorage.setItem('tw.ref', JSON.stringify(r)); }catch(e){} }
+function rfMine(){ const r=rfGet(); if(r.code.length>=6) return r;
+  let c=''; try{ const a=new Uint32Array(6); crypto.getRandomValues(a); a.forEach(x=>c+=RF_ABC[x%RF_ABC.length]); }catch(e){ for(let i=0;i<6;i++) c+=RF_ABC[Math.floor(Math.random()*RF_ABC.length)]; }
+  r.code=c; r.made=D.today(); rfSave(r); return r; }
+function rfBase(){ const h=location.href.split(/[?#]/)[0]; return /^https?:\/\//.test(h)&&!inFrame()?h:SITE_URL; }   // dentro de Claude o abierta como archivo: la dirección pública
+function rfLink(r){ r=r||rfMine(); return rfBase()+'?amigo='+r.code+(r.name?'&de='+encodeURIComponent(r.name):''); }
+function rfMsg(r){ return 'Te paso Travel Wizard: en un minuto te arma el viaje día por día con mapa y clima, ordena las reservas del mail y la valija de cada uno. Es gratis.'; }
+function rfCount(){ const r=rfMine(); r.shares++; r.last=D.today(); rfSave(r); }
+function rfFromLink(code,name){ code=rfNorm(code); if(code.length<4) return false; const r=rfGet();
+  if(r.code===code||r.by) return false;              // tu propio enlace, o ya te había invitado alguien (el primero queda)
+  r.by={code, name:rfName(name), at:D.today()}; r.hello=false; rfSave(r); return true; }
+function rfWelcomeHTML(){ const r=rfGet(); if(!r.by||r.hello) return '';
+  const who=r.by.name?esc(r.by.name):'Un amigo';
+  return `<div class="rfwel" id="rfWel" role="region" aria-label="Bienvenida"><span class="rfgift" aria-hidden="true">🎁</span><div class="grow"><b>${who} te invitó a Travel Wizard</b>
+    <small>${trips.length?'Qué bueno tenerte por acá. Pasale tu propio enlace a quien esté por viajar.':'Decime a dónde vas y en un minuto tenés el itinerario, las reservas y la valija de cada uno.'}</small>
+    <div class="rfwacts">${trips.length?'<button class="btn sm" id="rfWelInv">🎁 Invitar a alguien</button>':'<button class="btn sm" id="rfWelGo">✨ Armar mi primer viaje</button>'}</div></div>
+    <button class="rfx" id="rfWelX" aria-label="Cerrar la bienvenida">✕</button></div>`; }
+function rfPromoHTML(){ if(!trips.length) return '';
+  return `<div class="rfpromo" id="rfPromo"><span class="rfgift" aria-hidden="true">🎁</span><div class="grow"><b>Invitá a un amigo</b><small>Pasale tu enlace a quien esté por viajar.</small></div><button class="btn sm ghost" id="rfPromoGo">Invitar</button></div>`; }
+function wireRfHome(){
+  const x=$('#rfWelX'); if(x) x.onclick=()=>{ const r=rfGet(); r.hello=true; rfSave(r); const w=$('#rfWel'); if(w) w.remove(); const n=$('#newTrip'); if(n) n.focus(); };
+  const g=$('#rfWelGo'); if(g) g.onclick=()=>{ const r=rfGet(); r.hello=true; rfSave(r); startWizard(); };
+  const i=$('#rfWelInv'); if(i) i.onclick=()=>{ const r=rfGet(); r.hello=true; rfSave(r); renderInvite(); };
+  const p=$('#rfPromoGo'); if(p) p.onclick=()=>renderInvite();
+}
+function renderInvite(){
+  cur=null; document.body.classList.remove('intrip'); applyAccent(null); window.scrollTo(0,0);
+  const r=rfMine(), rw=REFERRAL.reward;
+  app.innerHTML=`<section class="hero">${starsSVG()}<div class="wrap" style="position:relative"><div class="eyebrow">Invitá a un amigo</div><h1>Viajar es mejor<br><em>con amigos.</em></h1><p>Pasale tu enlace a quien esté por viajar: lo abre, ve que lo invitaste vos y arma su viaje en un minuto, gratis.</p></div></section>
+  <div class="wrap doc" id="invitePg">
+    <h2>Tu enlace</h2>
+    <div class="card rfcard">
+      <div class="rfcode"><span>Tu código</span><b id="rfCode">${esc(r.code)}</b></div>
+      <code class="rflink" id="rfLink">${esc(rfLink(r))}</code>
+      <div class="rfname"><label for="rfName">Tu nombre <span class="muted small">(opcional)</span></label><input class="inp" id="rfName" maxlength="24" autocomplete="given-name" placeholder="Así tu amigo sabe quién lo invita" value="${esc(r.name)}"><div class="hint">Va en el enlace solo si lo escribís.</div></div>
+      <div class="rfacts" id="rfActs"></div>
+      <p class="rfstat" id="rfStat" role="status"></p>
+    </div>
+    <h2>Cómo funciona</h2>
+    <div class="card"><ol class="rfsteps">
+      <li><span><b>Compartís tu enlace</b><small>Por WhatsApp, mail o donde quieras. Es el mismo siempre.</small></span></li>
+      <li><span><b>Tu amigo lo abre</b><small>Ve una bienvenida con tu nombre y arma su primer viaje. No necesita registrarse.</small></span></li>
+      <li><span><b>${rw?esc(rw):'Premios por amigos <span class="soonp">Próximamente</span>'}</b><small>${rw?'Se acredita cuando tu amigo se suma.':'Cuando haya cuentas vamos a poder contar quién se sumó con tu enlace. Tu código ya queda guardado.'}</small></span></li>
+    </ol></div>
+    ${r.by?`<div class="card small" id="rfBy">🎁 A vos te invitó <b>${r.by.name?esc(r.by.name):'un amigo'}</b>${r.by.at?' el '+D.nice(r.by.at,{day:'numeric',month:'long'}):''} (código ${esc(r.by.code)}).</div>`:''}
+    <h2>Preguntas</h2>
+    <div class="card plfaq">
+      <details><summary>¿Qué ve mi amigo?</summary><p>La app con una bienvenida que dice que lo invitaste vos (o «un amigo», si no pusiste tu nombre) y un botón para armar su primer viaje.</p></details>
+      <details><summary>¿Se comparten mis viajes?</summary><p>No. El enlace lleva solo tu código y, si lo escribiste, tu nombre. Tus viajes, reservas y valijas siguen solo en este teléfono.</p></details>
+      <details><summary>¿Tiene que instalar algo?</summary><p>No. Se abre en el navegador; si le gusta, la instala con «📲 Instalar la app».</p></details>
+      <details><summary>¿Cómo sé si se sumó?</summary><p>Todavía no se puede: eso llega con las cuentas. Por ahora la app solo cuenta, en este teléfono, cuántas veces compartiste tu enlace.</p></details>
+    </div>
+    <div class="toolbar"><button class="btn ghost" id="backHome">← Volver al inicio</button></div>
+    <div class="foot">Travel Wizard · ${VERSION}</div></div>`;
+  $('#backHome').onclick=renderHome;
+  const nm=$('#rfName'); nm.oninput=()=>{ const v=rfName(nm.value), x=rfMine(); if(x.name===v) return; x.name=v; rfSave(x); rfActs(); };
+  nm.onchange=()=>{ const v=rfName(nm.value); if(nm.value!==v) nm.value=v; };
+  rfActs();
+}
+function rfActs(){
+  const r=rfMine(), link=rfLink(r), msg=rfMsg(r), full=msg+' '+link, box=$('#rfActs'); if(!box) return;
+  $('#rfLink').textContent=link;
+  const can=typeof navigator.share==='function';
+  box.innerHTML=`${can?'<button class="btn rfmain" id="rfShare">📤 Compartir mi enlace</button>':''}
+    <a class="btn ${can?'ghost':'rfmain'}" id="rfWa" href="https://wa.me/?text=${encodeURIComponent(full)}" target="_blank" rel="noopener">💬 WhatsApp</a>
+    <a class="btn ghost" id="rfMail" href="mailto:?subject=${encodeURIComponent('Te paso Travel Wizard')}&body=${encodeURIComponent(full)}">✉️ Mail</a>
+    <button class="btn ghost${can?' rfmain':''}" id="rfCopy" aria-label="Copiar enlace">📋 Copiar</button>`;
+  const stat=()=>{ const n=rfGet().shares; $('#rfStat').textContent=n?`Compartiste tu enlace ${n===1?'1 vez':n+' veces'}. ¡Gracias!`:''; };
+  const done=t=>{ rfCount(); stat(); if(t) toast(t); };
+  const sh=$('#rfShare'); if(sh) sh.onclick=async()=>{ try{ await navigator.share({title:'Travel Wizard', text:msg, url:link}); done(); }catch(e){ if(e&&e.name==='AbortError') return; toast('No se pudo abrir el menú de compartir: probá con Copiar enlace'); } };
+  $('#rfWa').onclick=()=>done(); $('#rfMail').onclick=()=>done();
+  $('#rfCopy').onclick=async()=>{ try{ await navigator.clipboard.writeText(link); done('Enlace copiado. Pegalo donde quieras.'); }catch(e){ const s=getSelection(), rg=document.createRange(); rg.selectNodeContents($('#rfLink')); s.removeAllRanges(); s.addRange(rg); toast('Quedó marcado: copialo con el menú del teléfono', 4000); } };
+  stat();
+}
 /* Límite gratuito amable (mejora 30). Nada se borra: archivar solo aparta el viaje (t.archived = fecha) y se reactiva con un toque. */
 function isActiveTrip(t){ return !t.archived && tripStatus(t).k!=='past'; }
 function activeTrips(){ return trips.filter(isActiveTrip).sort((a,b)=>a.start>b.start?1:-1); }
@@ -934,6 +1045,7 @@ function affTableHTML(){ const o=affLoad();
 
 /* Novedades por versión (mejora 1) */
 const NEWS = [
+  ['0.31','3 dic 2026',['Invitá a un amigo: tenés un enlace propio para pasarle Travel Wizard a quien esté por viajar, por WhatsApp, mail o el menú de compartir del teléfono.','Si querés, sumás tu nombre: tu amigo abre el enlace y ve que lo invitaste vos, con una bienvenida para armar su primer viaje.','Tus viajes nunca se comparten: el enlace lleva solo tu código y, si lo escribiste, tu nombre. Los premios por amigos llegan con las cuentas.']],
   ['0.30','2 dic 2026',['Cupón de lanzamiento: en Planes aparece el código LANZAMIENTO con su descuento para Premium. Lo usás con un toque y queda guardado para cuando salga.','¿Te pasaron otro código? En la tarjeta Premium, «¿Tenés un código de descuento?»: te dice al instante si vale, si venció o desde cuándo sirve, sin reproches.','Con precio definido vas a ver el precio tachado, el precio con descuento y cuánto ahorrás. Un enlace con el código (por ejemplo para WhatsApp) abre Planes con el cupón ya puesto.']],
   ['0.29','1 dic 2026',['Límite amable del plan Gratis: hasta 3 viajes activos a la vez. Los terminados y los archivados no cuentan, y nunca se borra nada.','Al llegar al tope, una ventana te deja archivar un viaje con un toque y seguir, o conocer Premium. Mientras la app está en prueba podés crear igual.','Mis viajes muestra cuántos activos llevás y guarda aparte los archivados, con «Reactivar».']],
   ['0.28','30 nov 2026',['Pantalla de Planes: Gratis y Premium lado a lado, con precio mensual o anual, qué incluye cada uno y qué está disponible hoy o llega pronto (más viajes, itinerario con IA sin límite, bitácora sin marca, viaje compartido).','«Avisame cuando esté»: dejás anotado que te interesa Premium y lo ves marcado al volver.','Se llega desde «Planes» al pie del inicio, desde Ajustes («Tu plan») y desde el buscador. Lo que ya usás sigue igual y gratis.']],
@@ -982,7 +1094,7 @@ function applyAccent(k){
   document.documentElement.classList.toggle('acc', !!a); document.documentElement.dataset.acc = a?k:'clasico';
 }
 function accVars(t){ const a=accOf(t&&t.accent); if(!a) return ''; const [n,n2,g,g2]=a.v; return `--night:${n};--night2:${n2};--gold:${g};--gold2:${g2};--tacc:${g};`; }
-const ROADMAP = {total:200, done:[1,2,3,4,5,6,7,8,9,10,11,12,13,14,15,16,17,18,19,20,21,22,23,24,25,26,27,28,29,30,31]};
+const ROADMAP = {total:200, done:[1,2,3,4,5,6,7,8,9,10,11,12,13,14,15,16,17,18,19,20,21,22,23,24,25,26,27,28,29,30,31,32]};
 const BK = {
   vuelo:{e:'✈️',l:'Vuelo'}, tren:{e:'🚆',l:'Tren'}, bus:{e:'🚌',l:'Micro / bus'}, barco:{e:'⛴️',l:'Barco / ferry'},
   hotel:{e:'🏨',l:'Hotel'}, airbnb:{e:'🏠',l:'Airbnb / depto'}, auto:{e:'🚗',l:'Alquiler de auto'},
@@ -1586,14 +1698,16 @@ function renderHome(){
     ${nextTripFeature() || `<div class="feat"><div><b>🗺️</b>Itinerario con mapa</div><div><b>🎫</b>Reservas y alertas</div><div><b>🧳</b>Valija por persona</div></div>`}
   </div></section>
   <div class="wrap">
+    ${rfWelcomeHTML()}
     <h2 class="sec">Mis viajes</h2>
     ${planMeterHTML()}
     <div id="tripList">${trips.length ? tripGroups() : emptyState({art:'trips', cls:'tripsempty', title:'Tu primer viaje empieza acá', text:'Decime a dónde vas y en un minuto tenés el itinerario día por día, la valija de cada uno y las alertas.', steps:['Destino y fechas','Quiénes viajan','Qué les gusta'], actions:`<button class="btn" id="esNew">✨ Armar mi primer viaje</button><button class="btn ghost" id="esIdeas">💡 Ver ideas</button>`})}</div>
     <h2 class="sec">Ideas para tu próximo viaje</h2>
     <div class="ideas">${IDEAS.map((x,i)=>`<button class="idea" data-idea="${i}" style="background:${x.bg}"><span class="ie">${x.e}</span><i>${esc(x.tag)}</i><b>${esc(x.t)}</b><span>${esc(x.sub)}</span></button>`).join('')}</div>
     ${sponsorSlot('home')}
+    ${rfPromoHTML()}
     <div class="toolbar"><button class="btn ghost sm" id="impBtn">⬆️ Importar viaje o copia (.json)</button><input type="file" id="impFile" accept=".json,application/json" class="hidden"></div>
-    <div class="foot">Travel Wizard · versión de prueba ${VERSION}<br>Creado por Gonzalo Gabriel Pereira<br><br><button class="linkbtn" id="goTour">¿Cómo funciona?</button> · <button class="linkbtn" id="goSet">Ajustes</button> · <span class="kbonly"><button class="linkbtn" id="goKeys">Atajos de teclado</button> · </span><button class="linkbtn" id="goNews">Novedades y hoja de ruta</button> · <button class="linkbtn" id="goPlans">Planes</button> · <button class="linkbtn" id="goBrands">Para marcas</button></div>
+    <div class="foot">Travel Wizard · versión de prueba ${VERSION}<br>Creado por Gonzalo Gabriel Pereira<br><br><button class="linkbtn" id="goTour">¿Cómo funciona?</button> · <button class="linkbtn" id="goSet">Ajustes</button> · <span class="kbonly"><button class="linkbtn" id="goKeys">Atajos de teclado</button> · </span><button class="linkbtn" id="goNews">Novedades y hoja de ruta</button> · <button class="linkbtn" id="goPlans">Planes</button> · <button class="linkbtn" id="goInvite">Invitá a un amigo</button> · <button class="linkbtn" id="goBrands">Para marcas</button></div>
   </div>`;
   $('#newTrip').onclick = ()=>startWizard();
   const hl=$('.hero-logo'); if(hl){ hl.setAttribute('tabindex','0'); hl.setAttribute('role','button'); hl.setAttribute('aria-label','Abrir la brújula: tu ubicación y el norte');
@@ -1605,6 +1719,7 @@ function renderHome(){
   if($('#nextFeat')) $('#nextFeat').onclick = ()=>openTrip($('#nextFeat').dataset.id);
   $$('[data-idea]').forEach(b=>b.onclick=()=>startWizard(IDEAS[+b.dataset.idea]));
   $('#goNews').onclick = renderNews; $('#goBrands').onclick = renderBrands; $('#goPlans').onclick = renderPlans;
+  $('#goInvite').onclick = ()=>renderInvite(); wireRfHome();
   wireSponsors();
   $$('.tripcard').forEach(c=>c.onclick=()=>openTrip(c.dataset.id));
   $$('[data-unarch]').forEach(b=>b.onclick=e=>{ e.stopPropagation(); const t=trips.find(x=>x.id===b.dataset.unarch); if(!t) return;
@@ -2644,6 +2759,7 @@ function searchIndex(){
    ['✨','Nuevo viaje','Armá un viaje con el asistente','crear armar planificar',()=>startWizard()],
    ['🤝','Para marcas','Sponsors y publicidad en Travel Wizard','sponsor publicidad anunciar contacto',()=>renderBrands()],
    ['★','Planes: Gratis y Premium','Qué incluye cada plan y qué llega pronto','planes premium gratis precio suscripcion pagar plan cupon codigo descuento promocion lanzamiento',()=>renderPlans()],
+   ['🎁','Invitá a un amigo','Tu enlace propio para pasar Travel Wizard','invitar invitacion amigo amigos referido referir compartir enlace recomendar whatsapp',()=>renderInvite()],
    ['🌓','Cambiar tema claro / oscuro','Modo noche o modo día','oscuro claro noche dia tema',()=>$('#themeBtn').click()],
    ['⚙️','Ajustes','Tema, moneda, °C/°F, km/millas, hora 24 h, borrar datos','ajustes configuracion preferencias moneda temperatura fahrenheit celsius millas kilometros hora 12 24 borrar datos copia',()=>openSettings()],
    ['⌨️','Atajos de teclado','Teclas para usar la app más rápido desde la compu','teclado teclas atajos shortcuts',()=>openKeys()]]
@@ -3273,6 +3389,7 @@ function openSettings(){
     <div class="setr"><span class="sh">Formato de hora</span>${segH('clock',[['24','24 h · 15:30'],['12','12 h · 3:30 p. m.']])}</div>
     ${isStandalone()?'':`<div class="setr"><span class="sh">App en el teléfono</span><button class="btn ghost block" id="setInst">📲 Instalar Travel Wizard</button><div class="hint">Queda con su ícono en la pantalla de inicio y se abre como una app, a pantalla completa.</div></div>`}
     <div class="setr"><span class="sh">Tu plan</span><div class="setplan"><span><b>${isPremium()?'★ Premium':'Gratis'}</b>${planGet().wait&&!isPremium()?'<br><span class="small muted">Te avisamos cuando salga Premium</span>':''}${planGet().coupon&&!isPremium()?`<br><span class="small muted">🎟️ Código ${esc(planGet().coupon.code)} guardado</span>`:''}</span><button class="btn sm ghost" id="setPlan">Ver planes</button></div></div>
+    <div class="setr"><span class="sh">Invitá a un amigo</span><div class="setplan"><span><b>🎁 Tu enlace propio</b><br><span class="small muted">Para pasarle Travel Wizard a quien esté por viajar</span></span><button class="btn sm ghost" id="setInv">Invitar</button></div></div>
     <hr class="setsep">
     <div class="setr"><span class="sh">Tus datos</span>
       <button class="btn ghost block" id="setBak">💾 Descargar una copia de todo (.json)</button>
@@ -3283,6 +3400,7 @@ function openSettings(){
   const m=$('.modal'); if(m) m.classList.add('setm');
   if($('#setInst')) $('#setInst').onclick=doInstall;
   $('#setPlan').onclick=()=>{ closeModal(); setTimeout(renderPlans,0); };
+  $('#setInv').onclick=()=>{ closeModal(); setTimeout(renderInvite,0); };
   $$('.seg[data-pref]').forEach(g=>$$('button',g).forEach(b=>b.onclick=()=>{ const k=g.dataset.pref, v=b.dataset.v; if(PREFS[k]===v) return;
     $$('button',g).forEach(x=>x.setAttribute('aria-pressed', String(x===b)));
     if(k==='theme'){ setTheme(v); return; }
@@ -3386,6 +3504,7 @@ function route(){
     else if(h==='#/novedades') renderNews();
     else if(h==='#/marcas') renderBrands();
     else if(h==='#/planes') renderPlans();
+    else if(h==='#/invitar') renderInvite();
     else if((m=/^#\/cupon\/([^/?#]*)$/.exec(h))){ let c=''; try{ c=decodeURIComponent(m[1]); }catch(e){} cpFromLink(c); renderPlans(); }
     else { cur=null; renderHome(); }
   }finally{ NAV.routing=false; }
@@ -3405,6 +3524,7 @@ addEventListener('popstate',()=>{
   renderNews=w(renderNews,()=>'#/novedades');
   renderBrands=w(renderBrands,()=>'#/marcas');
   renderPlans=w(renderPlans,()=>'#/planes');
+  renderInvite=w(renderInvite,()=>'#/invitar');
   const om=openModal, os=openSearch;
   openModal=function(){ const r=om.apply(this,arguments); navOverlay(); return r; };
   openSearch=function(){ const r=os.apply(this,arguments); navOverlay(); return r; }; }
@@ -3460,7 +3580,8 @@ function motionAfter(key){
   renderTrip=w(renderTrip,()=>'#/viaje/'+encodeURIComponent(cur.id)+'/'+tab);
   renderNews=w(renderNews,()=>'#/novedades');
   renderBrands=w(renderBrands,()=>'#/marcas');
-  renderPlans=w(renderPlans,()=>'#/planes'); }
+  renderPlans=w(renderPlans,()=>'#/planes');
+  renderInvite=w(renderInvite,()=>'#/invitar'); }
 
 /* ---------- inicio ---------- */
 /* Botón «Instalar la app» (pedido de Gonzalo, 28/11/2026). Android/Chrome: usa el aviso propio del navegador (beforeinstallprompt).
@@ -3564,6 +3685,9 @@ function openCompass(){
 
 setIcons();
 { const st=hstate(); if(st.ov) navTry(()=>history.replaceState({tw:1, prev:st.prev, wz:st.wz}, '', hereHash())); }
+{ try{ const sp=new URLSearchParams(location.search), a=sp.get('amigo');        // enlace de invitación ?amigo=CODIGO&de=Nombre (mejora 32)
+    if(a!=null){ rfFromLink(a, sp.get('de')); sp.delete('amigo'); sp.delete('de'); const rest=sp.toString();
+      navTry(()=>history.replaceState(history.state, '', location.href.split(/[?#]/)[0]+(rest?'?'+rest:'')+location.hash)); } }catch(e){} }
 { let q=null; try{ q=new URLSearchParams(location.search).get('cupon'); }catch(e){}       // enlace con ?cupon=CODIGO (mejora 31)
   if(q!=null){ const u=location.href.split(/[?#]/)[0]+'#/cupon/'+encodeURIComponent(cpNorm(q));
     if(!navTry(()=>history.replaceState({tw:1}, '', u))){ cpFromLink(q); CP_BOOT=true; } } }

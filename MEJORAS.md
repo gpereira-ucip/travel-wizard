@@ -37,7 +37,7 @@ Pedido de Gonzalo (9 nov 2026): «la mejor de todas» las apps de este tipo, par
 - [x] 29. Plan Premium: más viajes, IA ilimitada, bitácora exportable sin marca, viaje compartido; pantalla de planes. *(v0.28: pantalla de Planes con Gratis/Premium, mensual/anual, comparación y «Avisame cuando esté»; necesita: precios, pasarela de pago y servidor que confirme el pago; las funciones Premium llegan con sus mejoras)*
 - [x] 30. Límite gratuito amable (ej.: 3 viajes activos) con invitación a Premium. — v0.29 (en la versión de prueba el tope avisa y deja «Crear igual»; `PLANS.free.strict=true` lo vuelve firme cuando Premium se pueda comprar)
 - [x] 31. Código de descuento / cupón de lanzamiento. — v0.30 (02/12/2026)
-- [ ] 32. Programa «Invitá a un amigo» con enlace propio.
+- [x] 32. Programa «Invitá a un amigo» con enlace propio. — v0.31 (premios: necesita cuentas y servidor)
 - [ ] 33. Marca blanca para agencias de viaje: logo, colores y datos de contacto de la agencia.
 - [ ] 34. Modo agencia: armar viajes para clientes y entregarlos como bitácora con la marca de la agencia.
 - [ ] 35. Página de venta (landing) dentro de la app: beneficios, capturas, testimonios reales cuando existan, preguntas frecuentes.
