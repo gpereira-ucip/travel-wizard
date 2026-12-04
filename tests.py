@@ -914,5 +914,46 @@ with sync_playwright() as p:
     pg.evaluate("localStorage.setItem('tw.ref','{\"code\":\"<x>\",\"shares\":\"no\"}'); renderInvite()"); pg.wait_for_timeout(300)
     assert re.fullmatch(r'[A-Z0-9]{6}',pg.inner_text('#rfCode')) and not pg.inner_text('#rfStat'), 'tw.ref dañado se rehace'
     pg.evaluate("renderHome()"); pg.wait_for_timeout(300)
+    # v0.32 (mejora 33): marca blanca para agencias
+    pg.evaluate("localStorage.removeItem('tw.agency'); renderHome()"); pg.wait_for_timeout(300)
+    assert pg.inner_text('#brandName').replace('\n','')=='TravelWizard' and not pg.query_selector('#app .agcard'), 'sin agencia no cambia nada'
+    pg.click('#goAgency'); pg.wait_for_timeout(400)
+    assert pg.query_selector('#agencyPg') and pg.evaluate('location.hash')=='#/agencia'
+    assert 'apagada' in pg.inner_text('#agStat')
+    pg.check('#agOn'); pg.wait_for_timeout(150); assert 'nombre' in pg.inner_text('#agStat') and pg.inner_text('#brandName').replace('\n','')=='TravelWizard', 'sin nombre no se activa'
+    pg.fill('#agName','Rumbo Sur Viajes'); pg.fill('#agTag','Viajes a medida desde 1998'); pg.fill('#agTel','+54 9 11 5555-1234')
+    pg.fill('#agMail','hola@rumbosur.com.ar'); pg.fill('#agWeb','rumbosur.com.ar'); pg.fill('#agLeg','Legajo 12345'); pg.click('[data-agacc=mar]'); pg.wait_for_timeout(300)
+    ag=json.loads(pg.evaluate("localStorage.getItem('tw.agency')")); assert ag['on'] and ag['name']=='Rumbo Sur Viajes' and ag['color']=='mar' and ag['tel']=='+54 9 11 5555-1234', ag
+    assert 'Rumbo Sur Viajes' in pg.inner_text('#brandName') and 'con travel wizard' in pg.inner_text('#brandName').lower() and pg.query_selector('#goHome .agmono')
+    assert pg.evaluate("document.documentElement.dataset.acc")=='mar', 'colores de la agencia'
+    assert 'activa' in pg.inner_text('#agStat')
+    assert pg.get_attribute('#agPrev a[href^="https://wa.me/"]','href')=='https://wa.me/5491155551234' and pg.get_attribute('#agPrev a[href^="tel:"]','href')=='tel:+5491155551234'
+    assert pg.get_attribute('#agPrev a[href^="https://rumbo"]','href')=='https://rumbosur.com.ar/' and pg.query_selector('#agPrev a[href="mailto:hola@rumbosur.com.ar"]')
+    pg.set_input_files('#agFile', os.path.join(os.path.dirname(os.path.abspath(__file__)),'icon-192.png')); pg.wait_for_timeout(900)
+    lg=pg.evaluate("agGet().logo"); assert lg.startswith('data:image/png;base64,'), lg[:40]
+    assert pg.query_selector('#goHome img.aglg') and pg.query_selector('#agPh img') and pg.query_selector('#agDelLogo')
+    pg.screenshot(path=f'shots/{mode}_41agencia.png', full_page=True); aa(pg,'agencia')
+    pg.evaluate("setTheme('dark')"); pg.wait_for_timeout(250); pg.screenshot(path=f'shots/{mode}_41agenciaDark.png', full_page=True); pg.evaluate("setTheme('light')")
+    print('scrollWidthAgencia', pg.evaluate('document.documentElement.scrollWidth')); assert pg.evaluate('document.documentElement.scrollWidth')==390
+    pg.evaluate("renderHome()"); pg.wait_for_timeout(300)
+    assert 'viajás con' in pg.inner_text('#app .agcard').lower() and pg.evaluate("document.documentElement.dataset.acc")=='mar'
+    pg.screenshot(path=f'shots/{mode}_41agenciaInicio.png'); aa(pg,'inicio con agencia')
+    if pg.evaluate('trips.length'):
+        pg.evaluate("cur=trips[0]; cur.accent=undefined; tab='plan'; renderTrip()"); pg.wait_for_timeout(600)
+        assert 'tu viaje lo organiza' in pg.inner_text('#tabBody .agcard').lower() and pg.evaluate("document.documentElement.dataset.acc")=='mar'
+        tt=pg.evaluate("tripText(cur)"); assert 'Organiza: *Rumbo Sur Viajes*' in tt and 'https://rumbosur.com.ar/' in tt and '+5491155551234' in tt and tt.endswith('Armado con Travel Wizard'), tt[-300:]
+        pg.evaluate("document.querySelector('#tabBody .agcard').scrollIntoView()"); pg.wait_for_timeout(200); pg.screenshot(path=f'shots/{mode}_41agenciaViaje.png')
+        print('scrollWidthAgViaje', pg.evaluate('document.documentElement.scrollWidth')); assert pg.evaluate('document.documentElement.scrollWidth')==390
+        pg.evaluate("cur.accent='selva'; renderTrip()"); pg.wait_for_timeout(300); assert pg.evaluate("document.documentElement.dataset.acc")=='selva', 'el color propio del viaje manda'
+        pg.evaluate("delete cur.accent; saveTrips(); renderHome()"); pg.wait_for_timeout(300)
+    pg.click('#goSet'); pg.wait_for_timeout(300); assert 'Rumbo Sur Viajes' in pg.inner_text('.modal'); pg.click('#setAg'); pg.wait_for_timeout(400); assert pg.query_selector('#agencyPg')
+    pg.evaluate("openSearch()"); pg.wait_for_timeout(300); pg.fill('#sq','agencia'); pg.wait_for_timeout(400); assert 'Marca blanca' in pg.inner_text('#sOut'); pg.evaluate("closeModal()"); pg.wait_for_timeout(300)
+    pg.evaluate("renderAgency()"); pg.wait_for_timeout(300); pg.fill('#agName','Agencia de Viajes y Turismo Internacional del Sur Argentino'); pg.wait_for_timeout(200)
+    print('scrollWidthAgLargo', pg.evaluate('document.documentElement.scrollWidth')); assert pg.evaluate('document.documentElement.scrollWidth')==390
+    pg.uncheck('#agOn'); pg.wait_for_timeout(200)
+    assert pg.inner_text('#brandName').replace('\n','')=='TravelWizard' and pg.evaluate("document.documentElement.dataset.acc")=='clasico' and pg.evaluate("agGet().name").startswith('Agencia de Viajes'), 'apagada: vuelve todo y guarda los datos'
+    pg.evaluate("""localStorage.setItem('tw.agency','{"on":true,"name":"<b>X</b>","logo":"javascript:1","color":"zzz","web":"javascript:alert(1)","mail":"no"}'); renderHome()"""); pg.wait_for_timeout(300)
+    h=pg.inner_html('#app .agcard'); assert 'javascript' not in h and '<img' not in h and 'mailto' not in h and '<b>X' not in h, h
+    pg.evaluate("localStorage.removeItem('tw.agency'); applyAgencyBrand(); renderHome()"); pg.wait_for_timeout(300)
     print('ERRORS',errs)
     b.close()

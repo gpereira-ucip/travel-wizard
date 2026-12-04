@@ -38,7 +38,7 @@ Pedido de Gonzalo (9 nov 2026): «la mejor de todas» las apps de este tipo, par
 - [x] 30. Límite gratuito amable (ej.: 3 viajes activos) con invitación a Premium. — v0.29 (en la versión de prueba el tope avisa y deja «Crear igual»; `PLANS.free.strict=true` lo vuelve firme cuando Premium se pueda comprar)
 - [x] 31. Código de descuento / cupón de lanzamiento. — v0.30 (02/12/2026)
 - [x] 32. Programa «Invitá a un amigo» con enlace propio. — v0.31 (premios: necesita cuentas y servidor)
-- [ ] 33. Marca blanca para agencias de viaje: logo, colores y datos de contacto de la agencia.
+- [x] 33. Marca blanca para agencias de viaje: logo, colores y datos de contacto de la agencia. — v0.32 (04/12/2026; la marca queda en el dispositivo: entregarla al cliente llega con la 34)
 - [ ] 34. Modo agencia: armar viajes para clientes y entregarlos como bitácora con la marca de la agencia.
 - [ ] 35. Página de venta (landing) dentro de la app: beneficios, capturas, testimonios reales cuando existan, preguntas frecuentes.
 - [ ] 36. Términos de uso, política de privacidad y aviso de publicidad (borradores para revisar con un abogado).
