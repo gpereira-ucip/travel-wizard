@@ -3,7 +3,9 @@ import json, re, base64, sys, os, urllib.parse as up
 HTML=os.path.abspath(sys.argv[2] if len(sys.argv)>2 else 'index.html'); os.makedirs('shots',exist_ok=True)
 from playwright.sync_api import sync_playwright
 PNG=base64.b64decode('iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mNk+M9QDwADhgGAWjR9awAAAABJRU5ErkJggg==')
-CITIES={'praga':('Praga','Chequia','CZ',50.0875,14.4214),'viena':('Viena','Austria','AT',48.2085,16.3721),'buenos aires':('Buenos Aires','Argentina','AR',-34.61,-58.38),'roma':('Roma','Italia','IT',41.9,12.5)}
+CITIES={'praga':('Praga','Chequia','CZ',50.0875,14.4214),'viena':('Viena','Austria','AT',48.2085,16.3721),'buenos aires':('Buenos Aires','Argentina','AR',-34.61,-58.38),'roma':('Roma','Italia','IT',41.9,12.5),'rio de janeiro':('Río de Janeiro','Brasil','BR',-22.9068,-43.1729)}
+# v0.33: Río de prueba = muchas iglesias y museos grandes (como en la prueba real) y dos playas
+RIO=[('Cristo Redentor','estatua monumento en Río',120000),('Catedral Metropolitana de Río','catedral',40000),('Iglesia de la Candelaria','iglesia barroca',30000),('Monasterio de São Bento','monasterio',35000),('Museo del Mañana','museo de ciencias',45000),('Theatro Municipal','teatro de ópera',38000),('Museo Nacional de Bellas Artes','museo de arte',30000),('Iglesia de Nuestra Señora de la Gloria','iglesia',20000),('Praia de Copacabana','playa de Río',90000),('Praia de Ipanema','playa',70000),('Pan de Azúcar','cerro con teleférico',60000),('Jardín Botánico de Río','jardín botánico',25000)]
 PLACES=[('Castillo de Praga','castillo en Praga',90000),('Puente de Carlos','puente medieval',60000),('Museo Nacional','museo en Praga',50000),('Jardín Botánico de Praga','jardín botánico',20000),('Zoológico de Praga','zoológico',40000),('Mercado de Havelská','mercado',8000),('Catedral de San Vito','catedral gótica',70000),('Torre de Petřín','torre mirador',30000),('Estación central','estación de tren',30000),('Galería Nacional','galería de arte',35000),('Teatro Nacional','teatro',30000),('Palladium','centro comercial',9000),('Isla de Kampa','isla en el Moldava',15000),('Plaza de la Ciudad Vieja','plaza',80000),('Universidad Carolina','universidad',90000)]
 def handle(route, req):
     u=req.url; q=dict(up.parse_qsl(up.urlparse(u).query))
@@ -14,7 +16,7 @@ def handle(route, req):
         return route.fulfill(json={'results':res})
     if 'api.php' in u and 'geosearch' in u:
         lat,lon=map(float,q['ggscoord'].split('|')); pages={}
-        for i,(t,d,l) in enumerate(PLACES):
+        for i,(t,d,l) in enumerate(RIO if lat<-20 else PLACES):
             pages[str(i)]=dict(pageid=i,title=t,description=d,length=l,thumbnail={'source':'https://upload.wikimedia.org/x%d.png'%i},coordinates=[{'lat':lat+(i%5-2)*.01,'lon':lon+(i%3-1)*.01}],fullurl='https://es.wikipedia.org/wiki/'+t)
         return route.fulfill(json={'query':{'pages':pages}})
     if 'api.php' in u and 'extracts' in u:
@@ -25,7 +27,7 @@ def handle(route, req):
         from datetime import date, timedelta
         s=date.fromisoformat(q['start_date']); e=date.fromisoformat(q['end_date']); n=(e-s).days+1
         t=[str(s+timedelta(i)) for i in range(n)]
-        return route.fulfill(json={'daily':{'time':t,'weather_code':[(0,2,61,3)[i%4] for i in range(n)],'temperature_2m_max':[16+i%4 for i in range(n)],'temperature_2m_min':[5+i%3 for i in range(n)],'precipitation_sum':[(0,0,8,1)[i%4] for i in range(n)]}})
+        return route.fulfill(json={'daily':{'time':t,'weather_code':[(0,2,61,3)[i%4] for i in range(n)],'temperature_2m_max':[(31 if float(q['latitude'])<-20 else 16)+i%4 for i in range(n)],'temperature_2m_min':[(23 if float(q['latitude'])<-20 else 5)+i%3 for i in range(n)],'precipitation_sum':[(0,0,8,1)[i%4] for i in range(n)]}})
     if 'leaflet.js' in u:  # Leaflet de prueba: registra qué mapas y teselas se piden
         return route.fulfill(content_type='application/javascript', body="window.__lf={maps:[],tiles:[]};window.__lf.icons=0;const _o={addTo(){return this},bindPopup(){return this},setIcon(){window.__lf.icons++;return this},setZIndexOffset(){return this}};window.L={map:(el)=>{window.__lf.maps.push(el.id);const m={fitBounds(){window.__lf.fits=(window.__lf.fits||0)+1;return m},setView(){return m},invalidateSize(){},remove(){}};return m},tileLayer:(u)=>{window.__lf.tiles.push(u);return {addTo(){return this}}},marker:()=>_o,polyline:()=>_o,divIcon:()=>({})};")
     if 'leaflet.css' in u: return route.fulfill(content_type='text/css', body='')
@@ -955,5 +957,41 @@ with sync_playwright() as p:
     pg.evaluate("""localStorage.setItem('tw.agency','{"on":true,"name":"<b>X</b>","logo":"javascript:1","color":"zzz","web":"javascript:alert(1)","mail":"no"}'); renderHome()"""); pg.wait_for_timeout(300)
     h=pg.inner_html('#app .agcard'); assert 'javascript' not in h and '<img' not in h and 'mailto' not in h and '<b>X' not in h, h
     pg.evaluate("localStorage.removeItem('tw.agency'); applyAgencyBrand(); renderHome()"); pg.wait_for_timeout(300)
+    # v0.33 (pedido de Gonzalo): intereses que se respetan, playa automática y fiestas por fecha — Río en carnaval + vida nocturna
+    assert pg.evaluate("[easter(2026),easter(2027),easter(2028)].join()")=='2026-04-05,2027-03-28,2028-04-16', 'Pascua'
+    RIOJS="""async(o)=>{ const t={id:'rio'+o.tag,createdAt:Date.now(),name:'Río de Janeiro',origin:{name:'Buenos Aires',cc:'AR'},stops:[{name:'Río de Janeiro',nights:o.n||6,cc:'BR',country:'Brasil',lat:-22.9068,lon:-43.1729}],start:o.start,travelers:[{name:'Caro',age:'adulto'},{name:'Lu',age:'adulto'}],interests:o.ints,pace:'moderado',budget:{level:'moderado',amount:'',cur:'USD'},bookings:[]};
+      await generate(t,()=>{}); const P=t.pool[0], g=x=>P.find(p=>p.id===x.ref); const norm=t.days.filter(d=>d.kind==='normal');
+      const all=t.days.flatMap(d=>d.items.map(x=>({d:d.date,p:g(x)})));
+      window.__rio=t; return {beach:t.stops[0].beach, ev:tripEvents(t).map(e=>e.ev.id+'|'+e.from+'|'+e.to), nightEvery:norm.every(d=>d.items.some(x=>g(x).cats.includes('nocturna'))),
+        playa:all.filter(x=>x.p.cats.includes('playa')).length, evs:all.filter(x=>x.p.ev).map(x=>x.d+'|'+x.p.title), relig:all.filter(x=>/iglesia|catedral|monasterio|museo|theatro/i.test(x.p.title)).length, fun:all.filter(x=>x.p.cats.some(c=>['nocturna','playa','evento'].includes(c))).length, lastNight:t.days[t.days.length-1].items.some(x=>g(x).slot==='noche'), total:all.length,
+        titles:all.map(x=>x.d+' '+x.p.title)} }"""
+    r=pg.evaluate(RIOJS,{'tag':'c','start':'2027-02-04','ints':['nocturna']}); print('rio', json.dumps(r,ensure_ascii=False)[:900])
+    assert r['ev']==['carnaval-rio|2027-02-05|2027-02-09'], r['ev']
+    assert r['beach'] and r['playa']>=3, ('vida de playa en Río aunque no la marque', r)
+    assert r['nightEvery'], ('vida nocturna todos los días', r['titles'])
+    assert len(r['evs'])==2 and all('2027-02-05'<=x[:10]<='2027-02-09' for x in r['evs']), ('carnaval en sus días', r['evs'])
+    assert r['fun']>=2*r['relig'] and not r['lastNight'], ('lo que eligió manda sobre iglesias y museos; nada de noche el día del regreso', r['titles'])
+    # sin fiesta en julio; con interés historia vuelven las iglesias; en invierno frío no hay playa automática
+    r2=pg.evaluate(RIOJS,{'tag':'j','start':'2027-07-10','ints':['nocturna']}); assert r2['ev']==[] and not r2['evs'], r2
+    r3=pg.evaluate(RIOJS,{'tag':'h','start':'2027-07-10','ints':['historia']}); assert mode!='live' or r3['relig']>=3, r3['titles']
+    r4=pg.evaluate(RIOJS,{'tag':'a','start':'2027-12-29','n':4,'ints':['nocturna']}); assert r4['ev']==['reveillon-rio|2027-12-31|2027-12-31'] and any(x.startswith('2027-12-31|Réveillon') for x in r4['evs']), r4
+    ev=pg.evaluate("""(()=>{const mk=(n,cc,st,ni)=>tripEvents({start:st,stops:[{name:n,cc,nights:ni}]}).map(e=>e.ev.id).join();
+      return [mk('Múnich','DE','2027-09-25',4),mk('Sevilla','ES','2027-03-24',5),mk('Valencia','VE','2027-03-15',3),mk('Valencia','ES','2027-03-15',3),mk('Viena','AT','2027-12-05',3),mk('Praga','CZ','2027-06-01',3),mk('Roma','IT','2027-12-30',3)]})()""")
+    assert ev==['oktoberfest','semana-santa','','fallas','navidad','','anio-nuevo'], ev
+    # el viaje se abre: aviso arriba del itinerario y la fiesta en su día
+    pg.evaluate("""(async()=>{ const t={id:'rioC',createdAt:Date.now(),name:'Río en carnaval',origin:{name:'Buenos Aires',cc:'AR'},stops:[{name:'Río de Janeiro',nights:6,cc:'BR',country:'Brasil',lat:-22.9068,lon:-43.1729}],start:'2027-02-04',travelers:[{name:'Caro',age:'adulto'}],interests:['nocturna'],pace:'moderado',budget:{level:'moderado',amount:'',cur:'USD'},bookings:[]};
+      await generate(t,()=>{}); trips=trips.filter(x=>!String(x.id).startsWith('rio')); trips.unshift(t); saveTrips(); cur=t; tab='plan'; renderTrip(); })()"""); pg.wait_for_timeout(1500)
+    assert pg.query_selector('#tabBody .evc') and 'Carnaval de Río' in pg.inner_text('#tabBody .evc'), 'aviso de carnaval'
+    eh=pg.inner_html('#tabBody .evc'); assert 'programaci' in eh.lower() and 'wikipedia.org' in eh and 'google.com/search' in eh
+    assert 'Fiesta del lugar' in pg.inner_text('#days'), 'la fiesta aparece en el día'
+    pg.evaluate("document.querySelector('#tabBody .evc').scrollIntoView({block:'start'}); window.scrollBy(0,-80)"); pg.wait_for_timeout(300); pg.screenshot(path=f'shots/{mode}_42carnaval.png')
+    pg.evaluate("[...document.querySelectorAll('#days .day')].find(d=>d.innerText.includes('Sambódromo')||d.innerText.includes('Blocos')).scrollIntoView()"); pg.wait_for_timeout(300); pg.screenshot(path=f'shots/{mode}_42carnavalDia.png')
+    aa(pg,'carnaval'); print('scrollWidthCarnaval', pg.evaluate('document.documentElement.scrollWidth')); assert pg.evaluate('document.documentElement.scrollWidth')==390
+    pg.evaluate("setTheme('dark')"); pg.wait_for_timeout(250); pg.evaluate("document.querySelector('#tabBody .evc').scrollIntoView({block:'start'}); window.scrollBy(0,-80)"); pg.wait_for_timeout(200); pg.screenshot(path=f'shots/{mode}_42carnavalDark.png'); pg.evaluate("setTheme('light')")
+    # cambiar una actividad nunca trae la fiesta fuera de sus fechas; editar las fechas a julio la saca sin borrar nada
+    pg.evaluate("cur.start='2027-07-10'; cur.days=schedule(cur); saveCur(); renderTrip()"); pg.wait_for_timeout(500)
+    assert not pg.query_selector('#tabBody .evc') and 'Fiesta del lugar' not in pg.inner_text('#days'), 'en julio no hay carnaval'
+    assert pg.evaluate("cur.pool[0].filter(p=>p.ev).every(p=>p.on[0]==='0')"), 'las fiestas quedan guardadas pero apagadas'
+    pg.evaluate("trips=trips.filter(x=>x.id!=='rioC'); saveTrips(); renderHome()"); pg.wait_for_timeout(300)
     print('ERRORS',errs)
     b.close()

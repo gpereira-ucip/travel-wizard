@@ -309,6 +309,12 @@ h2.sec{font-family:var(--serif);font-size:28px;font-weight:600;margin:28px 0 12p
 .pkspon + .ck{border-top:0}
 .tag.spn{background:color-mix(in srgb,var(--gold) 22%,transparent);color:var(--gold-ink)}
 .srcnote{font-size:12px;color:var(--muted);margin:6px 0}
+.evc{margin:14px 0;border:1px solid var(--line);border-left:4px solid var(--coral);border-radius:var(--r2);background:var(--card);padding:12px 14px 4px}
+.evh{font-family:'Cormorant Garamond',Georgia,serif;font-size:21px;font-weight:700;color:var(--coral-ink);margin-bottom:6px}
+.evi{display:flex;gap:12px;align-items:flex-start;padding:8px 0 10px}.evi+.evi{border-top:1px dashed var(--line)}
+.eve{font-size:28px;line-height:1;flex:none;width:40px;height:40px;display:grid;place-items:center;border-radius:12px;background:var(--bg2)}
+.evi b{font-size:15px}.evw{color:var(--muted)}.evi p{margin:6px 0;font-size:14px;line-height:1.45}.evi p.small{font-size:12.5px}
+.evi .acts{display:flex;flex-wrap:wrap;gap:6px 14px;margin-top:4px}.evi .acts a{font-size:13px;font-weight:600;color:var(--teal-ink);text-decoration:none}.evi .acts a:hover{text-decoration:underline}
 .links a:last-child:nth-child(odd){grid-column:1/-1}
 .afftab td:nth-child(2){white-space:nowrap}.tag.affok{background:rgba(224,168,79,.18);color:var(--gold-ink);border-color:transparent;font-weight:800}
 .toolbar{display:flex;gap:8px;flex-wrap:wrap;margin:14px 0}
@@ -782,7 +788,7 @@ body.touring{overflow:hidden}
    Un solo archivo. Funciona con conexión (fotos, clima y lugares en vivo),
    dentro de Claude (itinerario armado por Claude) o en modo básico.
    ========================================================= */
-const VERSION = '0.32';
+const VERSION = '0.33';
 const $ = (s, r=document) => r.querySelector(s);
 const $$ = (s, r=document) => [...r.querySelectorAll(s)];
 const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
@@ -821,6 +827,7 @@ const INTERESTS = [
 ];
 const CAT = Object.fromEntries(INTERESTS.map(([id,e,l])=>[id,{e,l}]));
 CAT.imperdible = {e:'⭐', l:'Imperdible'};
+CAT.evento = {e:'🎉', l:'Fiesta del lugar'};
 const AGES = [['adulto','Adulto'],['nino','Niño (3–12)'],['bebe','Bebé (0–2)'],['adolescente','Adolescente'],['mayor','Mayor (65+)']];
 const LEVELS = {
   mochilero:{l:'Mochilero',d:'Hostels, transporte público, lo gratis',usd:60,max:1,e:'🎒'},
@@ -1177,6 +1184,7 @@ function affTableHTML(){ const o=affLoad();
 
 /* Novedades por versión (mejora 1) */
 const NEWS = [
+  ['0.33','7 dic 2026',['Tus intereses ahora mandan: si elegís vida nocturna, cada día trae bares, música en vivo o un show de noche; si elegís otra cosa, el itinerario reparte un poco de cada interés por día en vez de llenarlo de iglesias y museos.','Destinos de playa: en Río, Florianópolis, Cancún, Punta del Este y otros lugares de costa se suma vida de playa (día de playa, atardecer, costanera) aunque no la marques; en pleno invierno, no.','Fiestas del lugar: si tus fechas coinciden con el carnaval de Río, Semana Santa en Sevilla, Oktoberfest, las Fallas, San Fermín, mercados navideños, Día de Muertos, los cerezos de Japón o fin de año, te avisa arriba del itinerario y la suma al día que corresponde, con enlace para confirmar la programación oficial.','¿Ya tenías un viaje armado? Tocá «🔄 Rearmar itinerario» y se actualiza con todo esto sin perder tus reservas ni tus valijas.']],
   ['0.32','4 dic 2026',['Marca blanca para agencias de viaje: en «Para agencias» (al pie del inicio, en Ajustes o en el buscador) cargás el nombre, el logo, los colores y el contacto de tu agencia.','La app se viste con tu marca: tu logo y nombre arriba, tus colores, y al final de cada itinerario una tarjeta con WhatsApp, llamar, mail y web. El texto de «Copiar para WhatsApp» también lleva tus datos.']],
   ['0.31','3 dic 2026',['Invitá a un amigo: tenés un enlace propio para pasarle Travel Wizard a quien esté por viajar, por WhatsApp, mail o el menú de compartir del teléfono.','Si querés, sumás tu nombre: tu amigo abre el enlace y ve que lo invitaste vos, con una bienvenida para armar su primer viaje.','Tus viajes nunca se comparten: el enlace lleva solo tu código y, si lo escribiste, tu nombre. Los premios por amigos llegan con las cuentas.']],
   ['0.30','2 dic 2026',['Cupón de lanzamiento: en Planes aparece el código LANZAMIENTO con su descuento para Premium. Lo usás con un toque y queda guardado para cuando salga.','¿Te pasaron otro código? En la tarjeta Premium, «¿Tenés un código de descuento?»: te dice al instante si vale, si venció o desde cuándo sirve, sin reproches.','Con precio definido vas a ver el precio tachado, el precio con descuento y cuánto ahorrás. Un enlace con el código (por ejemplo para WhatsApp) abre Planes con el cupón ya puesto.']],
@@ -1342,14 +1350,14 @@ const isRainy = w => w && ((w.rain!=null && w.rain>=5) || (w.prob!=null && w.pro
 
 /* ---------- clasificación de lugares ---------- */
 const KW = {
-  playa:['playa','beach','balneario'],
+  playa:['playa','beach','balneario','praia','plage','spiaggia','costanera','orla '],
   ninos:['zoo','zoologico','acuario','aquarium','parque de atracciones','parque tematico','theme park','amusement','planetario','planetarium','museo de ciencia','science museum','museo de los ninos','children','juguete','toy museum','granja'],
   naturaleza:['parque nacional','parque natural','reserva','jardin','bosque','lago','laguna','cascada','catarata','salto ','montana','cerro','volcan','glaciar','valle','isla','park','garden','lake','waterfall','mountain','forest','nature','parque','rio ','botanic'],
   cultura:['museo','museum','galeria','gallery','pinacoteca','teatro','theatre','theater','opera','auditorio','sala de conciertos','concert hall','biblioteca','library','centro cultural','arte '],
   historia:['catedral','cathedral','iglesia','church','basilica','castillo','castle','palacio','palace','monumento','monument','fortaleza','fortress','fuerte','ruinas','ruins','sinagoga','synagogue','mezquita','mosque','templo','temple','abadia','abbey','monasterio','monastery','convento','puente','bridge','torre','tower','plaza','square','memorial','cementerio','cemetery','muralla','historic','historico','arqueolog','archaeolog','barrio','casco antiguo','old town','santuario'],
   shopping:['mercado','market','centro comercial','shopping','mall','galeria comercial','bazar','bazaar','outlet','calle comercial','grandes almacenes','department store','paseo comercial'],
   gastronomia:['mercado','market','cerveceria','brewery','bodega','winery','vinedo','restaurante','restaurant','cafe ','gastronom','food hall'],
-  nocturna:['club nocturno','nightclub','casino','cabaret','pub ','opera','teatro','theatre'],
+  nocturna:['club nocturno','nightclub','casino','cabaret','pub ',' bar ','boliche','discoteca','boate','samba','tango','jazz','music venue','musica en vivo','opera','teatro','theatre'],
   aventura:['mirador','sendero','trail','escalada','climbing','rafting','canopy','tirolesa','ski','esqui','trekking','volcan','canon','canyon','glaciar'],
   foto:['mirador','viewpoint','lookout','observatorio','panoram','torre','tower','puente','bridge']
 };
@@ -1370,7 +1378,7 @@ function classify(p){
 const EXP = {
   gastronomia:[['Almuerzo de comida típica','Probá el plato emblemático del lugar en un bodegón o restaurante tradicional.',1,'mediodia','comida típica'],['Mercado gastronómico local','Recorré puestos, degustá productos regionales y comprá algo para picar.',0,'manana','mercado gastronómico'],['Clase de cocina o degustación','Una experiencia guiada para aprender recetas locales.',2,'tarde','clase de cocina']],
   shopping:[['Paseo de compras por la zona comercial','La calle o el barrio comercial más conocido de la ciudad.',0,'tarde','shopping'],['Outlet o centro comercial','Ideal para un día de lluvia o para compras grandes.',0,'tarde','outlet']],
-  nocturna:[['Cena y paseo nocturno','El centro iluminado, una cena tranquila y un bar con vista.',1,'noche','vida nocturna'],['Show o espectáculo en vivo','Música, teatro o un espectáculo típico del lugar.',2,'noche','espectáculo']],
+  nocturna:[['Cena y paseo nocturno','El centro iluminado, una cena tranquila y un bar con vista.',1,'noche','vida nocturna'],['Show o espectáculo en vivo','Música, teatro o un espectáculo típico del lugar.',2,'noche','espectáculo'],['Bar con música en vivo','Un bar con banda en vivo: preguntá en el alojamiento cuál está de moda.',1,'noche','música en vivo'],['Recorrida por el barrio de bares','La zona donde sale la gente del lugar: arrancá temprano y seguí de bar en bar.',1,'noche','bar crawl'],['Salir a bailar','Un boliche o club para bailar hasta tarde (fijate el código de vestimenta).',2,'noche','boliche discoteca']],
   relax:[['Tarde libre para descansar','Sin agenda: pileta, siesta o un café largo.',0,'tarde',''],['Spa o termas','Masajes, sauna o aguas termales cercanas.',3,'tarde','spa']],
   aventura:[['Excursión de aventura','Actividad al aire libre con guía en los alrededores.',3,'tarde','aventura excursión']],
   naturaleza:[['Excursión a la naturaleza cercana','Un parque natural, reserva o paseo fuera de la ciudad.',2,'manana','naturaleza excursión']],
@@ -1380,6 +1388,118 @@ const EXP = {
   cultura:[['Free walking tour por el centro','Tour a pie guiado (a la gorra) para ubicarte el primer día.',0,'manana','free walking tour']],
   historia:[['Recorrido por el casco histórico','Caminata por las calles y edificios más antiguos.',0,'manana','tour histórico']],
 };
+
+/* ---------- destinos de playa y fiestas por fecha (pedido de Gonzalo, 04/12/2026) ----------
+   Playa: si el destino es costero se suma «vida de playa» aunque no se marque el interés.
+   Fiestas: se calculan en el teléfono (carnaval y Semana Santa según la Pascua; el resto por su época habitual).
+   Nunca se dan horarios: aviso + «Qué es» + búsqueda de la programación oficial. */
+const EXP_BEACH = [['Día de playa','Llevá protector solar, agua y sombrilla; temprano hay menos gente.',0,'manana','playa'],['Atardecer en la playa','Caminata por la costa y la puesta de sol, con algo fresco.',0,'tarde','atardecer playa'],['Paseo por la costanera','Bici o caminata junto al mar, con paradas para comer algo.',0,'manana','costanera']];
+const BEACH_RE = /\b(rio de janeiro|buzios|cabo frio|arraial do cabo|florianopolis|camboriu|salvador|porto seguro|maceio|natal|fortaleza|recife|ubatuba|paraty|cancun|playa del carmen|tulum|puerto vallarta|punta cana|punta del este|mar del plata|pinamar|villa gesell|cartagena|santa marta|miami|honolulu|ibiza|mallorca|palma|niza|nice|malaga|marbella|cadiz|bali|phuket|copacabana|varadero|la habana|aruba|curazao|san andres|mancora|vina del mar|la serena)\b/;
+function easter(y, off=0){ const a=y%19,b=Math.floor(y/100),c=y%100,d=Math.floor(b/4),e=b%4,f=Math.floor((b+8)/25),g=Math.floor((b-f+1)/3),h=(19*a+b-d-g+15)%30,i=Math.floor(c/4),k=c%4,l=(32+2*e+2*i-h-k)%7,m=Math.floor((a+11*h+22*l)/451),mo=Math.floor((h+l-7*m+114)/31),da=((h+l-7*m+114)%31)+1;
+  return D.add(`${y}-${String(mo).padStart(2,'0')}-${String(da).padStart(2,'0')}`, off); }
+const fixWin = (a,b) => y => [`${y}-${a}`, `${y}-${b}`];
+const CARNAVAL_ACTS = [['Carnaval en la calle','Comparsas y murgas recorren los barrios con música; se suman todos. Fijate la programación del día.','tarde',['evento','nocturna','cultura'],0]];
+const EVENTS = [
+  {id:'carnaval-rio', n:'Carnaval de Río', e:'🎭', re:/\brio de janeiro\b/, win:y=>[easter(y,-51),easter(y,-46)], calc:true,
+   when:'la semana de carnaval, que cambia cada año según la Pascua',
+   text:'La ciudad entera sale a la calle: blocos (comparsas) por los barrios desde temprano y, de noche, el desfile de las escuelas de samba en el Sambódromo, con entrada. Hay mucha gente: reservá con tiempo y llevá solo lo necesario.',
+   acts:[['Blocos de carnaval en la calle','Comparsas con música que recorren los barrios; se suman todos, gratis. Fijate la programación del día.','manana',['evento','nocturna','cultura'],0],['Desfile de escuelas de samba en el Sambódromo','El gran espectáculo del carnaval, de noche y con entrada: conviene comprarla con anticipación.','noche',['evento','nocturna','cultura'],2]],
+   wiki:'https://es.wikipedia.org/wiki/Carnaval_de_R%C3%ADo_de_Janeiro'},
+  {id:'carnaval-br', n:'Carnaval', e:'🎭', re:/\b(salvador|recife|olinda)\b/, reCC:['BR'], win:y=>[easter(y,-51),easter(y,-46)], calc:true, when:'la semana de carnaval, que cambia cada año según la Pascua',
+   text:'Uno de los carnavales más grandes de Brasil: tríos eléctricos, blocos y música en la calle durante días. Mucha gente y precios altos: reservá con tiempo.', acts:CARNAVAL_ACTS, wiki:'https://es.wikipedia.org/wiki/Carnaval_de_Brasil'},
+  {id:'carnaval-venecia', n:'Carnaval de Venecia', e:'🎭', re:/\b(venecia|venezia|venice)\b/, win:y=>[easter(y,-58),easter(y,-47)], calc:true, when:'las semanas antes del miércoles de ceniza (cambia cada año según la Pascua)',
+   text:'Máscaras y disfraces por las calles y los canales, con desfiles y fiestas. La ciudad se llena: reservá con tiempo.',
+   acts:[['Máscaras del carnaval en San Marcos','Paseo entre disfraces y máscaras venecianas por la plaza y los canales.','manana',['evento','cultura','foto'],0]], wiki:'https://es.wikipedia.org/wiki/Carnaval_de_Venecia', off:'https://www.carnevale.venezia.it/'},
+  {id:'carnaval-latam', n:'Carnaval', e:'🎭', re:/\b(oruro|barranquilla|gualeguaychu|santa cruz de tenerife|tenerife|cadiz)\b/, win:y=>[easter(y,-51),easter(y,-46)], calc:true, when:'el fin de semana largo de carnaval, que cambia cada año según la Pascua (algunos desfiles se extienden a otros fines de semana)',
+   text:'Desfiles, comparsas y música en la calle: una de las fiestas más grandes del lugar. Reservá con tiempo.', acts:CARNAVAL_ACTS, wiki:'https://es.wikipedia.org/wiki/Carnaval'},
+  {id:'semana-santa', n:'Semana Santa', e:'🕯️', re:/\b(sevilla|malaga|granada|valladolid|zamora|cuenca|antigua guatemala|popayan|cusco|cuzco|ayacucho|taxco|san cristobal de las casas)\b/, win:y=>[easter(y,-7),easter(y,0)], calc:true, when:'del Domingo de Ramos al de Pascua, que cambia cada año',
+   text:'Procesiones por las calles del centro, sobre todo de jueves a domingo. Algunos museos y comercios cambian horarios y los alojamientos se llenan.',
+   acts:[['Procesiones de Semana Santa','Pasos y cofradías por el casco histórico; buscá un lugar con tiempo y respetá el silencio.','noche',['evento','cultura','historia'],0]], wiki:'https://es.wikipedia.org/wiki/Semana_Santa'},
+  {id:'fallas', n:'Las Fallas', e:'🔥', re:/\bvalencia\b/, reCC:['ES'], win:fixWin('03-15','03-19'), when:'del 15 al 19 de marzo (los actos empiezan antes)',
+   text:'Monumentos gigantes en cada barrio, pólvora y fuegos artificiales; la última noche se queman. Hay mucho ruido y calles cortadas.',
+   acts:[['Recorrido por las fallas','Los monumentos de los barrios y la mascletà del mediodía en la plaza del Ayuntamiento.','manana',['evento','cultura','foto'],0]], wiki:'https://es.wikipedia.org/wiki/Fallas'},
+  {id:'sanfermin', n:'San Fermín', e:'🐂', re:/\bpamplona\b/, win:fixWin('07-06','07-14'), when:'del 6 al 14 de julio',
+   text:'La fiesta llena la ciudad día y noche, con encierros a la mañana temprano. Alojamiento muy caro: reservá con mucho tiempo.',
+   acts:[['Fiesta de San Fermín en el centro','Ambiente de fiesta por el casco viejo, vestido de blanco con pañuelo rojo.','tarde',['evento','nocturna','cultura'],0]], wiki:'https://es.wikipedia.org/wiki/Sanfermines'},
+  {id:'oktoberfest', n:'Oktoberfest', e:'🍺', re:/\b(munich|munchen)\b/, approx:true,
+   win:y=>{ let d=`${y}-10-01`; while(D.parse(d).getUTCDay()!==0) d=D.add(d,1); if(d<`${y}-10-03`) d=`${y}-10-03`; return [D.add(d,-16), d]; },
+   when:'aproximadamente de mediados de septiembre al primer fin de semana de octubre',
+   text:'La gran fiesta de la cerveza, con carpas, música y trajes típicos. Las mesas de las carpas se reservan con meses de anticipación; sin reserva, conviene ir temprano.',
+   acts:[['Oktoberfest','Carpas, música bávara y comida típica en el predio de la fiesta.','tarde',['evento','gastronomia','nocturna'],1]], wiki:'https://es.wikipedia.org/wiki/Oktoberfest', off:'https://www.oktoberfest.de/'},
+  {id:'navidad', n:'Mercados navideños', e:'🎄', cc:['DE','AT','CZ'], re:/\b(estrasburgo|strasbourg|colmar|basilea|brujas|bruselas)\b/, approx:true, win:fixWin('11-28','12-23'),
+   when:'aproximadamente desde fines de noviembre hasta antes de Navidad (cada mercado tiene sus fechas)',
+   text:'Puestos con artesanías, adornos, vino caliente y comida típica en las plazas del centro.',
+   acts:[['Mercado navideño','Puestos de artesanías, luces y vino caliente en la plaza principal.','tarde',['evento','shopping','gastronomia'],0]], wiki:'https://es.wikipedia.org/wiki/Mercado_de_Navidad'},
+  {id:'muertos', n:'Día de Muertos', e:'💀', cc:['MX'], win:fixWin('10-31','11-02'), when:'del 31 de octubre al 2 de noviembre',
+   text:'Altares, flores de cempasúchil y desfiles; una tradición muy respetada. Pedí permiso antes de sacar fotos en los cementerios.',
+   acts:[['Altares y desfile de Día de Muertos','Recorrida por altares y calles decoradas.','tarde',['evento','cultura','historia'],0]], wiki:'https://es.wikipedia.org/wiki/D%C3%ADa_de_Muertos'},
+  {id:'hanami', n:'Floración de los cerezos', e:'🌸', cc:['JP'], approx:true, win:fixWin('03-22','04-12'),
+   when:'aproximadamente de fines de marzo a principios de abril, según cómo venga el clima ese año',
+   text:'Los parques se llenan de gente haciendo picnic bajo los cerezos en flor (hanami). El pronóstico de floración se publica cada año.',
+   acts:[['Hanami bajo los cerezos','Picnic en un parque con cerezos en flor; llegá temprano para conseguir lugar.','manana',['evento','naturaleza','foto'],0]], wiki:'https://es.wikipedia.org/wiki/Hanami'},
+  {id:'inti-raymi', n:'Inti Raymi', e:'☀️', re:/\b(cusco|cuzco)\b/, win:fixWin('06-24','06-24'), when:'el 24 de junio',
+   text:'La fiesta del sol: representación ceremonial en Sacsayhuamán y desfiles en la ciudad. Hay entradas para las tribunas.',
+   acts:[['Inti Raymi','La ceremonia del sol, con desfiles en la Plaza de Armas y Sacsayhuamán.','manana',['evento','cultura','historia'],1]], wiki:'https://es.wikipedia.org/wiki/Inti_Raymi'},
+  {id:'reveillon-rio', n:'Réveillon en Copacabana', e:'🎆', re:/\brio de janeiro\b/, win:fixWin('12-31','12-31'), over:'anio-nuevo', when:'la noche del 31 de diciembre',
+   text:'Millones de personas reciben el año en la playa, vestidas de blanco, con fuegos artificiales sobre el mar. Llegá temprano y llevá solo lo necesario.',
+   acts:[['Réveillon en la playa de Copacabana','Fuegos artificiales sobre el mar y shows en la arena; la tradición es vestirse de blanco.','noche',['evento','nocturna','playa'],0]], wiki:'https://es.wikipedia.org/wiki/R%C3%A9veillon_de_Copacabana'},
+  {id:'anio-nuevo', n:'Fin de año', e:'🥂', any:true, win:fixWin('12-31','12-31'), when:'la noche del 31 de diciembre',
+   text:'Restaurantes con menú especial, fuegos artificiales y transporte con horarios distintos: reservá la cena con tiempo.',
+   acts:[['Noche de fin de año','Brindis y fuegos artificiales: averiguá dónde se festeja en la ciudad.','noche',['evento','nocturna'],1]], wiki:'https://es.wikipedia.org/wiki/Nochevieja'}
+];
+function tripEvents(trip, days){
+  days = days || buildDays(trip); if(!days.length) return [];
+  const out=[], years=[...new Set(days.map(d=>+d.date.slice(0,4)))];
+  (trip.stops||[]).forEach((st,si)=>{
+    const ds = days.filter(d=>d.stop===si && d.kind!=='regreso').map(d=>d.date); if(!ds.length) return;
+    const nm=' '+norm(st.name)+' ', cc=(st.cc||'').toUpperCase(), hits=[];
+    EVENTS.forEach(ev=>{
+      const where = ev.any || (ev.cc && cc && ev.cc.includes(cc)) || (ev.re && ev.re.test(nm) && (!ev.reCC || !cc || ev.reCC.includes(cc)));
+      if(!where) return;
+      years.forEach(y=>{ const [a,b]=ev.win(y); const inn=ds.filter(d=>d>=a&&d<=b); if(inn.length) hits.push({ev, si, stop:st, from:inn[0], to:inn[inn.length-1], win:[a,b], y}); });
+    });
+    hits.filter(h=>!hits.some(o=>o.ev.over===h.ev.id)).forEach(h=>out.push(h));
+  });
+  return out;
+}
+function isBeachStop(trip, stop, si){
+  const pool=(trip.pool||{})[si]||[];
+  const wiki=pool.filter(p=>!p.generic && !p.custom && (p.cats||[]).includes('playa')).length;
+  if(!(wiki>=2 || BEACH_RE.test(' '+norm(stop.name)+' '))) return false;
+  const ws=Object.values(trip.weather||{}).filter(w=>w.stop===si && w.tmax!=null);
+  return !(ws.length && Math.max(...ws.map(w=>w.tmax))<21);   // costa en pleno invierno: sin playa automática
+}
+/* completa el pool sin borrar nada: genéricos de los intereses actuales, playa y fiestas de las fechas actuales */
+function ensurePool(trip, days){
+  trip.pool = trip.pool || {}; days = days || buildDays(trip);
+  const evs = tripEvents(trip, days);
+  (trip.stops||[]).forEach((stop,si)=>{
+    const pool = trip.pool[si] = trip.pool[si] || [];
+    const has = t => pool.some(p=>p.title===t && !p.ev);
+    genericFor(trip, stop).forEach(g=>{ if(!has(g.title)) pool.push(g); });
+    stop.beach = isBeachStop(trip, stop, si);
+    if(stop.beach) EXP_BEACH.forEach(([title,desc,cost,slot,q])=>{ if(!has(title)) pool.push({id:uid(), title, desc, cats:['playa'], cost, slot, generic:true, indoor:false,
+      url:`https://www.getyourguide.com/s/?q=${encodeURIComponent(stop.name+' '+q)}`, lat:stop.lat, lon:stop.lon}); });
+    const keys = new Set();
+    evs.filter(e=>e.si===si).forEach(e=>e.ev.acts.forEach(([title,desc,slot,cats,cost],ai)=>{
+      const key=e.ev.id+':'+ai; keys.add(key); const ex=pool.find(p=>p.ev===key);
+      if(ex){ ex.on=[e.from,e.to]; return; }
+      pool.push({id:uid(), title, desc, text:desc, cats:[...cats], cost, slot, ev:key, on:[e.from,e.to], generic:true, indoor:false, url:e.ev.wiki, lat:stop.lat, lon:stop.lon});
+    }));
+    pool.forEach(p=>{ if(p.ev && !keys.has(p.ev)) p.on=['0','0']; });   // la fecha ya no coincide: queda guardada pero no se ofrece
+  });
+  return evs;
+}
+const fitsDay = (p, date) => !p.on || (date>=p.on[0] && date<=p.on[1]);
+function eventsHTML(t){
+  const evs = tripEvents(t); if(!evs.length) return '';
+  const rng = e => e.from===e.to ? D.nice(e.from,{weekday:'long',day:'numeric',month:'long'}) : `del ${D.nice(e.from,{weekday:'short',day:'numeric'})} al ${D.nice(e.to,{weekday:'short',day:'numeric',month:'long'})}`;
+  return `<section class="evc" aria-label="Fiestas en tus fechas"><div class="evh">📅 Tu viaje coincide con…</div>${evs.map(e=>`<div class="evi" data-ev="${esc(e.ev.id)}"><span class="eve" aria-hidden="true">${e.ev.e}</span><div class="grow">
+    <b>${esc(e.ev.n)}</b> <span class="small evw">· ${esc(e.stop.name)} · ${e.ev.approx?'aprox. ':''}${esc(rng(e))}</span>
+    <p>${esc(e.ev.text)}</p>
+    <p class="small muted">Suele ser ${esc(e.ev.when)}${e.ev.calc?' (calculado para tus fechas)':''}. Confirmá días y horarios en la programación oficial antes de reservar.</p>
+    <div class="acts">${e.ev.off?`<a href="${esc(e.ev.off)}" target="_blank" rel="noopener">🌐 Sitio oficial</a>`:''}<a href="${esc(e.ev.wiki)}" target="_blank" rel="noopener">ℹ️ Qué es</a><a href="https://www.google.com/search?q=${encodeURIComponent(e.ev.n+' '+e.stop.name+' '+e.y+' programación oficial')}" target="_blank" rel="noopener">🔎 Programación ${e.y}</a></div></div></div>`).join('')}</section>`;
+}
 
 /* ---------- Claude (dentro de claude.ai) ---------- */
 async function initClaude(){
@@ -1394,7 +1514,8 @@ async function claudePlaces(trip, stop, nights){
 Destino: ${stop.name}${stop.country?', '+stop.country:''}. Estadía: ${nights} noches desde ${trip.start}.
 Viajeros: ${who}. Intereses: ${ints}. Presupuesto: ${LEVELS[trip.budget.level].l}. Ritmo: ${PACE[trip.pace].l}.
 Formato: {"intro":"2 frases sobre el destino","climate":{"tmin":número,"tmax":número,"note":"clima típico en esas fechas, 1 frase"},"activities":[{"title":"nombre real del lugar o actividad","desc":"1-2 frases útiles","cats":["una o más de: ${Object.keys(CAT).join(', ')}"],"cost":0-3,"indoor":true/false,"area":"barrio o zona","lat":número,"lon":número}]}
-Incluí entre 14 y 18 actividades reales y representativas, variadas según los intereses, con coordenadas aproximadas. cost: 0 gratis, 1 barato, 2 medio, 3 caro.`;
+Incluí entre 14 y 18 actividades reales y representativas, con coordenadas aproximadas. cost: 0 gratis, 1 barato, 2 medio, 3 caro.
+Respetá los intereses: al menos la mitad de las actividades tienen que ser de esos intereses (vida nocturna = bares, shows, música en vivo y barrios de noche; playa = playas y costanera). Si el destino tiene playas, incluí algunas aunque no esté marcado. Si las fechas coinciden con una fiesta conocida del lugar (carnaval, Semana Santa, año nuevo…), incluila con cats que correspondan, sin inventar horarios.`;
   let v;
   if(typeof SAMPLE.json === 'function') v = await SAMPLE.json(prompt, {modelTier:'default'});
   else { const r = await SAMPLE(prompt, {modelTier:'default'}); v = JSON.parse(r.text.slice(r.text.indexOf('{'), r.text.lastIndexOf('}')+1)); }
@@ -1406,14 +1527,17 @@ Incluí entre 14 y 18 actividades reales y representativas, variadas según los 
    ========================================================= */
 function km(a,b){ if(a.lat==null||b.lat==null) return 3; const R=6371,dLat=(b.lat-a.lat)*Math.PI/180,dLon=(b.lon-a.lon)*Math.PI/180; const x=Math.sin(dLat/2)**2+Math.cos(a.lat*Math.PI/180)*Math.cos(b.lat*Math.PI/180)*Math.sin(dLon/2)**2; return 2*R*Math.asin(Math.sqrt(x)); }
 function hasKids(trip){ return trip.travelers.some(t=>t.age==='nino'||t.age==='bebe'); }
-function scoreItem(it, trip){
-  const w = c => trip.interests.includes(c) ? 3 : (c==='historia'||c==='imperdible'||c==='cultura' ? 1.2 : 0.6);
+function scoreItem(it, trip, stop){
+  const ints = trip.interests||[];
+  const w = c => ints.includes(c) ? 3 : (c==='playa' && stop && stop.beach) ? 2.4 : (c==='historia'||c==='imperdible'||c==='cultura') ? (ints.length?1:1.2) : 0.6;
   let s = Math.max(...it.cats.map(w));
+  if(it.ev) return 9 + s*.1;   // fiesta del lugar en esas fechas: va primero
   if(it.len) s *= 1 + Math.log10(Math.max(it.len,1000))/4;
+  else if(it.generic) s *= 1.5;   // sin página: vale como un lugar mediano
   if(it.img) s += .6;
   if(hasKids(trip) && it.cats.includes('ninos')) s += 2;
   if(hasKids(trip) && it.cats.includes('nocturna')) s -= 2;
-  if(it.generic) s *= .55;
+  if(it.generic) s *= .75;
   return s;
 }
 function genericFor(trip, stop){
@@ -1435,11 +1559,13 @@ function buildDays(trip){
 }
 function schedule(trip){
   const days = buildDays(trip);
+  ensurePool(trip, days);
   const maxCost = LEVELS[trip.budget.level].max;
   let cap = PACE[trip.pace].n; if(trip.travelers.some(t=>t.age==='bebe')) cap=Math.max(2,cap-1);
   trip.pool = trip.pool || {};
   trip.stops.forEach((stop, si)=>{
-    const pool = (trip.pool[si]||[]).filter(p=>p.cost<=maxCost&&!p.spon).map(p=>({...p, score:scoreItem(p,trip)})).sort((a,b)=>b.score-a.score);
+    const pool = (trip.pool[si]||[]).filter(p=>p.cost<=maxCost&&!p.spon).map(p=>({...p, score:scoreItem(p,trip,stop)})).sort((a,b)=>b.score-a.score);
+    const cover = [...new Set([...(trip.interests||[]), ...(stop.beach?['playa']:[])])];
     const used = new Set();
     const sd = days.filter(d=>d.stop===si);
     sd.forEach(day=>{
@@ -1448,11 +1574,14 @@ function schedule(trip){
       const w = (trip.weather||{})[day.date]; const rainy = isRainy(w);
       const chosen=[];
       for(let k=0;k<n;k++){
-        const anchor = chosen[0];
+        const anchor = chosen.find(c=>!c.ev) || chosen[0];
+        const got = new Set(chosen.flatMap(c=>c.cats));
         let best=null, bs=-1e9;
-        for(const p of pool){ if(used.has(p.id)) continue;
-          let s = p.score; if(anchor) s -= km(anchor,p)*0.5; if(rainy && !p.indoor) s -= 2.5;
-          if(chosen.some(c=>c.generic) && p.generic) s -= 3;
+        for(const p of pool){ if(used.has(p.id) || !fitsDay(p, day.date) || (day.kind==='regreso' && p.slot==='noche')) continue;
+          let s = p.score; if(anchor && !p.ev) s -= km(anchor,p)*0.5; if(rainy && !p.indoor && !p.ev) s -= 2.5;
+          const mine = p.cats.filter(c=>cover.includes(c)), fresh = mine.some(c=>!got.has(c));
+          if(fresh) s += 2; else if(mine.length && chosen.length) s -= 1.5;   // cada día, un poco de cada interés
+          if(!p.ev && chosen.some(c=>c.generic && !c.ev) && p.generic){ if(!fresh) continue; s -= 1; }   // dos genéricos iguales en un día, no: se reparten
           if(s>bs){bs=s;best=p;} }
         if(!best) break; used.add(best.id); chosen.push(best);
       }
@@ -2122,6 +2251,7 @@ function renderPlan(){
     ${summaryCard(t)}
     ${wxDays.length?`<div class="subh">🌤️ ${wxLabel}</div><div class="wx">${t.days.map(d=>{const w=t.weather[d.date]; if(!w) return ''; return `<div class="wxd"><div class="small muted">${D.nice(d.date,{weekday:'short',day:'numeric'})}</div><div class="e">${wxEmoji(w.code)}</div><b>${deg(w.tmax)}</b><span class="muted">${deg(w.tmin)}</span></div>`;}).join('')}</div>${t.weatherKind==='tipico'&&wxDays[0].note?`<div class="srcnote">${esc(wxDays[0].note)}</div>`:''}`:weatherEmpty(t)}
     <aside class="pside" id="pside" aria-label="Mapa del viaje"><div id="maps"></div></aside>
+    ${eventsHTML(t)}
     ${langHTML(t)}
     ${t.stops.map((s,si)=>t.intro&&t.intro[si]?`<p class="small muted" style="margin:10px 0"><b>${esc(s.name)}.</b> ${esc(t.intro[si].slice(0,320))}${t.intro[si].length>320?'…':''}</p>`:'').join('')}
     <div class="toolbar"><button class="btn sm dark" id="regen">🔄 Rearmar itinerario</button><button class="btn sm ghost" id="copyTxt">📋 Copiar para WhatsApp</button><button class="btn sm ghost" id="dupTrip">🧬 Duplicar</button><button class="btn sm ghost" id="expJson">💾 Exportar viaje</button><button class="btn sm ghost" id="delTrip" aria-label="Borrar viaje">🗑️</button></div>
@@ -2150,7 +2280,7 @@ function renderPlan(){
   act('[data-rmi]',(di,xi)=>{ cur.days[di].items.splice(xi,1); });
   act('[data-swap]',(di,xi)=>{ const d=cur.days[di]; const usedIds=new Set(cur.days.flatMap(x=>x.items.map(i=>i.ref))); const cs=d.items[xi]; const curP=itemById(d.stop,cs.ref);
     const maxCost=LEVELS[cur.budget.level].max;
-    const alt=(cur.pool[d.stop]||[]).filter(p=>!usedIds.has(p.id)&&p.cost<=maxCost&&!p.spon).map(p=>({p,s:scoreItem(p,cur)-(curP?km(curP,p)*.3:0)})).sort((a,b)=>b.s-a.s)[0];
+    const alt=(cur.pool[d.stop]||[]).filter(p=>!usedIds.has(p.id)&&p.cost<=maxCost&&!p.spon&&fitsDay(p,d.date)).map(p=>({p,s:scoreItem(p,cur,cur.stops[d.stop])-(curP?km(curP,p)*.3:0)})).sort((a,b)=>b.s-a.s)[0];
     if(alt) cs.ref=alt.p.id; else toast('No hay más alternativas para este destino'); });
   $$('[data-add]',dd).forEach(b=>b.onclick=()=>addActivityModal(+b.dataset.add));
   wireRecs(dd);
@@ -2815,7 +2945,7 @@ function bookingModal(b, imported, att){
 function addActivityModal(di){
   const d=cur.days[di];
   const usedIds=new Set(cur.days.flatMap(x=>x.items.map(i=>i.ref)));
-  const alts=(cur.pool[d.stop]||[]).filter(p=>!usedIds.has(p.id)).map(p=>({p,s:scoreItem(p,cur)})).sort((a,b)=>b.s-a.s).slice(0,10);
+  const alts=(cur.pool[d.stop]||[]).filter(p=>!usedIds.has(p.id)&&fitsDay(p,d.date)).map(p=>({p,s:scoreItem(p,cur,cur.stops[d.stop])})).sort((a,b)=>b.s-a.s).slice(0,10);
   openModal(`<h3>Agregar al día ${di+1}</h3>
     ${alts.length?`<div class="subh">Sugerencias</div>${alts.map(({p})=>`<div class="ck" style="cursor:pointer" data-pick="${p.id}"><span style="font-size:20px">${(CAT[p.cats[0]]||CAT.imperdible).e}</span><span><b>${esc(p.title)}</b><br><span class="small muted">${p.spon?'Patrocinado · '+esc(p.sponBrand||''):COST[p.cost]}</span></span></div>`).join('')}`:''}
     <div class="subh">O escribí la tuya</div>
