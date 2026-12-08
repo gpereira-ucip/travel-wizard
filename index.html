@@ -763,6 +763,43 @@ body.touring{overflow:hidden}
 @media (min-width:760px){.pres .pnav{display:grid;place-items:center}.pres .pc{padding:0 90px 56px}.pres h2{font-size:60px}.pres .pcover h2{font-size:76px}.pres .pdn{font-size:120px}.pres .pl{grid-template-columns:1fr 1fr}.pres .ptop{padding:16px 24px 0}}
 @media (max-height:700px){.pres .pdn{font-size:60px}.pres h2{font-size:34px}.pres .pl li{padding:5px 8px 5px 5px}.pres .pl .pt{width:36px;height:36px}}
 @media (prefers-reduced-motion:reduce){.pres .ps,.pres .ps.on{transition:none}.pres .ps.on .pbg.ph,.pres .ps.on .pc>*{animation:none!important}}
+/* compartir el viaje (pedido 2 · mejora 164) */
+.shopts{display:grid;gap:6px;margin:12px 0}
+.shopt{display:flex;align-items:center;gap:12px;padding:10px 12px;border-radius:14px;background:var(--card);border:1px solid var(--line);cursor:pointer;min-height:48px}
+.shopt input{width:20px;height:20px;flex:none;accent-color:var(--teal)}
+.shopt span{display:flex;flex-direction:column;gap:1px;min-width:0}
+.shopt b{font-size:14.5px}.shopt small{font-size:12.5px;color:var(--muted)}
+.shbox{margin:14px 0 10px;padding:14px;border-radius:var(--r2);background:var(--card);border:1px solid var(--line);box-shadow:var(--sh1)}
+.shhead{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-bottom:8px;flex-wrap:wrap}
+.shsize{font-size:12px;font-weight:800;padding:3px 9px;border-radius:99px;background:var(--bg2);color:var(--muted)}
+.shsize.ok{color:var(--teal-ink)}.shsize.warn{color:var(--gold-ink)}.shsize.bad{color:var(--coral-ink)}
+.shlink{max-height:5.6em;overflow:hidden;position:relative}
+.shwarn{font-size:13px;margin:8px 2px 0;color:var(--muted)}
+.shmore{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.shmore .btn{justify-content:center;text-align:center;min-height:44px;font-size:13.5px}
+.shsheet .hint{font-size:12.5px;color:var(--muted);margin:10px 2px 0}
+.shload{display:flex;align-items:center;gap:12px;padding:18px;margin:24px 0;font-weight:600}
+.shspin{width:22px;height:22px;border-radius:50%;border:3px solid var(--line);border-top-color:var(--gold);animation:shspin 1s linear infinite;flex:none}
+@keyframes shspin{to{transform:rotate(360deg)}}
+@media (prefers-reduced-motion:reduce){.shspin{animation:none}}
+.shfail{margin:24px 0}
+.shhero .shdates{opacity:.92;margin:2px 0 10px;font-weight:600}
+.shbar{display:flex;flex-direction:column;gap:12px;padding:16px;margin:14px 0 6px;border:1.5px solid color-mix(in srgb,var(--gold) 55%,var(--line))}
+.shbartx{display:flex;flex-direction:column;gap:4px}.shbartx b{font-family:var(--serif);font-size:22px;font-weight:600;line-height:1.15}.shbartx span{font-size:13.5px;color:var(--muted)}
+.shbarbt{display:flex;flex-wrap:wrap;gap:8px;align-items:center}.shbarbt .btn:first-child{flex:1 1 220px;justify-content:center}
+.shnav{display:flex;gap:6px;overflow-x:auto;padding:8px 0 4px;scrollbar-width:none;position:sticky;top:calc(58px + var(--safe-t));z-index:5;background:var(--bg)}
+.shnav::-webkit-scrollbar{display:none}
+.shnav a{flex:none;padding:8px 13px;border-radius:99px;background:var(--card);border:1px solid var(--line);color:var(--ink);font-size:13px;font-weight:700;text-decoration:none;min-height:36px;display:flex;align-items:center}
+.shroute{margin:8px 2px}.shroute span{color:var(--muted)}
+.shh{font-family:var(--serif);font-size:28px;font-weight:600;margin:24px 0 8px;scroll-margin-top:120px}
+.shdone{display:inline-block;vertical-align:2px;margin-left:4px;font-family:var(--sans);font-size:11px;font-weight:800;color:var(--card);background:var(--teal-ink);padding:1px 7px;border-radius:99px;white-space:nowrap}
+.shbks{padding:4px 14px}
+.shbk{display:flex;align-items:center;gap:12px;padding:11px 0;border-bottom:1px dashed var(--line)}.shbk:last-child{border-bottom:0}
+.shbk .e{font-size:24px;flex:none}.shbk>div{display:flex;flex-direction:column;gap:2px;min-width:0;flex:1}.shbk b{font-size:14.5px}
+.shpr{font-weight:800;font-size:13px;white-space:nowrap}
+.shck i{flex:none;width:20px;height:20px;border-radius:6px;border:2px solid var(--line);display:grid;place-items:center;font-style:normal;font-size:12px;font-weight:900;color:var(--card)}
+.shck.on i{background:var(--teal-ink);border-color:var(--teal-ink)}
+#sharedPg .card.day,#sharedPg .card.pk{margin:12px 0}
 </style>
 </head>
 <body>
@@ -788,7 +825,7 @@ body.touring{overflow:hidden}
    Un solo archivo. Funciona con conexión (fotos, clima y lugares en vivo),
    dentro de Claude (itinerario armado por Claude) o en modo básico.
    ========================================================= */
-const VERSION = '0.33';
+const VERSION = '0.34';
 const $ = (s, r=document) => r.querySelector(s);
 const $$ = (s, r=document) => [...r.querySelectorAll(s)];
 const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
@@ -1184,6 +1221,7 @@ function affTableHTML(){ const o=affLoad();
 
 /* Novedades por versión (mejora 1) */
 const NEWS = [
+  ['0.34','8 dic 2026',['Compartí tu viaje armado: en el itinerario, «📤 Compartir» arma un enlace para mandar por WhatsApp, mail o el menú del teléfono. Quien lo abre ve todo el viaje (días, actividades, clima, reservas, valijas y presupuesto) en modo lectura, aunque no tenga la app instalada.','Con «Guardar una copia en mis viajes» se lo queda para cambiarlo, tildar su valija o sumar sus reservas. No hace falta cuenta ni servidor: el viaje va dentro del enlace.','Elegís qué incluir: reservas, valijas, montos, nombres y fotos. Nunca viajan los códigos de reserva, links de pago, notas ni adjuntos.','También podés copiar todo el viaje como texto o bajarlo como archivo (.json). Si el enlace queda largo, te avisa y lo achica con un toque.']],
   ['0.33','7 dic 2026',['Tus intereses ahora mandan: si elegís vida nocturna, cada día trae bares, música en vivo o un show de noche; si elegís otra cosa, el itinerario reparte un poco de cada interés por día en vez de llenarlo de iglesias y museos.','Destinos de playa: en Río, Florianópolis, Cancún, Punta del Este y otros lugares de costa se suma vida de playa (día de playa, atardecer, costanera) aunque no la marques; en pleno invierno, no.','Fiestas del lugar: si tus fechas coinciden con el carnaval de Río, Semana Santa en Sevilla, Oktoberfest, las Fallas, San Fermín, mercados navideños, Día de Muertos, los cerezos de Japón o fin de año, te avisa arriba del itinerario y la suma al día que corresponde, con enlace para confirmar la programación oficial.','¿Ya tenías un viaje armado? Tocá «🔄 Rearmar itinerario» y se actualiza con todo esto sin perder tus reservas ni tus valijas.']],
   ['0.32','4 dic 2026',['Marca blanca para agencias de viaje: en «Para agencias» (al pie del inicio, en Ajustes o en el buscador) cargás el nombre, el logo, los colores y el contacto de tu agencia.','La app se viste con tu marca: tu logo y nombre arriba, tus colores, y al final de cada itinerario una tarjeta con WhatsApp, llamar, mail y web. El texto de «Copiar para WhatsApp» también lleva tus datos.']],
   ['0.31','3 dic 2026',['Invitá a un amigo: tenés un enlace propio para pasarle Travel Wizard a quien esté por viajar, por WhatsApp, mail o el menú de compartir del teléfono.','Si querés, sumás tu nombre: tu amigo abre el enlace y ve que lo invitaste vos, con una bienvenida para armar su primer viaje.','Tus viajes nunca se comparten: el enlace lleva solo tu código y, si lo escribiste, tu nombre. Los premios por amigos llegan con las cuentas.']],
@@ -1236,7 +1274,7 @@ function applyAccent(k){
   document.documentElement.classList.toggle('acc', !!a); document.documentElement.dataset.acc = a?k:'clasico';
 }
 function accVars(t){ const a=accOf(t&&t.accent); if(!a) return ''; const [n,n2,g,g2]=a.v; return `--night:${n};--night2:${n2};--gold:${g};--gold2:${g2};--tacc:${g};`; }
-const ROADMAP = {total:200, done:[1,2,3,4,5,6,7,8,9,10,11,12,13,14,15,16,17,18,19,20,21,22,23,24,25,26,27,28,29,30,31,32,33]};
+const ROADMAP = {total:200, done:[1,2,3,4,5,6,7,8,9,10,11,12,13,14,15,16,17,18,19,20,21,22,23,24,25,26,27,28,29,30,31,32,33,164]};
 const BK = {
   vuelo:{e:'✈️',l:'Vuelo'}, tren:{e:'🚆',l:'Tren'}, bus:{e:'🚌',l:'Micro / bus'}, barco:{e:'⛴️',l:'Barco / ferry'},
   hotel:{e:'🏨',l:'Hotel'}, airbnb:{e:'🏠',l:'Airbnb / depto'}, auto:{e:'🚗',l:'Alquiler de auto'},
@@ -2227,7 +2265,7 @@ function renderTrip(){
   const img = (t.stops.find(s=>s.img)||{}).img;
   const upcoming = buildAlerts(t).filter(a=>+a.when>Date.now() && +a.when-Date.now()<7*864e5).length;
   app.innerHTML = `
-  <section class="thero" style="${img?`background-image:url('${esc(img)}')`:''}"><div class="hacts"><button class="editbtn presbtn" id="presTrip" aria-label="Presentar el viaje en pantalla completa" title="Presentar (tecla P)" aria-keyshortcuts="P">▶ Presentar</button><button class="editbtn" id="editTrip" title="Editar viaje (tecla E)" aria-keyshortcuts="E">✏️ Editar</button></div><div class="wrap">
+  <section class="thero" style="${img?`background-image:url('${esc(img)}')`:''}"><div class="hacts"><button class="editbtn" id="shareTop" aria-label="Compartir el viaje">📤 Compartir</button><button class="editbtn presbtn" id="presTrip" aria-label="Presentar el viaje en pantalla completa" title="Presentar (tecla P)" aria-keyshortcuts="P">▶ Presentar</button><button class="editbtn" id="editTrip" title="Editar viaje (tecla E)" aria-keyshortcuts="E">✏️ Editar</button></div><div class="wrap">
     <div class="eyebrow">${D.nice(t.start,{day:'numeric',month:'long'})} → ${D.nice(t.end||D.add(t.start,nights),{day:'numeric',month:'long',year:'numeric'})}</div>
     <h1>${esc(t.name)}</h1>
     <div class="pills"><span class="pill">🌙 ${nights} noches</span><span class="pill">👥 ${t.travelers.map(x=>esc(x.name)).join(', ')}</span><span class="pill">${LEVELS[t.budget.level].e} ${LEVELS[t.budget.level].l}</span>${t.interests.slice(0,4).map(i=>`<span class="pill">${CAT[i].e} ${CAT[i].l}</span>`).join('')}</div>
@@ -2236,7 +2274,7 @@ function renderTrip(){
   <nav class="tabs"><div class="wrap"><i class="tind" style="--ti:${Math.max(0,TABS.indexOf(tab))}"></i>
     ${[['plan','🗺️','Itinerario'],['reservas','🎫','Reservas'],['valijas','🧳','Valijas'],['plata','💰','Presupuesto'],['alertas','🔔','Alertas']].map(([k,e,l])=>`<button class="tab ${tab===k?'on':''}" data-t="${k}" title="${l} (tecla ${TABS.indexOf(k)+1})" aria-keyshortcuts="${TABS.indexOf(k)+1}"><span class="ic">${e}</span>${l}${k==='alertas'&&upcoming?`<span class="badge">${upcoming}</span>`:''}</button>`).join('')}
   </div></nav>`;
-  $('#editTrip').onclick = editTripModal; $('#presTrip').onclick = ()=>openPres(0);
+  $('#editTrip').onclick = editTripModal; $('#presTrip').onclick = ()=>openPres(0); $('#shareTop').onclick = ()=>openShare();
   $$('.tab').forEach(b=>b.onclick=()=>{ tab=b.dataset.t; renderTrip(); window.scrollTo({top:$('.thero').offsetHeight-10, behavior:'smooth'}); });
   ({plan:renderPlan, reservas:renderBookings, valijas:renderPacking, plata:renderBudget, alertas:renderAlerts})[tab]();
 }
@@ -2254,7 +2292,7 @@ function renderPlan(){
     ${eventsHTML(t)}
     ${langHTML(t)}
     ${t.stops.map((s,si)=>t.intro&&t.intro[si]?`<p class="small muted" style="margin:10px 0"><b>${esc(s.name)}.</b> ${esc(t.intro[si].slice(0,320))}${t.intro[si].length>320?'…':''}</p>`:'').join('')}
-    <div class="toolbar"><button class="btn sm dark" id="regen">🔄 Rearmar itinerario</button><button class="btn sm ghost" id="copyTxt">📋 Copiar para WhatsApp</button><button class="btn sm ghost" id="dupTrip">🧬 Duplicar</button><button class="btn sm ghost" id="expJson">💾 Exportar viaje</button><button class="btn sm ghost" id="delTrip" aria-label="Borrar viaje">🗑️</button></div>
+    <div class="toolbar"><button class="btn sm dark" id="regen">🔄 Rearmar itinerario</button><button class="btn sm ghost" id="shareTrip">📤 Compartir</button><button class="btn sm ghost" id="copyTxt">📋 Copiar para WhatsApp</button><button class="btn sm ghost" id="dupTrip">🧬 Duplicar</button><button class="btn sm ghost" id="expJson">💾 Exportar viaje</button><button class="btn sm ghost" id="delTrip" aria-label="Borrar viaje">🗑️</button></div>
     <div id="days"></div>
     ${agCardHTML()}
     <div class="srcnote">${srcTxt}</div></div>`;
@@ -2288,6 +2326,7 @@ function renderPlan(){
   $('#copyTxt').onclick=async()=>{ try{ await navigator.clipboard.writeText(tripText(cur)); toast('Copiado. Pegalo en WhatsApp o donde quieras.'); }catch(e){ showText('Itinerario', tripText(cur)); } };
   $('#expJson').onclick=()=>saveFile(`viaje-${norm(cur.name).replace(/[^a-z0-9]+/g,'-')}.json`, JSON.stringify(cur), 'application/json');
   $('#dupTrip').onclick=()=>duplicateTrip();
+  $('#shareTrip').onclick=()=>openShare();
   $$('[data-kpi]',B).forEach(k=>k.onclick=()=>{ tab=k.dataset.kpi; renderTrip(); window.scrollTo({top:$('.thero').offsetHeight-10, behavior:'smooth'}); });
   $('#delTrip').onclick=()=>confirmModal('¿Borrar este viaje?','Se borra de este dispositivo.',()=>{ trips=trips.filter(x=>x.id!==cur.id); saveTrips(); cur=null; renderHome(); });
   $$('[data-say]',B).forEach(b=>b.onclick=()=>sayPhrase(b.dataset.say));
@@ -2524,6 +2563,203 @@ function tripText(t){
     bookingsOn(d.date).forEach(b=>s+=`${BK[b.type].e} ${hm(b.time)} ${b.title||BK[b.type].l}${b.code?' ('+b.code+')':''}\n`);
     d.items.forEach(x=>{ const p=(t.pool[d.stop]||[]).find(q=>q.id===x.ref); if(p) s+=`• ${hm(x.time)} ${p.title}\n`; }); });
   return s+agText()+'\nArmado con Travel Wizard';
+}
+
+/* ---------- compartir el viaje (pedido 2 de Gonzalo · mejora 164) ----------
+   Sin servidor: el viaje, saneado y comprimido (deflate-raw + base64url), viaja dentro del enlace #/ver/<datos>.
+   También como texto completo y como archivo .json (se abre con «Importar viaje o copia»).
+   Nunca se comparten: códigos de reserva, links, notas, adjuntos ni los ítems de sponsors ocultados; los montos y los nombres son opcionales.
+   Lo que llega por un enlace es de otra persona: shClean lo valida campo por campo antes de mostrarlo (solo enlaces http/https, catálogos conocidos, textos con tope). */
+const SH={opt:{bk:true, pk:true, money:false, names:true, rich:true}, gen:0, vgen:0, code:'', view:null, link:'', clean:null};
+const SH_WARN=8000, SH_MAX=60000, SH_BYTES=3e6;
+const SH_OPTS=[['bk','🎫 Reservas','Sin códigos, links, notas ni adjuntos'],['pk','🧳 Valijas de cada uno','Con lo que ya está tildado'],['money','💰 Montos','Tu presupuesto y lo que pagaste en cada reserva'],['names','👥 Nombres de los viajeros','Si lo sacás, dice «Viajero 1», «Viajero 2»…'],['rich','🖼️ Fotos y descripciones','Sacalas para que el enlace sea más corto']];
+const shStr=(v,n)=>(typeof v==='string'?v:typeof v==='number'&&isFinite(v)?String(v):'').replace(/[\u0000-\u0008\u000b\u000c\u000e-\u001f]/g,'').slice(0,n);
+const shNum=v=>typeof v==='number'&&isFinite(v)?v:null;
+const shDate=v=>typeof v==='string'&&/^\d{4}-\d{2}-\d{2}$/.test(v)?v:'';
+const shTime=v=>typeof v==='string'&&/^\d{1,2}:\d{2}$/.test(v)?v:'';
+const shURL=v=>typeof v==='string'&&v.length<700&&/^https?:\/\/[^\s"'<>\\`]+$/i.test(v)?v:'';
+const shObj=v=>v&&typeof v==='object'&&!Array.isArray(v)?v:{};
+function shClean(src, o){
+  o={bk:true, pk:true, money:true, names:true, rich:true, ...(o||{})}; const t=shObj(src);
+  if(!Array.isArray(t.stops)||!Array.isArray(t.days)||!t.stops.length||!t.days.length) return null;
+  const start=shDate(t.start); if(!start) return null;
+  const stops=t.stops.slice(0,30).map(x=>{ const s=shObj(x); return {name:shStr(s.name,80)||'Destino', nights:Math.max(0,Math.min(90,Math.round(+s.nights||0))), lat:shNum(s.lat), lon:shNum(s.lon),
+    cc:shStr(s.cc,3).toUpperCase().replace(/[^A-Z]/g,''), country:shStr(s.country,60), admin:shStr(s.admin,60), img:o.rich?shURL(s.img):'', beach:!!s.beach}; });
+  const kinds=['llegada','traslado','normal','regreso'], pool={}, used=stops.map(()=>new Map()), srcPool=shObj(t.pool);
+  stops.forEach((s,si)=>{ (Array.isArray(srcPool[si])?srcPool[si]:[]).slice(0,400).forEach(x=>{ const p=shObj(x), id=shStr(p.id,24); if(id&&!used[si].has(id)) used[si].set(id,p); }); });
+  const days=t.days.slice(0,200).map(x=>{ const d=shObj(x), si=Number.isInteger(d.stop)&&d.stop>=0&&d.stop<stops.length?d.stop:-1, date=shDate(d.date); if(si<0||!date) return null;
+    const items=(Array.isArray(d.items)?d.items:[]).slice(0,12).map(y=>{ const i=shObj(y), ref=shStr(i.ref,24); return ref&&used[si].has(ref)?{ref, time:shTime(i.time), done:!!i.done}:null; }).filter(Boolean);
+    return {date, stop:si, kind:kinds.includes(d.kind)?d.kind:'normal', items}; }).filter(Boolean);
+  if(!days.length) return null;
+  stops.forEach((s,si)=>{ const refs=new Set(days.filter(d=>d.stop===si).flatMap(d=>d.items.map(i=>i.ref)));
+    pool[si]=[...refs].map(id=>{ const p=used[si].get(id), cats=(Array.isArray(p.cats)?p.cats:[]).filter(c=>typeof c==='string'&&CAT[c]).slice(0,4);
+      const q={id, title:shStr(p.title,120)||'Actividad', desc:o.rich?shStr(p.desc,140):'', text:o.rich?shStr(p.text,280):'', cats:cats.length?cats:['imperdible'],
+        cost:p.cost==null?null:Math.max(0,Math.min(3,Math.round(+p.cost||0))), indoor:!!p.indoor, lat:shNum(p.lat), lon:shNum(p.lon), url:shURL(p.url), generic:!!p.generic};
+      if(o.rich&&shURL(p.img)) q.img=shURL(p.img);
+      if(['manana','tarde','noche'].includes(p.slot)) q.slot=p.slot;
+      if(p.ev) q.ev=shStr(p.ev,40);
+      if(Array.isArray(p.on)&&p.on.length===2) q.on=[shStr(p.on[0],10),shStr(p.on[1],10)];
+      if(p.spon){ q.spon=shStr(p.spon,40)||'1'; q.sponBrand=shStr(p.sponBrand,60); q.cost=null; }
+      return q; }); });
+  const ages=AGES.map(a=>a[0]), nm={};
+  const travelers=(Array.isArray(t.travelers)?t.travelers:[]).slice(0,20).map((x,i)=>{ const v=shObj(x), real=shStr(v.name,30).trim(), name=o.names&&real?real:`Viajero ${i+1}`; if(real) nm[real]=name; return {name, age:ages.includes(v.age)?v.age:'adulto'}; });
+  if(!travelers.length) travelers.push({name:'Viajero 1', age:'adulto'});
+  const b=shObj(t.budget), w=shObj(t.weather), weather={};
+  days.forEach(d=>{ const x=shObj(w[d.date]); if(x.tmax==null&&x.tmin==null) return;
+    weather[d.date]={date:d.date, tmin:shNum(x.tmin), tmax:shNum(x.tmax), code:shNum(x.code), rain:shNum(x.rain), prob:shNum(x.prob), stop:Number.isInteger(x.stop)?x.stop:d.stop, ...(x.note?{note:shStr(x.note,200)}:{})}; });
+  const bookings=!o.bk?[]:(Array.isArray(t.bookings)?t.bookings:[]).slice(0,80).map(x=>{ const v=shObj(x); if(!BK[v.type]) return null;
+    return {id:uid(), type:v.type, title:shStr(v.title,100), from:shStr(v.from,80), to:shStr(v.to,80), address:shStr(v.address,160), date:shDate(v.date), time:shTime(v.time), endDate:shDate(v.endDate), endTime:shTime(v.endTime),
+      price:o.money?shStr(v.price,16):'', cur:shStr(v.cur,3).toUpperCase().replace(/[^A-Z]/g,'')}; }).filter(Boolean);
+  const packing={};
+  if(o.pk) Object.entries(shObj(t.packing)).slice(0,24).forEach(([who,list])=>{ const k=who==='Para todo el grupo'?who:nm[who]; if(!k||!Array.isArray(list)) return;
+    packing[k]=list.slice(0,150).map(y=>{ const i=shObj(y), item=shStr(i.item,120); return item?{id:shStr(i.id,24)||uid(), item, why:shStr(i.why,80), on:!!i.on}:null; }).filter(Boolean); });
+  const og=shObj(t.origin), intro={}, ti=shObj(t.intro);
+  if(o.rich) stops.forEach((s,si)=>{ const x=shStr(ti[si],420); if(x) intro[si]=x; });
+  const nights=stops.reduce((a,s)=>a+s.nights,0);
+  return {name:shStr(t.name,80)||'Viaje compartido', start, end:shDate(t.end)||D.add(start,nights), stops, days, pool,
+    origin:og.name?{name:shStr(og.name,80), cc:shStr(og.cc,3).toUpperCase().replace(/[^A-Z]/g,''), country:shStr(og.country,60), lat:shNum(og.lat), lon:shNum(og.lon)}:null,
+    travelers, interests:(Array.isArray(t.interests)?t.interests:[]).filter(i=>typeof i==='string'&&CAT[i]).slice(0,12), pace:PACE[t.pace]?t.pace:'moderado',
+    budget:{level:LEVELS[b.level]?b.level:'moderado', cur:shStr(b.cur,3).toUpperCase().replace(/[^A-Z]/g,'')||'USD', amount:o.money?shStr(b.amount,16):''},
+    weather, weatherKind:['pronostico','referencia','tipico'].includes(t.weatherKind)?t.weatherKind:'', source:['web','claude','basico'].includes(t.source)?t.source:'basico',
+    intro, bookings, packing, ...(accOf(t.accent)?{accent:t.accent}:{})};
+}
+function shB64(u8){ let s=''; for(let i=0;i<u8.length;i+=0x8000) s+=String.fromCharCode.apply(null,u8.subarray(i,i+0x8000)); return btoa(s).replace(/\+/g,'-').replace(/\//g,'_').replace(/=+$/,''); }
+function shUnB64(s){ const b=atob(s.replace(/-/g,'+').replace(/_/g,'/')+'==='.slice((s.length+3)%4)); const u=new Uint8Array(b.length); for(let i=0;i<b.length;i++) u[i]=b.charCodeAt(i); return u; }
+async function shPack(obj){
+  const raw=new TextEncoder().encode(JSON.stringify({tw:1, t:obj}));
+  if(typeof CompressionStream==='function'){ try{ const z=new Uint8Array(await new Response(new Blob([raw]).stream().pipeThrough(new CompressionStream('deflate-raw'))).arrayBuffer()); if(z.length<raw.length) return 'z'+shB64(z); }catch(e){} }
+  return 'j'+shB64(raw);
+}
+async function shUnpack(code){
+  if(!/^[zj][A-Za-z0-9_-]{8,}$/.test(code||'')) throw new Error('dañado');
+  let u=shUnB64(code.slice(1));
+  if(code[0]==='z'){
+    if(typeof DecompressionStream!=='function') throw new Error('navegador');
+    const rd=new Blob([u]).stream().pipeThrough(new DecompressionStream('deflate-raw')).getReader(), parts=[]; let n=0;
+    for(;;){ const {done,value}=await rd.read(); if(done) break; n+=value.length; if(n>SH_BYTES){ rd.cancel(); throw new Error('dañado'); } parts.push(value); }
+    u=new Uint8Array(n); let o=0; parts.forEach(p=>{ u.set(p,o); o+=p.length; });
+  }
+  const j=JSON.parse(new TextDecoder().decode(u)); if(!j||j.tw!==1) throw new Error('dañado'); return j.t;
+}
+function shLink(code){ return rfBase()+'#/ver/'+code; }
+function shBookingsOn(t,date){ return (t.bookings||[]).filter(b=>b.date===date || ((LODGING.includes(b.type)||b.type==='auto')&&b.endDate===date)); }
+function shItem(t,si,ref){ return ((t.pool||{})[si]||[]).find(p=>p.id===ref); }
+function shareText(t){
+  const nights=nightsOf(t), L=[], money=(c,v)=>`${c} ${v}`;
+  L.push(`🧭 *${t.name}*`, `${D.nice(t.start,{day:'numeric',month:'long'})} → ${D.nice(t.end,{day:'numeric',month:'long',year:'numeric'})} · ${nights} ${nights===1?'noche':'noches'}`,
+    `👥 ${t.travelers.map(x=>x.name).join(', ')}`, `📍 ${t.stops.map(s=>`${s.name} (${s.nights} ${s.nights===1?'noche':'noches'})`).join(' → ')}`, '', '*🗺️ ITINERARIO*');
+  t.days.forEach((d,di)=>{ const s=t.stops[d.stop], w=t.weather&&t.weather[d.date];
+    L.push('', `*Día ${di+1} · ${D.nice(d.date,{weekday:'long',day:'numeric',month:'short'})}* — ${s.name}${w&&w.tmax!=null?` · ${deg(w.tmin)} a ${deg(w.tmax)}`:''}`);
+    shBookingsOn(t,d.date).forEach(b=>{ const end=b.date!==d.date, tm=end?b.endTime:b.time; L.push(`${BK[b.type].e} ${tm?hm(tm)+' ':''}${end?(b.type==='auto'?'Devolver: ':'Check-out: '):''}${b.title||BK[b.type].l}`); });
+    const its=d.items.map(x=>{ const p=shItem(t,d.stop,x.ref); return p?`• ${x.time?hm(x.time)+' ':''}${p.title}${x.done?' ✓':''}`:''; }).filter(Boolean);
+    L.push(...(its.length?its:['• Día libre'])); });
+  if(t.bookings.length){ L.push('', '*🎫 RESERVAS*');
+    [...t.bookings].sort((a,b)=>(a.date+a.time).localeCompare(b.date+b.time)).forEach(b=>L.push(`${BK[b.type].e} ${b.title||BK[b.type].l}${b.date?' · '+D.nice(b.date)+(b.time?' '+hm(b.time):''):''}${b.endDate?' → '+D.nice(b.endDate)+(b.endTime?' '+hm(b.endTime):''):''}${b.from&&b.to?` · ${b.from} → ${b.to}`:''}${b.address?' · '+b.address:''}${b.price?' · '+money(b.cur||t.budget.cur,b.price):''}`)); }
+  const pk=Object.entries(t.packing||{}).filter(([,l])=>l.length);
+  if(pk.length){ L.push('', '*🧳 VALIJAS*'); pk.forEach(([who,list])=>{ L.push('', `_${who==='Para todo el grupo'?who:'Valija de '+who}_ (${list.filter(x=>x.on).length}/${list.length})`); list.forEach(x=>L.push(`${x.on?'☑':'☐'} ${x.item}`)); }); }
+  const bc=budgetCalc(t), lv=LEVELS[t.budget.level];
+  L.push('', '*💰 PRESUPUESTO*', `Estimado orientativo: USD ${bc.total.toLocaleString('es-AR')} (nivel ${lv.l})`);
+  if(t.budget.amount) L.push(`Presupuesto: ${money(t.budget.cur,t.budget.amount)}`);
+  return L.join('\n')+'\n'+agText()+'\nArmado con Travel Wizard';
+}
+function openShare(){
+  if(!cur) return; const t=cur;
+  openModal(`<h3>📤 Compartir el viaje</h3>
+    <p class="muted small" style="margin-top:-4px">Quien abra el enlace ve tu planificación en modo lectura y puede guardarse una copia. No hace falta cuenta: el viaje va dentro del enlace.</p>
+    <div class="shopts" role="group" aria-label="Qué incluir">${SH_OPTS.map(([k,l,d])=>`<label class="shopt"><input type="checkbox" data-sho="${k}" ${SH.opt[k]?'checked':''}><span><b>${l}</b><small>${d}</small></span></label>`).join('')}</div>
+    <div class="shbox"><div class="shhead"><b>🔗 Enlace para ver el viaje</b><span class="shsize" id="shSize"></span></div>
+      <code class="rflink shlink" id="shLink">Armando el enlace…</code><p class="shwarn" id="shWarn" role="status" aria-live="polite"></p><div class="rfacts" id="shActs"></div></div>
+    <div class="shmore"><button class="btn ghost" id="shTxt">📋 Copiar todo como texto</button><button class="btn ghost" id="shFile">💾 Archivo (.json)</button></div>
+    <p class="hint">Nunca se comparten los códigos de reserva, los links de pago, las notas ni los archivos adjuntos. El archivo se abre con «Importar viaje o copia», al pie del inicio.</p>
+    <button class="btn ghost block" data-close style="margin-top:10px">Cerrar</button>`);
+  const sheet=$('.modal .sheet'); if(sheet) sheet.classList.add('shsheet');
+  $$('[data-sho]').forEach(c=>c.onchange=()=>{ SH.opt[c.dataset.sho]=c.checked; shBuild(t); });
+  $('#shTxt').onclick=async()=>{ const txt=shareText(SH.clean||shClean(t,SH.opt)); try{ await navigator.clipboard.writeText(txt); toast('Copiado: pegalo en WhatsApp, un mail o donde quieras'); }catch(e){ showText('Tu viaje en texto', txt); } };
+  $('#shFile').onclick=()=>{ const c=SH.clean||shClean(t,SH.opt); saveFile(`viaje-${norm(t.name).replace(/[^a-z0-9]+/g,'-')}-compartido.json`, JSON.stringify(c,null,1), 'application/json'); };
+  shBuild(t);
+}
+async function shBuild(t){
+  const g=++SH.gen, clean=shClean(t,SH.opt); SH.clean=clean; SH.link='';
+  const L=$('#shLink'), W=$('#shWarn'), S=$('#shSize'), A=$('#shActs'); if(!L) return;
+  if(!clean){ L.textContent='No se pudo armar el enlace'; return; }
+  let code=''; try{ code=await shPack(clean); }catch(e){}
+  if(g!==SH.gen||!$('#shLink')) return;
+  const link=code?shLink(code):'', n=link.length, kb=n<1000?n+' caracteres':(n/1000).toLocaleString('es-AR',{maximumFractionDigits:1})+' mil caracteres';
+  S.textContent=link?kb:''; S.className='shsize '+(!link||n>SH_MAX?'bad':n>SH_WARN?'warn':'ok');
+  if(!link||n>SH_MAX){ L.textContent='Es demasiado largo para un enlace.'; W.innerHTML=`Mandá el <b>archivo (.json)</b> o sacá ${SH.opt.rich?'«Fotos y descripciones»':'algo de lo que incluís'}.`; A.innerHTML=SH.opt.rich?'<button class="btn rfmain" id="shShort">✂️ Hacerlo más corto</button>':''; }
+  else {
+    SH.link=link; L.textContent=link;
+    W.innerHTML=n<=2000?'✓ Corto: entra en cualquier chat.':n<=SH_WARN?'✓ Listo para WhatsApp, Telegram o mail.':`Es largo: algunos chats o correos lo pueden cortar.${SH.opt.rich?' Probá sacar «Fotos y descripciones»':''} o mandá el archivo.`;
+    const msg=`Te paso el viaje «${clean.name}» armado con Travel Wizard. Lo abrís acá:`, full=msg+' '+link, can=typeof navigator.share==='function';
+    A.innerHTML=`${can?'<button class="btn rfmain" id="shShare">📤 Compartir enlace</button>':''}
+      <a class="btn ${can?'ghost':'rfmain'}" href="https://wa.me/?text=${encodeURIComponent(full)}" target="_blank" rel="noopener">💬 WhatsApp</a>
+      <a class="btn ghost" href="mailto:?subject=${encodeURIComponent('Viaje: '+clean.name)}&body=${encodeURIComponent(full)}">✉️ Mail</a>
+      <button class="btn ghost${can?' rfmain':''}" id="shCopy">📋 Copiar enlace</button>${n>SH_WARN&&SH.opt.rich?'<button class="btn ghost rfmain" id="shShort">✂️ Hacerlo más corto</button>':''}`;
+    const sh=$('#shShare'); if(sh) sh.onclick=async()=>{ try{ await navigator.share({title:clean.name, text:msg, url:link}); }catch(e){ if(e&&e.name==='AbortError') return; toast('No se pudo abrir el menú de compartir: probá con Copiar enlace'); } };
+    $('#shCopy').onclick=async()=>{ try{ await navigator.clipboard.writeText(link); toast('Enlace copiado. Pegalo donde quieras.'); }catch(e){ const s=getSelection(), rg=document.createRange(); rg.selectNodeContents($('#shLink')); s.removeAllRanges(); s.addRange(rg); toast('Quedó marcado: copialo con el menú del teléfono', 4000); } };
+  }
+  const st=$('#shShort'); if(st) st.onclick=()=>{ SH.opt.rich=false; const c=$('[data-sho=rich]'); if(c) c.checked=false; shBuild(t); };
+}
+/* vista de solo lectura de un viaje compartido (#/ver/<datos>) */
+function renderShared(code){
+  cur=null; document.body.classList.remove('intrip'); applyAccent(null); window.scrollTo(0,0);
+  SH.code=code||''; SH.view=null; const g=++SH.vgen;
+  app.innerHTML=`<div class="wrap page" id="sharedPg"><div class="card shload" role="status"><span class="shspin" aria-hidden="true"></span>Abriendo el viaje que te compartieron…</div></div>`;
+  shUnpack(SH.code).then(o=>{ const t=shClean(o); if(!t) throw new Error('dañado'); if(g!==SH.vgen||!$('#sharedPg')) return; SH.view=t; shView(t); })
+    .catch(e=>{ if(g!==SH.vgen||!$('#sharedPg')) return; const nav=e&&e.message==='navegador';
+      $('#sharedPg').innerHTML=emptyState({art:'bookings', cls:'shfail', title:'No pude abrir este viaje', text:nav?'Tu navegador no puede leer enlaces comprimidos. Actualizalo, o pedile a quien te lo mandó el archivo (.json).':'El enlace llegó incompleto o dañado (a veces los chats cortan los enlaces largos). Pedile a quien te lo mandó que lo comparta sin fotos, o el archivo (.json).',
+        actions:'<button class="btn" id="shHome">Ir al inicio</button>'});
+      const b=$('#shHome'); if(b) b.onclick=()=>renderHome(); });
+}
+function shKey(t){ return 's'+Math.floor(hashStr(JSON.stringify([t.name,t.start,t.stops.map(s=>s.name),t.days.map(d=>d.items.map(i=>i.ref))]))*1e12).toString(36); }
+function shView(t){
+  applyAccent(t.accent); const nights=nightsOf(t), lv=LEVELS[t.budget.level], img=(t.stops.find(s=>s.img)||{}).img, key=shKey(t), mine=trips.find(x=>x.shareKey===key);
+  const wx=t.days.map(d=>t.weather[d.date]).filter(Boolean), pk=Object.entries(t.packing).filter(([,l])=>l.length), bc=budgetCalc(t);
+  const wxLabel={pronostico:'Pronóstico', referencia:'Clima de referencia (mismas fechas del año pasado)', tipico:'Clima típico para esas fechas'}[t.weatherKind]||'Clima';
+  const day=(d,di)=>{ const s=t.stops[d.stop], w=t.weather[d.date];
+    const title=d.kind==='llegada'?`Llegada a ${s.name}`:d.kind==='traslado'&&t.stops[d.stop-1]?`${t.stops[d.stop-1].name} → ${s.name}`:d.kind==='regreso'?(t.origin?`Regreso a ${t.origin.name}`:'Día de regreso'):s.name;
+    const bks=shBookingsOn(t,d.date).map(b=>{ const end=b.date!==d.date; return `<div class="it bkit"><div class="tm">${hmH(end?b.endTime:b.time)}</div><div class="im" style="font-size:26px">${BK[b.type].e}</div><div class="grow"><h4>${end?(b.type==='auto'?'Devolver: ':'Check-out: '):''}${esc(b.title||BK[b.type].l)}</h4><p>${esc([b.from&&b.to?`${b.from} → ${b.to}`:(b.from||b.to||''), b.address].filter(Boolean).join(' · '))}</p><div class="tags"><span class="tag rsv">Reserva</span></div></div></div>`; }).join('');
+    const its=d.items.map(x=>{ const p=shItem(t,d.stop,x.ref); if(!p) return ''; const c=CAT[p.cats[0]]||CAT.imperdible;
+      return `<div class="it"><div class="tm">${hmH(x.time)}</div><div class="im" style="${p.img?`background-image:url('${esc(p.img)}')`:''}">${p.img?'':c.e}</div><div class="grow"><h4>${esc(p.title)}${x.done?' <span class="shdone">✓ hecho</span>':''}</h4>${p.text||p.desc?`<p>${esc(p.text||p.desc)}</p>`:''}
+        <div class="tags">${p.cats.slice(0,2).map(k=>`<span class="tag">${(CAT[k]||CAT.imperdible).e} ${(CAT[k]||CAT.imperdible).l}</span>`).join('')}${p.spon?`<span class="tag spn">Patrocinado${p.sponBrand?' · '+esc(p.sponBrand):''}</span>`:''}${p.cost!=null?`<span class="tag cost">${COST[p.cost]}</span>`:''}${p.indoor?'<span class="tag">☂️ Bajo techo</span>':''}</div>
+        ${(p.lat!=null&&!p.generic)||p.url?`<div class="acts">${p.lat!=null&&!p.generic?`<a href="https://www.google.com/maps/search/?api=1&query=${p.lat},${p.lon}" target="_blank" rel="noopener">📍 Mapa</a>`:''}${p.url?`<a href="${esc(p.url)}" target="_blank" rel="noopener${p.spon?' sponsored':''}">${p.generic?'🎟️ Buscar':'ℹ️ Más'}</a>`:''}</div>`:''}</div></div>`; }).join('');
+    return `<article class="card day" data-di="${di}"><div class="dayh"><div class="dn">${String(di+1).padStart(2,'0')}</div><div><h3>${esc(title)}</h3><div class="small" style="opacity:.85">${D.nice(d.date,{weekday:'long',day:'numeric',month:'long'})}</div></div>
+      ${w?`<div class="w"><b>${wxEmoji(w.code)} ${deg(w.tmax)}</b><br>${deg(w.tmin)}${isRainy(w)?' · lluvia':''}</div>`:''}</div><div class="items">${bks}${its||'<p class="small muted" style="padding:8px 4px">Día libre.</p>'}</div></article>`; };
+  const secs=[['shPlan','🗺️ Itinerario'], ...(t.bookings.length?[['shBk',`🎫 Reservas (${t.bookings.length})`]]:[]), ...(pk.length?[['shPk','🧳 Valijas']]:[]), ['shMoney','💰 Presupuesto']];
+  app.innerHTML=`<section class="thero shhero" style="${img?`background-image:url('${esc(img)}')`:''}"><div class="wrap">
+      <div class="eyebrow">Viaje compartido · solo lectura</div><h1>${esc(t.name)}</h1>
+      <div class="small shdates">${D.nice(t.start,{day:'numeric',month:'long'})} → ${D.nice(t.end,{day:'numeric',month:'long',year:'numeric'})}</div>
+      <div class="pills"><span class="pill">🌙 ${nights} noches</span><span class="pill">👥 ${t.travelers.map(x=>esc(x.name)).join(', ')}</span><span class="pill">${lv.e} ${lv.l}</span>${t.interests.slice(0,3).map(i=>`<span class="pill">${CAT[i].e} ${CAT[i].l}</span>`).join('')}</div></div></section>
+    <div class="wrap page" id="sharedPg">
+      <div class="card shbar"><div class="shbartx"><b>${mine?'Ya tenés una copia de este viaje':'Te compartieron este viaje'}</b><span>${mine?'Está en tus viajes con tus cambios. Esta vista es la versión que te mandaron.':'Lo ves tal como lo armaron. Para tildar, cambiar actividades o sumar tus reservas, guardate una copia: queda en tus viajes, en este teléfono.'}</span></div>
+        <div class="shbarbt">${mine?`<button class="btn" id="shOpen">Abrir mi copia</button><button class="btn ghost sm" id="shSave">Guardar otra copia</button>`:'<button class="btn" id="shSave">⬇️ Guardar una copia en mis viajes</button>'}</div></div>
+      <nav class="shnav" aria-label="Secciones">${secs.map(([id,l])=>`<a href="#${id}" data-shgo="${id}">${l}</a>`).join('')}</nav>
+      <p class="small muted shroute">📍 ${t.stops.map(s=>`${esc(s.name)} <span>· ${s.nights} ${s.nights===1?'noche':'noches'}</span>`).join(' → ')}</p>
+      ${wx.length?`<div class="subh">🌤️ ${wxLabel}</div><div class="wx">${t.days.map(d=>{ const w=t.weather[d.date]; return w?`<div class="wxd"><div class="small muted">${D.nice(d.date,{weekday:'short',day:'numeric'})}</div><div class="e">${wxEmoji(w.code)}</div><b>${deg(w.tmax)}</b><span class="muted">${deg(w.tmin)}</span></div>`:''; }).join('')}</div>`:''}
+      ${eventsHTML(t)}
+      <h2 class="shh" id="shPlan">🗺️ Itinerario</h2>
+      <div id="days">${t.days.map(day).join('')}</div>
+      ${t.bookings.length?`<h2 class="shh" id="shBk">🎫 Reservas</h2><div class="card shbks">${[...t.bookings].sort((a,b)=>(a.date+a.time).localeCompare(b.date+b.time)).map(b=>`<div class="shbk"><span class="e" aria-hidden="true">${BK[b.type].e}</span><div><b>${esc(b.title||BK[b.type].l)}</b><span class="small muted">${esc([b.date?D.nice(b.date)+(b.time?' '+hm(b.time):''):'', b.endDate?'hasta '+D.nice(b.endDate)+(b.endTime?' '+hm(b.endTime):''):'', b.from&&b.to?`${b.from} → ${b.to}`:'', b.address].filter(Boolean).join(' · '))}</span></div>${b.price?`<span class="shpr">${esc(b.cur||t.budget.cur)} ${esc(b.price)}</span>`:''}</div>`).join('')}</div>
+        <p class="hint">Sin códigos de reserva ni comprobantes: esos los tiene quien armó el viaje.</p>`:''}
+      ${pk.length?`<h2 class="shh" id="shPk">🧳 Valijas</h2>${pk.map(([who,list])=>{ const on=list.filter(x=>x.on).length; return `<div class="card pk"><h3>${who==='Para todo el grupo'?'🎒':'🧳'} ${esc(who)} <span class="small muted" style="margin-left:auto">${on}/${list.length}</span></h3><div class="bar"><i style="width:${on/list.length*100}%"></i></div>
+        ${list.map(x=>`<div class="ck shck ${x.on?'on':''}"><i aria-hidden="true">${x.on?'✓':''}</i><span>${esc(x.item)}<span class="sr">${x.on?' (listo)':''}</span></span>${x.why?`<span class="why">${esc(x.why)}</span>`:''}</div>`).join('')}</div>`; }).join('')}`:''}
+      <h2 class="shh" id="shMoney">💰 Presupuesto</h2>
+      <div class="card money"><div class="small muted">Estimado total · nivel ${lv.e} ${lv.l}</div><div class="big">USD ${bc.total.toLocaleString('es-AR')}</div><div class="small muted">≈ USD ${lv.usd} por adulto por día · ${bc.days} días · ${t.travelers.length} viajeros</div>
+        ${t.budget.amount?`<div class="brk"><span>Presupuesto del viaje</span><b>${esc(t.budget.cur)} ${esc(t.budget.amount)}</b>${bc.booked?`<span>Ya reservado</span><b>${esc(t.budget.cur)} ${bc.booked.toLocaleString('es-AR')}</b>`:''}</div>`:''}</div>
+      <div class="srcnote">Los montos son estimaciones orientativas por nivel de gasto, no cotizaciones. ${t.source==='web'?'Lugares y fotos: Wikipedia · Clima: Open-Meteo.':t.source==='claude'?'Itinerario sugerido por Claude: verificá horarios y precios.':''}</div>
+      <div class="toolbar"><button class="btn ghost" id="shBack">← Ir al inicio</button><button class="btn ghost" id="shCopyTxt">📋 Copiar como texto</button></div>
+      <div class="foot">Travel Wizard · ${VERSION}</div></div>`;
+  $('#shSave').onclick=()=>shSaveCopy(t, key);
+  if($('#shOpen')) $('#shOpen').onclick=()=>openTrip(mine.id);
+  $('#shBack').onclick=()=>renderHome();
+  $('#shCopyTxt').onclick=async()=>{ const txt=shareText(t); try{ await navigator.clipboard.writeText(txt); toast('Copiado'); }catch(e){ showText('El viaje en texto', txt); } };
+  $$('[data-shgo]').forEach(a=>a.onclick=e=>{ e.preventDefault(); const el=document.getElementById(a.dataset.shgo); if(el) window.scrollTo({top:el.getBoundingClientRect().top+scrollY-70, behavior:matchMedia('(prefers-reduced-motion: reduce)').matches?'auto':'smooth'}); });
+  if(motionOK()) stagger($('#sharedPg'));
+}
+function shSaveCopy(t, key){
+  const c=JSON.parse(JSON.stringify(t)); c.id=uid(); c.createdAt=Date.now(); c.shareKey=key; c.sharedAt=D.today();
+  if(!Object.keys(c.packing||{}).length) c.packing=buildPacking(c);
+  trips.unshift(c); saveTrips(); toast('Listo: quedó en tus viajes. Ahora lo podés cambiar.'); openTrip(c.id);
 }
 
 /* ---------- reservas ---------- */
@@ -3027,6 +3263,7 @@ function searchIndex(){
    ['★','Planes: Gratis y Premium','Qué incluye cada plan y qué llega pronto','planes premium gratis precio suscripcion pagar plan cupon codigo descuento promocion lanzamiento',()=>renderPlans()],
    ['🏷️','Marca blanca para agencias','Tu logo, colores y contacto en la app','agencia agencias marca blanca logo colores contacto empresa operador turismo',()=>renderAgency()],
    ['🎁','Invitá a un amigo','Tu enlace propio para pasar Travel Wizard','invitar invitacion amigo amigos referido referir compartir enlace recomendar whatsapp',()=>renderInvite()],
+   ['📤','Compartir un viaje','Enlace de solo lectura, texto completo o archivo','compartir enlace link mandar pasar familia ver solo lectura viaje whatsapp',()=>{ const t=cur||trips[0]; if(!t){ toast('Primero armá un viaje'); return; } if(!cur||cur.id!==t.id) openTrip(t.id); openShare(); }],
    ['🌓','Cambiar tema claro / oscuro','Modo noche o modo día','oscuro claro noche dia tema',()=>$('#themeBtn').click()],
    ['⚙️','Ajustes','Tema, moneda, °C/°F, km/millas, hora 24 h, borrar datos','ajustes configuracion preferencias moneda temperatura fahrenheit celsius millas kilometros hora 12 24 borrar datos copia',()=>openSettings()],
    ['⌨️','Atajos de teclado','Teclas para usar la app más rápido desde la compu','teclado teclas atajos shortcuts',()=>openKeys()]]
@@ -3775,6 +4012,7 @@ function route(){
     else if(h==='#/planes') renderPlans();
     else if(h==='#/invitar') renderInvite();
     else if(h==='#/agencia') renderAgency();
+    else if((m=/^#\/ver\/([A-Za-z0-9_-]+)$/.exec(h))) renderShared(m[1]);
     else if((m=/^#\/cupon\/([^/?#]*)$/.exec(h))){ let c=''; try{ c=decodeURIComponent(m[1]); }catch(e){} cpFromLink(c); renderPlans(); }
     else { cur=null; renderHome(); }
   }finally{ NAV.routing=false; }
@@ -3796,6 +4034,7 @@ addEventListener('popstate',()=>{
   renderPlans=w(renderPlans,()=>'#/planes');
   renderInvite=w(renderInvite,()=>'#/invitar');
   renderAgency=w(renderAgency,()=>'#/agencia');
+  renderShared=w(renderShared,()=>'#/ver/'+SH.code);
   const om=openModal, os=openSearch;
   openModal=function(){ const r=om.apply(this,arguments); navOverlay(); return r; };
   openSearch=function(){ const r=os.apply(this,arguments); navOverlay(); return r; }; }

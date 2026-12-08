@@ -993,5 +993,59 @@ with sync_playwright() as p:
     assert not pg.query_selector('#tabBody .evc') and 'Fiesta del lugar' not in pg.inner_text('#days'), 'en julio no hay carnaval'
     assert pg.evaluate("cur.pool[0].filter(p=>p.ev).every(p=>p.on[0]==='0')"), 'las fiestas quedan guardadas pero apagadas'
     pg.evaluate("trips=trips.filter(x=>x.id!=='rioC'); saveTrips(); renderHome()"); pg.wait_for_timeout(300)
+    # v0.34 (pedido 2 de Gonzalo · mejora 164): compartir el viaje armado (enlace de solo lectura, texto y archivo)
+    assert pg.evaluate('trips.length')>0, 'hay un viaje para compartir'
+    pg.evaluate("""(()=>{ cur=trips[0]; cur.bookings=(cur.bookings||[]).filter(b=>b.id!=='shx'); cur.bookings.push({id:'shx',type:'hotel',title:'Hotel Secreto Prueba',address:'Calle Falsa 123',date:cur.start,time:'15:00',endDate:cur.days[2].date,code:'ZXQ987',price:'777',cur:'USD',link:'https://pago.example/token=SECRETO',notes:'nota privada PIN 4321',file:'f1'});
+      cur.days[1].items[0]&&(cur.days[1].items[0].done=true); const pk=Object.values(cur.packing)[0]; pk[0].on=true; saveCur(); tab='plan'; renderTrip(); })()"""); pg.wait_for_timeout(500)
+    pg.click('#shareTrip'); pg.wait_for_timeout(900)
+    lk=pg.evaluate('SH.link'); print('shareLen', len(lk))
+    assert lk.startswith('https://gpereira-ucip.github.io/travel-wizard/#/ver/'), lk[:80]
+    assert pg.inner_text('#shLink')==lk and 'caracteres' in pg.inner_text('#shSize') and pg.query_selector('#shCopy')
+    assert up.quote(lk,safe='') in pg.get_attribute('#shActs a[href^="https://wa.me/"]','href'), 'WhatsApp con el enlace'
+    code=lk.split('#/ver/')[1]; dec=json.dumps(pg.evaluate("c=>shUnpack(c)", code), ensure_ascii=False)
+    for bad in ['ZXQ987','SECRETO','PIN 4321','"file"','"777"','"notes"','"link"']: assert bad not in dec, ('no se comparte', bad)
+    assert 'Hotel Secreto Prueba' in dec and 'Calle Falsa 123' in dec, 'la reserva sí va (sin datos sensibles)'
+    n0=pg.evaluate('trips[0].travelers[0].name'); assert n0 in dec
+    pg.screenshot(path=f'shots/{mode}_43compartir.png')
+    pg.check('[data-sho=money]'); pg.wait_for_timeout(500); assert '"777"' in json.dumps(pg.evaluate("c=>shUnpack(c)", pg.evaluate('SH.link').split('#/ver/')[1])), 'con montos va el precio'
+    pg.uncheck('[data-sho=money]'); pg.uncheck('[data-sho=names]'); pg.wait_for_timeout(500)
+    d2=pg.evaluate("c=>shUnpack(c)", pg.evaluate('SH.link').split('#/ver/')[1]); assert d2['travelers'][0]['name']=='Viajero 1' and n0 not in json.dumps(d2,ensure_ascii=False), 'sin nombres'
+    assert all(k=='Para todo el grupo' or k.startswith('Viajero') for k in d2['packing']), d2['packing'].keys()
+    pg.check('[data-sho=names]'); pg.uncheck('[data-sho=pk]'); pg.uncheck('[data-sho=bk]'); pg.wait_for_timeout(500)
+    d3=pg.evaluate("c=>shUnpack(c)", pg.evaluate('SH.link').split('#/ver/')[1]); assert d3['bookings']==[] and d3['packing']=={}, 'sin reservas ni valijas'
+    pg.check('[data-sho=pk]'); pg.check('[data-sho=bk]'); pg.wait_for_timeout(500); l1=len(pg.evaluate('SH.link'))
+    pg.uncheck('[data-sho=rich]'); pg.wait_for_timeout(500); l2=len(pg.evaluate('SH.link')); assert l2<=l1, ('sin fotos es más corto', l1, l2)
+    pg.check('[data-sho=rich]'); pg.wait_for_timeout(500)
+    tx=pg.evaluate('shareText(SH.clean)'); assert all(x in tx for x in ['ITINERARIO','RESERVAS','VALIJAS','PRESUPUESTO','Hotel Secreto Prueba','☑','Día 1']) and 'ZXQ987' not in tx and 'PIN' not in tx, tx[:400]
+    assert pg.evaluate("shClean(SH.clean).days.length")==pg.evaluate("cur.days.length"), 'el viaje entero'
+    pg.screenshot(path=f'shots/{mode}_43compartirB.png', full_page=True); pg.evaluate("closeModal()"); pg.wait_for_timeout(300)
+    code=pg.evaluate('SH.link').split('#/ver/')[1]; ntr=pg.evaluate('trips.length')
+    # quien recibe el enlace: vista de solo lectura
+    pg.goto('about:blank'); pg.goto('file://'+HTML+'#/ver/'+code); pg.wait_for_timeout(1500)
+    assert pg.query_selector('#sharedPg .shbar') and 'Te compartieron este viaje' in pg.inner_text('.shbar'), 'vista compartida'
+    assert len(pg.query_selector_all('#sharedPg .day'))==pg.evaluate('SH.view.days.length') and pg.evaluate('location.hash')=='#/ver/'+code
+    body=pg.inner_text('#app'); assert 'Hotel Secreto Prueba' in body and 'ZXQ987' not in body and 'Valijas' in body and 'Presupuesto' in body and '✓ hecho' in body
+    assert not pg.query_selector('#sharedPg [data-done], #sharedPg [data-swap], #sharedPg input'), 'solo lectura'
+    print('scrollWidthCompartido', pg.evaluate('document.documentElement.scrollWidth')); assert pg.evaluate('document.documentElement.scrollWidth')==390
+    pg.screenshot(path=f'shots/{mode}_44visto.png'); aa(pg,'viaje compartido')
+    pg.evaluate("document.querySelector('#shBk').scrollIntoView()"); pg.wait_for_timeout(200); pg.screenshot(path=f'shots/{mode}_44vistoB.png')
+    pg.evaluate("setTheme('dark')"); pg.wait_for_timeout(250); pg.evaluate("window.scrollTo(0,0)"); pg.screenshot(path=f'shots/{mode}_44vistoDark.png'); pg.evaluate("setTheme('light')")
+    pg.click('#shSave'); pg.wait_for_timeout(700)
+    assert pg.evaluate('trips.length')==ntr+1 and pg.evaluate('location.hash').startswith('#/viaje/') and pg.evaluate('!!cur.shareKey'), 'guardar una copia'
+    assert pg.evaluate("cur.bookings.every(b=>!b.code&&!b.notes&&!b.link)") and pg.query_selector('#days .day [data-done]'), 'la copia se puede editar'
+    pg.goto('about:blank'); pg.goto('file://'+HTML+'#/ver/'+code); pg.wait_for_timeout(1200)
+    assert 'Ya tenés una copia' in pg.inner_text('.shbar') and pg.query_selector('#shOpen'), 'reconoce la copia'
+    pg.click('#shOpen'); pg.wait_for_timeout(500); assert pg.evaluate('cur.shareKey') and pg.evaluate('trips.length')==ntr+1
+    # enlace malicioso: javascript: y HTML no pasan
+    evil=pg.evaluate("""shPack({name:'<img src=x onerror=alert(1)>Malo',start:'2027-03-01',stops:[{name:'X<b>',nights:1,img:'javascript:alert(1)'}],days:[{date:'2027-03-01',stop:0,kind:'llegada',items:[{ref:'a',time:'10:00'}]},{date:'2027-03-02',stop:7,items:[]}],
+      pool:{0:[{id:'a',title:'<script>alert(1)</script>',url:'javascript:alert(2)',img:'x" onerror="alert(3)',cats:['zzz'],cost:9}]},travelers:[{name:'<i>Z</i>',age:'robot'}],budget:{level:'zz'},bookings:[{type:'malo'},{type:'vuelo',title:'<b>V</b>',date:'x'}],accent:'zz',packing:{'<i>Z</i>':[{item:'<b>a</b>'}]}})""")
+    pg.goto('about:blank'); pg.goto('file://'+HTML+'#/ver/'+evil); pg.wait_for_timeout(1200)
+    h=pg.inner_html('#app'); assert pg.query_selector('#sharedPg .shbar') and 'javascript:' not in h and '<script' not in h and '<img src="x"' not in h and 'onerror="alert' not in h and '<b>V' not in h, h[:600]
+    assert len(pg.query_selector_all('#sharedPg .day'))==1 and pg.evaluate("SH.view.budget.level")=='moderado' and pg.evaluate("SH.view.bookings.length")==1
+    pg.goto('about:blank'); pg.goto('file://'+HTML+'#/ver/zAAAAAAAAAAAAAAAAAAAA'); pg.wait_for_timeout(1200)
+    assert 'No pude abrir este viaje' in pg.inner_text('#app'), 'enlace dañado'
+    pg.screenshot(path=f'shots/{mode}_45roto.png'); pg.click('#shHome'); pg.wait_for_timeout(400); assert pg.evaluate('location.hash') in ('#/','')
+    pg.evaluate("openSearch()"); pg.wait_for_timeout(300); pg.fill('#sq','compartir'); pg.wait_for_timeout(400); assert 'Compartir un viaje' in pg.inner_text('#sOut'); pg.evaluate("closeModal()"); pg.wait_for_timeout(300)
+    pg.evaluate("trips=trips.filter(x=>!x.shareKey); trips.forEach(t=>{ t.bookings=(t.bookings||[]).filter(b=>b.id!=='shx'); }); saveTrips(); renderHome()"); pg.wait_for_timeout(300)
     print('ERRORS',errs)
     b.close()

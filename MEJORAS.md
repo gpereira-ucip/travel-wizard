@@ -187,7 +187,7 @@ Pedido de Gonzalo (9 nov 2026): «la mejor de todas» las apps de este tipo, par
 
 ## K. Compartir, grupo y recuerdos (163–175)
 - [ ] 163. Bitácora exportable en HTML con el formato de las bitácoras de Gonzalo (portada, alojamiento, mapa, clima, transporte, valijas por persona, itinerario con fotos).
-- [ ] 164. Compartir el viaje en solo lectura con un enlace.
+- [x] 164. Compartir el viaje en solo lectura con un enlace. — v0.34 (08/12/2026, pedido 2 de Gonzalo: enlace con el viaje adentro, texto completo y archivo; sin servidor)
 - [ ] 165. Viaje compartido editable por todo el grupo (cada uno tilda su valija).
 - [ ] 166. Votación del grupo entre actividades o destinos.
 - [ ] 167. Roles: organizador, viajero, solo ver.
