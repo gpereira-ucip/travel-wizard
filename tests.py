@@ -1047,5 +1047,77 @@ with sync_playwright() as p:
     pg.screenshot(path=f'shots/{mode}_45roto.png'); pg.click('#shHome'); pg.wait_for_timeout(400); assert pg.evaluate('location.hash') in ('#/','')
     pg.evaluate("openSearch()"); pg.wait_for_timeout(300); pg.fill('#sq','compartir'); pg.wait_for_timeout(400); assert 'Compartir un viaje' in pg.inner_text('#sOut'); pg.evaluate("closeModal()"); pg.wait_for_timeout(300)
     pg.evaluate("trips=trips.filter(x=>!x.shareKey); trips.forEach(t=>{ t.bookings=(t.bookings||[]).filter(b=>b.id!=='shx'); }); saveTrips(); renderHome()"); pg.wait_for_timeout(300)
+    # v0.35 (pedido 3 de Gonzalo · mejora 151): gastos compartidos tipo Splitwise
+    pg.evaluate("""(()=>{ const c=JSON.parse(JSON.stringify(trips[0])); c.id='gstest'; c.name='Prueba gastos'; c.travelers=[{name:'Ana',age:'adulto'},{name:'Beto',age:'adulto'},{name:'Caro',age:'adulto'}]; delete c.gastos; delete c.archived;
+      trips.unshift(c); saveTrips(); cur=c; BTAB=null; tab='plata'; renderTrip(); })()"""); pg.wait_for_timeout(500)
+    assert pg.query_selector('#tabBody .bseg [data-bt=est][aria-pressed=true]') and pg.query_selector('#tabBody .money'), 'viaje sin gastos abre en el estimado (viajes viejos sin migración)'
+    pg.click('[data-bt=gas]'); pg.wait_for_timeout(300); assert pg.query_selector('.gsempty') and pg.evaluate('Array.isArray(cur.gastos)')
+    # el algoritmo: menos pagos que el método «el que más debe paga al que más recibe»
+    assert len(pg.evaluate("gsSettle({A:500,B:400,C:-400,D:-300,E:-200})"))==3, pg.evaluate("gsSettle({A:500,B:400,C:-400,D:-300,E:-200})")
+    assert len(pg.evaluate("gsSettle({A:3000,B:-1000,C:-2000})"))==2 and pg.evaluate("gsSettle({A:0,B:0})")==[]
+    big=pg.evaluate("(()=>{ const b={}; let s=0; for(let i=0;i<20;i++){ const v=i<19?((i*7919)%5000-2500):0; b['P'+i]=v; s+=v; } b.P19=-s; const M=gsSettle(b); const r={...b}; M.forEach(m=>{ r[m.from]+=m.cents; r[m.to]-=m.cents; }); return [M.length, Object.values(r).every(v=>v===0)]; })()")
+    assert big[1] and big[0]<=19, ('20 personas: cierra', big)
+    def gs_add(amt, what=None, by=None, among_off=(), parts=None, cur_=None, kind=None, to=None):
+        pg.click('#gsAdd'); pg.wait_for_timeout(250)
+        if kind: pg.click(f'.gsm [data-gk={kind}]')
+        if what is not None: pg.fill('#gs_what', what)
+        pg.fill('#gs_amt', amt)
+        if cur_: pg.select_option('#gs_cur', cur_)
+        if by is not None: pg.click(f'.gsm [data-gby="{by}"]')
+        if to is not None: pg.click(f'.gsm [data-gto="{to}"]')
+        for i in among_off: pg.click(f'.gsm [data-gam="{i}"]')
+        if parts:
+            pg.click('.gsm [data-gsp=amt]')
+            for i,v in parts.items(): pg.fill(f'.gsm [data-gpart="{i}"]', v)
+        pg.click('#gs_ok'); pg.wait_for_timeout(300)
+    pg.click('#gsAdd'); pg.wait_for_timeout(250); pg.click('#gs_ok'); pg.wait_for_timeout(150)
+    assert 'mayor que cero' in pg.inner_text('#gs_err'), 'sin monto no guarda'
+    pg.fill('#gs_amt','9000'); assert 'Le toca a cada uno' in pg.inner_text('#gs_hint') and '3.000' in pg.inner_text('#gs_hint'), pg.inner_text('#gs_hint')
+    pg.click('#gs_all'); pg.click('#gs_ok'); pg.wait_for_timeout(150); assert 'al menos una persona' in pg.inner_text('#gs_err')
+    pg.click('#gs_all'); assert pg.inner_text('#gs_err')=='', 'el error se borra al corregir'; pg.fill('#gs_what','Cena'); pg.screenshot(path=f'shots/{mode}_46gastoForm.png'); pg.click('#gs_ok'); pg.wait_for_timeout(300)
+    cc=pg.evaluate('cur.budget.cur')
+    gs_add('3000','Taxi', by=1, among_off=(0,))
+    # montos distintos: primero mal (no suma), después bien
+    pg.click('#gsAdd'); pg.wait_for_timeout(250); pg.fill('#gs_what','Helados'); pg.fill('#gs_amt','1000'); pg.click('.gsm [data-gby="2"]'); pg.click('.gsm [data-gam="2"]')
+    pg.click('.gsm [data-gsp=amt]'); pg.fill('.gsm [data-gpart="0"]','600'); pg.fill('.gsm [data-gpart="1"]','300')
+    assert 'Faltan repartir' in pg.inner_text('#gs_hint'); pg.click('#gs_ok'); pg.wait_for_timeout(150); assert 'tienen que sumar' in pg.inner_text('#gs_err')
+    assert not pg.is_visible('.gsm [data-gpart="2"]'), 'quien no participa no tiene casillero'
+    pg.fill('.gsm [data-gpart="1"]','400'); assert 'cierran justo' in pg.inner_text('#gs_hint'); pg.click('#gs_ok'); pg.wait_for_timeout(300)
+    R=pg.evaluate('gsCalc(cur)')[cc]
+    assert R['spent']==1300000 and R['bal']=={'Ana':540000,'Beto':-190000,'Caro':-350000}, R
+    assert sorted((m['from'],m['to'],m['cents']) for m in R['moves'])==[('Beto','Ana',190000),('Caro','Ana',350000)], R['moves']
+    txt=pg.inner_text('.gscur'); assert 'Caro le paga a Ana' in txt and 'Beto le paga a Ana' in txt and 'tiene que recibir' in txt and '13.000' in txt, txt
+    assert len(pg.query_selector_all('.gslist .gsrow'))==3 and 'Gastos · 3' in pg.inner_text('.bseg')
+    print('scrollWidthGastos', pg.evaluate('document.documentElement.scrollWidth')); assert pg.evaluate('document.documentElement.scrollWidth')==390
+    pg.screenshot(path=f'shots/{mode}_46gastos.png', full_page=True); aa(pg,'gastos compartidos')
+    pg.evaluate("setTheme('dark')"); pg.wait_for_timeout(250); pg.screenshot(path=f'shots/{mode}_46gastosDark.png'); pg.evaluate("setTheme('light')")
+    # «Ya se lo pagó»: queda un solo pago
+    pg.click('[data-gspay] >> nth=0'); pg.wait_for_timeout(300)
+    R=pg.evaluate('gsCalc(cur)')[cc]; assert len(R['moves'])==1 and R['spent']==1300000 and pg.query_selector('.gsrow.pago'), R
+    # pago manual entre ustedes (el que falta) → a mano
+    m=R['moves'][0]; ppl=pg.evaluate('gsPeople(cur)')
+    gs_add(str(m['cents']//100), kind='pago', by=ppl.index(m['from']), to=ppl.index(m['to']))
+    assert 'Están a mano' in pg.inner_text('.gscur'), pg.inner_text('.gscur')
+    # otra moneda: se cuenta aparte
+    other='EUR' if cc!='EUR' else 'USD'
+    gs_add('90','Museo', cur_=other)
+    assert len(pg.query_selector_all('.gscur'))==2 and pg.evaluate(f"gsCalc(cur)['{other}'].moves.length")==2
+    # copiar las cuentas
+    tx=pg.evaluate('gsText(cur)'); assert 'Gastos compartidos · Prueba gastos' in tx and 'le paga a' in tx and f'En {other}' in tx, tx
+    # editar y borrar
+    pg.click('.gsrow:has-text("Museo") [data-gsed]'); pg.wait_for_timeout(250); assert pg.input_value('#gs_what')=='Museo' and pg.input_value('#gs_amt')=='90'
+    pg.click('#gs_del'); pg.wait_for_timeout(200); pg.click('#cfOk'); pg.wait_for_timeout(300); assert len(pg.query_selector_all('.gscur'))==1
+    pg.click('.gsrow:has-text("Taxi") [data-gsed]'); pg.wait_for_timeout(250); pg.fill('#gs_amt','3.000,50'); pg.click('#gs_ok'); pg.wait_for_timeout(300)
+    assert pg.evaluate("cur.gastos.find(g=>g.what==='Taxi').amt")==3000.5 and pg.evaluate(f"Object.values(gsCalc(cur)['{cc}'].bal).reduce((a,b)=>a+b,0)")==0, 'centavos'
+    # renombrar un viajero en Editar: sus gastos lo siguen
+    pg.evaluate("applyTripEdit({accent:cur.accent||'clasico', name:cur.name, start:cur.start, stops:cur.stops.map(s=>({...s})), travelers:[{name:'Anita',age:'adulto'},{name:'Beto',age:'adulto'},{name:'Caro',age:'adulto'}], interests:[...cur.interests], pace:cur.pace, budget:{...cur.budget}})"); pg.wait_for_timeout(900)
+    js=pg.evaluate('JSON.stringify(cur.gastos)'); assert 'Anita' in js and '"Ana"' not in js and pg.evaluate('gsPeople(cur)')==['Anita','Beto','Caro'], js
+    assert pg.query_selector('.bseg [data-bt=gas][aria-pressed=true]'), 'vuelve a Gastos'
+    # los gastos no viajan en «Compartir» y la copia duplicada sale sin gastos
+    assert 'Taxi' not in json.dumps(pg.evaluate("shClean(cur,{bk:true,pk:true,money:true,names:true,rich:true})"), ensure_ascii=False)
+    pg.reload(); pg.wait_for_timeout(900); assert pg.evaluate("trips.find(t=>t.id==='gstest').gastos.length")==5, 'quedan guardados'
+    pg.evaluate("cur=trips.find(t=>t.id==='gstest'); BTAB=null; tab='plata'; renderTrip()"); pg.wait_for_timeout(400); assert pg.query_selector('.bseg [data-bt=gas][aria-pressed=true]') and pg.query_selector('.gscur')
+    pg.click('[data-bt=est]'); pg.wait_for_timeout(250); assert pg.query_selector('#tabBody .money') and pg.query_selector('#tabBody [data-l]')
+    pg.evaluate("trips=trips.filter(x=>x.id!=='gstest'); saveTrips(); cur=null; renderHome()"); pg.wait_for_timeout(300)
     print('ERRORS',errs)
     b.close()

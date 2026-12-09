@@ -172,7 +172,7 @@ Pedido de Gonzalo (9 nov 2026): «la mejor de todas» las apps de este tipo, par
 - [ ] 148. Registro de gastos reales durante el viaje (monto, categoría, quién pagó, foto del ticket).
 - [ ] 149. Presupuesto vs. gastado por categoría con gráfico.
 - [ ] 150. Tipo de cambio configurable y conversión entre monedas (ARS, USD, EUR, BRL…).
-- [ ] 151. División de gastos entre viajeros o familias («quién le debe a quién»).
+- [x] 151. División de gastos entre viajeros o familias («quién le debe a quién»). — v0.35 (09/12/2026, pedido 3 de Gonzalo: gastos compartidos tipo Splitwise en Presupuesto, por moneda, con la menor cantidad de pagos)
 - [ ] 152. Presupuesto por día y alerta si un día se pasa.
 - [ ] 153. Costos de referencia por destino (más precisos que el promedio por nivel), siempre como orientativos.
 - [ ] 154. Costo total del transporte y alojamiento tomado de las reservas en todas las monedas.

@@ -309,6 +309,55 @@ h2.sec{font-family:var(--serif);font-size:28px;font-weight:600;margin:28px 0 12p
 .pkspon + .ck{border-top:0}
 .tag.spn{background:color-mix(in srgb,var(--gold) 22%,transparent);color:var(--gold-ink)}
 .srcnote{font-size:12px;color:var(--muted);margin:6px 0}
+
+/* v0.35 (pedido 3 · mejora 151): gastos compartidos */
+.bseg{margin:14px 0 4px}
+.gsm [hidden],.gsv [hidden]{display:none!important}
+.gsintro{display:flex;gap:12px;align-items:flex-start;margin:14px 0 10px}
+.gsintro h3{font-family:var(--serif);font-size:26px;line-height:1.05;margin:0 0 4px}
+.gsintro p{margin:0}
+.gsacts{gap:8px;margin:0 0 12px}.gsacts .btn{min-height:46px}
+.gsempty{padding:18px;text-align:center}
+.gsempty .e{font-size:34px;display:block;margin-bottom:6px}
+.gsempty b{font-family:var(--serif);font-size:21px;display:block}
+.gsex{display:inline-block;margin-top:10px;font-size:13px;background:var(--bg2);border:1px dashed var(--line);border-radius:12px;padding:8px 12px}
+.gscur{padding:16px;margin:0 0 12px}
+.gshd{display:flex;align-items:baseline;justify-content:space-between;gap:10px;flex-wrap:wrap;border-bottom:1px solid var(--line);padding-bottom:12px;margin-bottom:6px}
+.gshd .big{font-size:34px}
+.gsp{display:grid;grid-template-columns:36px 1fr auto;gap:10px;align-items:center;padding:9px 0;border-bottom:1px dashed var(--line)}
+.gsp:last-child{border-bottom:0}
+.gsav{width:36px;height:36px;border-radius:50%;display:grid;place-items:center;font-weight:800;font-size:14px;background:var(--night);color:#fff}
+[data-theme=dark] .gsav{background:var(--gold);color:#1b1b1b}
+.gsp b{display:block;overflow-wrap:anywhere;line-height:1.25}.gsp small{color:var(--muted);font-size:12.5px}
+.gsbal{text-align:right;font-weight:800;font-variant-numeric:tabular-nums;white-space:nowrap}
+.gsbal small{display:block;font-weight:600;font-size:11.5px;color:var(--muted)}
+.gsbal.pos{color:var(--teal-ink)}.gsbal.neg{color:var(--coral-ink)}
+.gsto{margin-top:12px;background:var(--bg2);border-radius:14px;padding:12px}
+.gsto h4{margin:0 0 6px;font-size:12px;text-transform:uppercase;letter-spacing:.8px;color:var(--muted)}
+.gsmv{display:grid;grid-template-columns:1fr auto;gap:4px 10px;align-items:center;padding:8px 0;border-bottom:1px solid var(--line)}
+.gsmv:last-of-type{border-bottom:0}
+.gsmv .who{overflow-wrap:anywhere}.gsmv .amt{font-weight:800;font-variant-numeric:tabular-nums;white-space:nowrap}
+.gsmv .btn{grid-column:1/-1;justify-self:start;min-height:36px}
+.gsok{font-weight:700;color:var(--teal-ink)}
+.gslist{padding:4px 14px}
+.gsrow{display:grid;grid-template-columns:28px 1fr auto auto;gap:10px;align-items:center;padding:11px 0;border-bottom:1px solid var(--line)}
+.gsrow:last-child{border-bottom:0}
+.gsrow .e{font-size:20px;text-align:center}.gsrow b{display:block;overflow-wrap:anywhere;line-height:1.25}.gsrow small{color:var(--muted);font-size:12.5px;display:block;overflow-wrap:anywhere}
+.gsrow .amt{font-weight:800;font-variant-numeric:tabular-nums;white-space:nowrap}
+.gsrow.pago .amt{color:var(--muted)}
+.gsrow .ib{border:0;background:none;font-size:16px;cursor:pointer;padding:6px;min-width:36px;min-height:36px}
+.gsm .gsamt{display:grid;grid-template-columns:1fr 104px;gap:10px}
+.gsm .seg{margin-bottom:14px}
+.gsm .flbl{display:flex;align-items:center;justify-content:space-between;gap:8px}
+.gsm .lnk{border:0;background:none;color:var(--teal-ink);font-weight:700;font-size:12px;text-transform:none;letter-spacing:0;padding:4px;cursor:pointer}
+.gsm .chip:disabled{opacity:.4;cursor:not-allowed}
+.gsparts{display:grid;gap:8px;margin:-4px 0 12px}
+.gspart{display:grid;grid-template-columns:1fr 130px;gap:10px;align-items:center}
+.gspart span{font-weight:600;overflow-wrap:anywhere}.gspart .inp{padding:10px 12px}
+.gshint{font-size:13px;font-weight:600;color:var(--muted);margin:-4px 0 12px}
+.gshint.ok{color:var(--teal-ink)}.gshint.bad{color:var(--coral-ink)}
+.gserr{color:var(--coral-ink);font-weight:700;font-size:14px;min-height:0;margin:0 0 10px}
+.gserr:empty{display:none}
 .evc{margin:14px 0;border:1px solid var(--line);border-left:4px solid var(--coral);border-radius:var(--r2);background:var(--card);padding:12px 14px 4px}
 .evh{font-family:'Cormorant Garamond',Georgia,serif;font-size:21px;font-weight:700;color:var(--coral-ink);margin-bottom:6px}
 .evi{display:flex;gap:12px;align-items:flex-start;padding:8px 0 10px}.evi+.evi{border-top:1px dashed var(--line)}
@@ -825,7 +874,7 @@ body.touring{overflow:hidden}
    Un solo archivo. Funciona con conexión (fotos, clima y lugares en vivo),
    dentro de Claude (itinerario armado por Claude) o en modo básico.
    ========================================================= */
-const VERSION = '0.34';
+const VERSION = '0.35';
 const $ = (s, r=document) => r.querySelector(s);
 const $$ = (s, r=document) => [...r.querySelectorAll(s)];
 const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
@@ -1221,6 +1270,7 @@ function affTableHTML(){ const o=affLoad();
 
 /* Novedades por versión (mejora 1) */
 const NEWS = [
+  ['0.35','9 dic 2026',['Gastos compartidos: en Presupuesto → «🧾 Gastos compartidos» anotás quién pagó cada cosa y entre quiénes se divide, en partes iguales o con montos distintos.','La app saca las cuentas sola: cuánto puso cada uno, cuánto le toca y quién le debe a quién, con la menor cantidad de pagos posible.','Cuando alguien salda su parte, tocás «✓ Ya se lo pagó» y queda anotado. «📋 Copiar» arma el resumen para pegar en el grupo de WhatsApp.','Cada moneda se cuenta aparte (no hay tipo de cambio). Si cambiás el nombre de un viajero, sus gastos lo siguen.']],
   ['0.34','8 dic 2026',['Compartí tu viaje armado: en el itinerario, «📤 Compartir» arma un enlace para mandar por WhatsApp, mail o el menú del teléfono. Quien lo abre ve todo el viaje (días, actividades, clima, reservas, valijas y presupuesto) en modo lectura, aunque no tenga la app instalada.','Con «Guardar una copia en mis viajes» se lo queda para cambiarlo, tildar su valija o sumar sus reservas. No hace falta cuenta ni servidor: el viaje va dentro del enlace.','Elegís qué incluir: reservas, valijas, montos, nombres y fotos. Nunca viajan los códigos de reserva, links de pago, notas ni adjuntos.','También podés copiar todo el viaje como texto o bajarlo como archivo (.json). Si el enlace queda largo, te avisa y lo achica con un toque.']],
   ['0.33','7 dic 2026',['Tus intereses ahora mandan: si elegís vida nocturna, cada día trae bares, música en vivo o un show de noche; si elegís otra cosa, el itinerario reparte un poco de cada interés por día en vez de llenarlo de iglesias y museos.','Destinos de playa: en Río, Florianópolis, Cancún, Punta del Este y otros lugares de costa se suma vida de playa (día de playa, atardecer, costanera) aunque no la marques; en pleno invierno, no.','Fiestas del lugar: si tus fechas coinciden con el carnaval de Río, Semana Santa en Sevilla, Oktoberfest, las Fallas, San Fermín, mercados navideños, Día de Muertos, los cerezos de Japón o fin de año, te avisa arriba del itinerario y la suma al día que corresponde, con enlace para confirmar la programación oficial.','¿Ya tenías un viaje armado? Tocá «🔄 Rearmar itinerario» y se actualiza con todo esto sin perder tus reservas ni tus valijas.']],
   ['0.32','4 dic 2026',['Marca blanca para agencias de viaje: en «Para agencias» (al pie del inicio, en Ajustes o en el buscador) cargás el nombre, el logo, los colores y el contacto de tu agencia.','La app se viste con tu marca: tu logo y nombre arriba, tus colores, y al final de cada itinerario una tarjeta con WhatsApp, llamar, mail y web. El texto de «Copiar para WhatsApp» también lleva tus datos.']],
@@ -1274,7 +1324,7 @@ function applyAccent(k){
   document.documentElement.classList.toggle('acc', !!a); document.documentElement.dataset.acc = a?k:'clasico';
 }
 function accVars(t){ const a=accOf(t&&t.accent); if(!a) return ''; const [n,n2,g,g2]=a.v; return `--night:${n};--night2:${n2};--gold:${g};--gold2:${g2};--tacc:${g};`; }
-const ROADMAP = {total:200, done:[1,2,3,4,5,6,7,8,9,10,11,12,13,14,15,16,17,18,19,20,21,22,23,24,25,26,27,28,29,30,31,32,33,164]};
+const ROADMAP = {total:200, done:[1,2,3,4,5,6,7,8,9,10,11,12,13,14,15,16,17,18,19,20,21,22,23,24,25,26,27,28,29,30,31,32,33,151,164]};
 const BK = {
   vuelo:{e:'✈️',l:'Vuelo'}, tren:{e:'🚆',l:'Tren'}, bus:{e:'🚌',l:'Micro / bus'}, barco:{e:'⛴️',l:'Barco / ferry'},
   hotel:{e:'🏨',l:'Hotel'}, airbnb:{e:'🏠',l:'Airbnb / depto'}, auto:{e:'🚗',l:'Alquiler de auto'},
@@ -3207,10 +3257,141 @@ function renderPacking(){
 }
 
 /* ---------- presupuesto ---------- */
+/* ---------- gastos compartidos (pedido 3 de Gonzalo · mejora 151) ----------
+   t.gastos = [{id, kind:'gasto'|'pago', what, amt (número), cur, date, by (quién pagó), at,
+               gasto: among:[nombres], split:'eq'|'amt', parts:{nombre:monto} · pago: to}]
+   Campo nuevo opcional (los viajes viejos lo crean vacío). Las personas van por nombre; si se renombra
+   un viajero en ✏️ Editar, `gsRename` actualiza los gastos. Cada moneda se cuenta aparte (sin tipo de cambio). */
+let BTAB=null;
+const GCURS=['ARS','USD','EUR','BRL','CLP','UYU','MXN'];
+function gsOf(t){ if(!Array.isArray(t.gastos)) t.gastos=[]; return t.gastos; }
+const gsCents=v=>Math.round((+v||0)*100);
+function gsFmt(c,cents){ const n=cents/100; return `${c} ${n.toLocaleString('es-AR',{minimumFractionDigits:cents%100?2:0, maximumFractionDigits:2})}`; }
+function gsPeople(t){ const s=[], add=n=>{ if(n&&typeof n==='string'&&!s.includes(n)) s.push(n); };
+  (t.travelers||[]).forEach(x=>add(x.name)); gsOf(t).forEach(g=>{ add(g.by); add(g.to); (g.among||[]).forEach(add); Object.keys(g.parts||{}).forEach(add); }); return s; }
+function gsShares(g){ const tot=gsCents(g.amt), out={};
+  if(g.kind==='pago'){ if(g.to) out[g.to]=tot; return out; }
+  if(g.split==='amt'){ Object.entries(g.parts||{}).forEach(([n,v])=>{ const c=gsCents(v); if(c) out[n]=(out[n]||0)+c; }); return out; }
+  const am=[...new Set((g.among||[]).filter(Boolean))]; if(!am.length) return out;
+  const base=Math.floor(tot/am.length); let rest=tot-base*am.length; am.forEach(n=>{ out[n]=base+(rest>0?1:0); if(rest>0) rest--; }); return out; }
+function gsCalc(t){ const R={};
+  gsOf(t).forEach(g=>{ const tot=gsCents(g.amt); if(!tot||!g.by) return; const c=g.cur||t.budget.cur;
+    const r=R[c]||(R[c]={cur:c, spent:0, n:0, paid:{}, owe:{}, bal:{}}), sh=gsShares(g);
+    if(g.kind!=='pago'){ r.spent+=tot; r.n++; r.paid[g.by]=(r.paid[g.by]||0)+tot; Object.entries(sh).forEach(([n,v])=>{ r.owe[n]=(r.owe[n]||0)+v; }); }
+    r.bal[g.by]=(r.bal[g.by]||0)+tot; Object.entries(sh).forEach(([n,v])=>{ r.bal[n]=(r.bal[n]||0)-v; }); });
+  Object.values(R).forEach(r=>{ r.moves=gsSettle(r.bal); }); return R; }
+/* «quién le debe a quién» con la menor cantidad de pagos: se buscan los grupos que suman cero (cada grupo de k personas se
+   arregla con k−1 pagos) y dentro de cada grupo el que más debe le paga al que más tiene que recibir. */
+function gsSettle(bal){ const P=Object.entries(bal).filter(([,v])=>v!==0); let groups=[P];
+  if(P.length>2&&P.length<=13){ const n=P.length, N=1<<n, sum=new Array(N).fill(0), dp=new Array(N).fill(0);
+    for(let m=1;m<N;m++){ const i=31-Math.clz32(m&-m); sum[m]=sum[m^(1<<i)]+P[i][1]; let best=0; for(let j=0;j<n;j++) if(m>>j&1 && dp[m^(1<<j)]>best) best=dp[m^(1<<j)]; dp[m]=best+(sum[m]===0?1:0); }
+    const order=[]; let m=N-1; while(m){ const need=dp[m]-(sum[m]===0?1:0); let k=-1; for(let j=0;j<n;j++) if(m>>j&1 && dp[m^(1<<j)]===need){ k=j; break; } if(k<0) break; order.push(k); m^=1<<k; }
+    if(order.length===n){ order.reverse(); groups=[]; let g=[], s=0; order.forEach(j=>{ g.push(P[j]); s+=P[j][1]; if(s===0){ groups.push(g); g=[]; } }); if(g.length) groups.push(g); } }
+  const M=[]; groups.forEach(g=>{ const cr=g.filter(x=>x[1]>0).map(x=>[x[0],x[1]]), db=g.filter(x=>x[1]<0).map(x=>[x[0],-x[1]]);
+    while(cr.length&&db.length){ cr.sort((a,b)=>b[1]-a[1]); db.sort((a,b)=>b[1]-a[1]); const a=db[0], c=cr[0], v=Math.min(a[1],c[1]); M.push({from:a[0], to:c[0], cents:v}); a[1]-=v; c[1]-=v; if(!a[1]) db.shift(); if(!c[1]) cr.shift(); } });
+  return M; }
+function gsRename(t,map){ if(!Object.keys(map).length||!Array.isArray(t.gastos)) return; const f=n=>map[n]||n;
+  t.gastos.forEach(g=>{ g.by=f(g.by); if(g.to) g.to=f(g.to); if(Array.isArray(g.among)) g.among=g.among.map(f);
+    if(g.parts) g.parts=Object.fromEntries(Object.entries(g.parts).map(([n,v])=>[f(n),v])); }); }
+const gsIni=n=>esc((String(n).trim().match(/\S/u)||['?'])[0].toUpperCase());
+function gsAmong(t,g){ const all=(t.travelers||[]).map(x=>x.name); if(g.split==='amt') return 'montos distintos: '+Object.keys(g.parts||{}).join(', ');
+  const am=g.among||[]; return am.length===all.length&&all.every(n=>am.includes(n))?'entre todos':am.length===1?'solo '+am[0]:'entre '+am.join(', '); }
+function gsCurHTML(t,r){ const ppl=gsPeople(t).filter(n=>r.paid[n]||r.owe[n]||r.bal[n]), c=r.cur;
+  return `<div class="card gscur" data-gscur="${esc(c)}"><div class="gshd"><span class="small muted">Gastado en ${esc(c)} · ${r.n} gasto${r.n===1?'':'s'}</span><b class="big">${esc(gsFmt(c,r.spent))}</b></div>
+    ${ppl.map(n=>{ const v=r.bal[n]||0; return `<div class="gsp"><span class="gsav" aria-hidden="true">${gsIni(n)}</span><div><b>${esc(n)}</b><small>Pagó ${esc(gsFmt(c,r.paid[n]||0))} · Le toca ${esc(gsFmt(c,r.owe[n]||0))}</small></div>
+      <span class="gsbal ${v>0?'pos':v<0?'neg':''}">${v>0?'+':v<0?'−':''}${esc(gsFmt(c,Math.abs(v)))}<small>${v>0?'tiene que recibir':v<0?'tiene que poner':'a mano'}</small></span></div>`; }).join('')}
+    <div class="gsto"><h4>Para quedar a mano</h4>${r.moves.length?r.moves.map((m,i)=>`<div class="gsmv"><span class="who"><b>${esc(m.from)}</b> le paga a <b>${esc(m.to)}</b></span><span class="amt">${esc(gsFmt(c,m.cents))}</span>
+      <button class="btn sm ghost" data-gspay="${esc(c)}|${i}">✓ Ya se lo pagó</button></div>`).join('')+`<div class="small muted" style="margin-top:6px">${r.moves.length===1?'Con un solo pago':`Con ${r.moves.length} pagos`} quedan todos a mano.</div>`:`<div class="gsok">✅ Están a mano: nadie le debe nada a nadie.</div>`}</div></div>`; }
+function gsRowHTML(t,g){ const c=g.cur||t.budget.cur, cents=gsCents(g.amt), pago=g.kind==='pago';
+  return `<div class="gsrow ${pago?'pago':''}"><span class="e" aria-hidden="true">${pago?'🤝':'🧾'}</span><div><b>${esc(pago?`${g.by} le pagó a ${g.to}`:(g.what||'Gasto'))}</b>
+    <small>${esc([g.date?D.nice(g.date):'', pago?(g.what||'Pago entre ustedes'):`Pagó ${g.by} · ${gsAmong(t,g)}`].filter(Boolean).join(' · '))}</small></div>
+    <span class="amt">${esc(gsFmt(c,cents))}</span><button class="ib" data-gsed="${esc(g.id)}" aria-label="Editar ${esc(pago?'pago':(g.what||'gasto'))}" title="Editar">✏️</button></div>`; }
+function gsText(t){ const R=gsCalc(t), L=[`🧾 Gastos compartidos · ${t.name}`];
+  Object.values(R).forEach(r=>{ const c=r.cur; L.push('', `En ${c}: gastado ${gsFmt(c,r.spent)}`);
+    gsPeople(t).filter(n=>r.paid[n]||r.owe[n]).forEach(n=>{ const v=r.bal[n]||0; L.push(`• ${n}: pagó ${gsFmt(c,r.paid[n]||0)}, le toca ${gsFmt(c,r.owe[n]||0)}${v>0?` → recibe ${gsFmt(c,v)}`:v<0?` → pone ${gsFmt(c,-v)}`:' → a mano'}`); });
+    L.push(r.moves.length?'Para quedar a mano:':'Están a mano.'); r.moves.forEach(m=>L.push(`  ${m.from} le paga a ${m.to} ${gsFmt(c,m.cents)}`)); });
+  L.push('', 'Hecho con Travel Wizard'); return L.join('\n'); }
+function gsHTML(t){ const G=gsOf(t), R=gsCalc(t), solo=(t.travelers||[]).length<2;
+  const list=[...G].sort((a,b)=>(b.date||'').localeCompare(a.date||'')||(b.at||0)-(a.at||0));
+  return `<div class="gsv"><div class="gsintro"><div><h3>Gastos compartidos</h3><p class="small muted">Anotá quién pagó qué y entre quiénes se divide: la app saca las cuentas y te dice quién le debe a quién, con la menor cantidad de pagos.</p></div></div>
+    <div class="row gsacts"><button class="btn dark grow" id="gsAdd">＋ Cargar un gasto</button>${G.length?`<button class="btn ghost" id="gsCopy" title="Copiar las cuentas para WhatsApp">📋 Copiar</button>`:''}</div>
+    ${solo?`<div class="note">Hay una sola persona en el viaje. Para dividir gastos, sumá a los demás en ✏️ Editar el viaje.</div>`:''}
+    ${G.length?Object.values(R).map(r=>gsCurHTML(t,r)).join('')+`<div class="subh">Movimientos</div><div class="card gslist">${list.map(g=>gsRowHTML(t,g)).join('')}</div>`
+      :`<div class="card gsempty"><span class="e" aria-hidden="true">🧾</span><b>Todavía no hay gastos</b><p class="small muted">Cada vez que alguien pague algo del grupo, cargalo acá. Al final del viaje nadie tiene que hacer cuentas.</p><span class="gsex">Ej.: «Cena · pagó ${esc((t.travelers[0]||{}).name||'Ana')} · entre todos»</span></div>`}
+    <div class="srcnote">Cada moneda se cuenta por separado: no hay tipo de cambio. Los gastos quedan guardados en este teléfono y no viajan en el enlace de «Compartir».</div></div>`; }
+function wireGs(B){
+  $('#gsAdd').onclick=()=>gsModal();
+  const cp=$('#gsCopy'); if(cp) cp.onclick=async()=>{ const txt=gsText(cur); try{ await navigator.clipboard.writeText(txt); toast('Cuentas copiadas: pegalas en el grupo'); }catch(e){ showText('Las cuentas del viaje', txt); } };
+  $$('[data-gsed]',B).forEach(b=>b.onclick=()=>gsModal(b.dataset.gsed));
+  $$('[data-gspay]',B).forEach(b=>b.onclick=()=>{ const k=b.dataset.gspay, j=k.lastIndexOf('|'), c=k.slice(0,j), m=((gsCalc(cur)[c]||{}).moves||[])[+k.slice(j+1)]; if(!m) return;
+    gsOf(cur).push({id:uid(), kind:'pago', what:'Para quedar a mano', by:m.from, to:m.to, amt:m.cents/100, cur:c, date:D.today(), at:Date.now()}); saveCur(); renderBudget(); toast(`Anotado: ${m.from} le pagó a ${m.to}`); });
+}
+function gsModal(id){ const t=cur, G=gsOf(t), old=id?G.find(g=>g.id===id):null, P=gsPeople(t), names=(t.travelers||[]).map(x=>x.name);
+  const last=[...G].sort((a,b)=>(b.at||0)-(a.at||0))[0], today=D.today(), inTrip=today>=t.start&&today<=(t.end||t.start);
+  const q=old?JSON.parse(JSON.stringify(old)):{id:uid(), kind:'gasto', what:'', amt:'', cur:(last&&last.cur)||t.budget.cur, date:inTrip?today:t.start, by:names[0]||P[0]||'', among:[...names], split:'eq', parts:{}, to:''};
+  if(!Array.isArray(q.among)) q.among=[]; if(!q.parts) q.parts={}; if(!q.split) q.split='eq';
+  const curs=[...new Set([q.cur,t.budget.cur,...GCURS].filter(Boolean))];
+  const chips=(k)=>P.map((n,i)=>`<button type="button" class="chip" data-${k}="${i}" aria-pressed="false">${esc(n)}</button>`).join('');
+  const fmtIn=v=>v===''||v==null?'':String(v).replace('.',',');
+  openModal(`<div class="gsm"><h3 id="gsT">${old?'Editar':'Cargar'} ${old&&old.kind==='pago'?'un pago':'un gasto'}</h3>
+    <div class="seg" role="group" aria-label="Qué querés anotar"><button type="button" data-gk="gasto">🧾 Un gasto</button><button type="button" data-gk="pago">🤝 Un pago entre ustedes</button></div>
+    <div class="field" data-only="gasto"><label for="gs_what">Qué fue</label><input class="inp" id="gs_what" maxlength="80" placeholder="Cena, nafta, entradas, súper…" value="${esc(q.kind==='gasto'?q.what||'':'')}"></div>
+    <div class="gsamt"><div class="field"><label for="gs_amt">Monto</label><input class="inp" id="gs_amt" inputmode="decimal" autocomplete="off" placeholder="Ej.: 12500" value="${esc(fmtIn(q.amt))}"></div>
+      <div class="field"><label for="gs_cur">Moneda</label><select class="inp" id="gs_cur">${curs.map(c=>`<option ${c===q.cur?'selected':''}>${esc(c)}</option>`).join('')}</select></div></div>
+    <div class="field"><label for="gs_date">Fecha</label><input class="inp" type="date" id="gs_date" value="${esc(q.date||'')}"></div>
+    <div class="field"><span class="flbl" id="gs_byl">Quién pagó</span><div class="chips" role="group" aria-labelledby="gs_byl">${chips('gby')}</div></div>
+    <div class="field" data-only="pago"><span class="flbl" id="gs_tol">A quién le pagó</span><div class="chips" role="group" aria-labelledby="gs_tol">${chips('gto')}</div></div>
+    <div class="field" data-only="gasto"><span class="flbl"><span id="gs_aml">Entre quiénes se divide</span><button type="button" class="lnk" id="gs_all">Todos</button></span><div class="chips" role="group" aria-labelledby="gs_aml">${chips('gam')}</div></div>
+    <div class="seg" data-only="gasto" role="group" aria-label="Cómo se divide"><button type="button" data-gsp="eq">En partes iguales</button><button type="button" data-gsp="amt">Montos distintos</button></div>
+    <div class="gsparts" id="gs_parts">${P.map((n,i)=>`<label class="gspart" data-gpi="${i}"><span>${esc(n)}</span><input class="inp" inputmode="decimal" autocomplete="off" data-gpart="${i}" placeholder="0" value="${esc(fmtIn(q.parts[n]))}"></label>`).join('')}</div>
+    <div class="gshint" id="gs_hint" aria-live="polite"></div>
+    <div class="gserr" id="gs_err" role="alert"></div>
+    <div class="row">${old?`<button class="btn ghost" id="gs_del" aria-label="Borrar" title="Borrar">🗑️</button>`:''}<button class="btn ghost grow" data-close>Cancelar</button><button class="btn grow" id="gs_ok">Guardar</button></div></div>`);
+  const S=$('.modal .sheet'); S.setAttribute('role','dialog'); S.setAttribute('aria-modal','true'); S.setAttribute('aria-labelledby','gsT');
+  const totC=()=>gsCents(priceNum($('#gs_amt').value)), curC=()=>$('#gs_cur').value, partC=i=>gsCents(priceNum((S.querySelector(`[data-gpart="${i}"]`)||{}).value));
+  function sync(){ $('#gs_err').textContent='';
+    $$('[data-gk]',S).forEach(b=>b.setAttribute('aria-pressed',b.dataset.gk===q.kind)); $$('[data-only]',S).forEach(e=>e.hidden=e.dataset.only!==q.kind);
+    $('#gsT').textContent=`${old?'Editar':'Cargar'} ${q.kind==='pago'?'un pago':'un gasto'}`;
+    $$('[data-gby]',S).forEach(b=>{ const on=P[+b.dataset.gby]===q.by; b.classList.toggle('on',on); b.setAttribute('aria-pressed',on); });
+    $$('[data-gto]',S).forEach(b=>{ const n=P[+b.dataset.gto], on=n===q.to; b.classList.toggle('on',on); b.setAttribute('aria-pressed',on); b.disabled=n===q.by; });
+    $$('[data-gam]',S).forEach(b=>{ const on=q.among.includes(P[+b.dataset.gam]); b.classList.toggle('on',on); b.setAttribute('aria-pressed',on); });
+    $$('[data-gsp]',S).forEach(b=>b.setAttribute('aria-pressed',b.dataset.gsp===q.split));
+    const amt=q.kind==='gasto'&&q.split==='amt'; $('#gs_parts').hidden=!amt; $$('[data-gpi]',S).forEach(e=>e.hidden=!q.among.includes(P[+e.dataset.gpi]));
+    const h=$('#gs_hint'), tot=totC(), c=curC(); h.className='gshint'; h.textContent='';
+    if(q.kind==='gasto'&&tot&&q.among.length){
+      if(q.split==='eq'){ const each=Math.floor(tot/q.among.length); h.textContent=q.among.length===1?`Lo paga todo ${q.among[0]}.`:`Le toca a cada uno ${each*q.among.length===tot?'':'≈ '}${gsFmt(c,each)}.`; }
+      else { const sum=q.among.reduce((a,n)=>a+partC(P.indexOf(n)),0), d=tot-sum; h.textContent=d===0?'✓ Los montos cierran justo.':d>0?`Faltan repartir ${gsFmt(c,d)}.`:`Te pasaste por ${gsFmt(c,-d)}.`; h.classList.add(d===0?'ok':'bad'); } }
+    if(q.kind==='pago'&&tot&&q.by&&q.to) h.textContent=`${q.by} le pagó ${gsFmt(c,tot)} a ${q.to}.`;
+  }
+  $$('[data-gk]',S).forEach(b=>b.onclick=()=>{ q.kind=b.dataset.gk; if(q.kind==='pago'&&q.to===q.by) q.to=''; $('#gs_err').textContent=''; sync(); });
+  $$('[data-gby]',S).forEach(b=>b.onclick=()=>{ q.by=P[+b.dataset.gby]; if(q.to===q.by) q.to=''; sync(); });
+  $$('[data-gto]',S).forEach(b=>b.onclick=()=>{ q.to=P[+b.dataset.gto]; sync(); });
+  $$('[data-gam]',S).forEach(b=>b.onclick=()=>{ const n=P[+b.dataset.gam]; q.among=q.among.includes(n)?q.among.filter(x=>x!==n):[...q.among,n]; sync(); });
+  $('#gs_all').onclick=()=>{ const all=names.length?names:P; q.among=q.among.length===all.length&&all.every(n=>q.among.includes(n))?[]:[...all]; sync(); };
+  $$('[data-gsp]',S).forEach(b=>b.onclick=()=>{ q.split=b.dataset.gsp; sync(); });
+  ['#gs_amt','#gs_cur'].forEach(k=>$(k).addEventListener('input',sync)); $$('[data-gpart]',S).forEach(i=>i.addEventListener('input',sync));
+  if(old) $('#gs_del').onclick=()=>confirmModal(old.kind==='pago'?'¿Borrar este pago?':'¿Borrar este gasto?','Las cuentas se recalculan solas.',()=>{ t.gastos=G.filter(g=>g.id!==old.id); saveCur(); renderBudget(); toast('Borrado'); });
+  $('#gs_ok').onclick=()=>{ const err=m=>{ $('#gs_err').textContent=m; }, tot=totC();
+    if(!tot||tot<0) return err('Poné cuánto fue (un número mayor que cero).');
+    if(!q.by) return err('Elegí quién pagó.');
+    const g={id:q.id, kind:q.kind, amt:tot/100, cur:curC(), date:$('#gs_date').value||'', by:q.by, at:(old&&old.at)||Date.now()};
+    if(q.kind==='pago'){ if(!q.to||q.to===q.by) return err('Elegí a quién le pagó (otra persona).'); g.to=q.to; g.what=old&&old.kind==='pago'?old.what||'':''; }
+    else { const am=P.filter(n=>q.among.includes(n)); if(!am.length) return err('Elegí al menos una persona para dividir el gasto.');
+      g.what=$('#gs_what').value.trim().slice(0,80)||'Gasto'; g.split=q.split; g.among=am;
+      if(q.split==='amt'){ const parts={}; let sum=0; am.forEach(n=>{ const v=partC(P.indexOf(n)); if(v>0){ parts[n]=v/100; sum+=v; } });
+        if(sum!==tot) return err(`Los montos de cada uno tienen que sumar ${gsFmt(g.cur,tot)} (ahora suman ${gsFmt(g.cur,sum)}).`); g.parts=parts; } }
+    const i=G.findIndex(x=>x.id===g.id); if(i>=0) G[i]=g; else G.push(g);
+    saveCur(); closeModal(); BTAB={id:t.id, v:'gas'}; renderBudget(); toast(old?'Cambios guardados':q.kind==='pago'?'Pago anotado':'Gasto anotado'); };
+  sync(); setTimeout(()=>{ const a=$('#gs_amt'); if(a&&!old) a.focus(); },60);
+}
 function renderBudget(){
   const b=budgetCalc(cur), B=$('#tabBody'); const lv=LEVELS[cur.budget.level];
+  const G=gsOf(cur); if(!BTAB||BTAB.id!==cur.id) BTAB={id:cur.id, v:G.length?'gas':'est'};
+  const nG=G.filter(g=>g.kind!=='pago').length, bseg=`<div class="seg bseg" role="group" aria-label="Qué ver en Presupuesto">${[['est','💰 Estimado'],['gas',`🧾 Gastos${nG?` · ${nG}`:''}`]].map(([k,l])=>`<button type="button" data-bt="${k}" aria-pressed="${BTAB.v===k}">${l}</button>`).join('')}</div>`;
+  const wireB=()=>$$('[data-bt]',B).forEach(x=>x.onclick=()=>{ if(BTAB.v===x.dataset.bt) return; BTAB.v=x.dataset.bt; renderBudget(); });
+  if(BTAB.v==='gas'){ B.innerHTML=bseg+gsHTML(cur); wireB(); wireGs(B); return; }
   const amt=parseFloat(String(cur.budget.amount||'').replace(',','.'))||0;
-  B.innerHTML = `<div class="card money" style="margin-top:14px"><div class="small muted">Estimado total · nivel ${lv.e} ${lv.l}</div><div class="big">USD ${b.total.toLocaleString('es-AR')}</div>
+  B.innerHTML = bseg+`<div class="card money" style="margin-top:10px"><div class="small muted">Estimado total · nivel ${lv.e} ${lv.l}</div><div class="big">USD ${b.total.toLocaleString('es-AR')}</div>
     <div class="small muted">≈ USD ${lv.usd} por adulto por día · ${b.days} días · ${cur.travelers.length} viajeros (chicos y bebés cuentan menos)</div>
     <div class="stack">${b.split.map(([l,p,c])=>`<i style="width:${p*100}%;background:${c}"></i>`).join('')}</div>
     <div class="brk">${b.split.map(([l,p,c])=>`<span><span style="display:inline-block;width:10px;height:10px;border-radius:3px;background:${c};margin-right:6px"></span>${l}</span><b>USD ${Math.round(b.total*p).toLocaleString('es-AR')}</b>`).join('')}</div></div>
@@ -3219,6 +3400,7 @@ function renderBudget(){
     <div class="brk"><span>Ya reservado (cargado en Reservas)</span><b>${esc(cur.budget.cur)} ${b.booked.toLocaleString('es-AR')}</b><span>Resta</span><b>${esc(cur.budget.cur)} ${(amt-b.booked).toLocaleString('es-AR')}</b></div></div>`:''}
   <div class="subh">Cambiar nivel</div><div class="levels">${Object.entries(LEVELS).map(([k,l])=>`<button class="level ${cur.budget.level===k?'on':''}" data-l="${k}"><b>${l.e} ${l.l}</b><span>${l.d}</span></button>`).join('')}</div>
   <div class="srcnote">Los montos son estimaciones orientativas por nivel de gasto, no cotizaciones. Al cambiar de nivel se rearma el itinerario con las actividades que entran en ese presupuesto.</div>`;
+  wireB();
   $$('[data-l]',B).forEach(x=>x.onclick=()=>{ cur.budget.level=x.dataset.l; cur.days=schedule(cur); saveCur(); renderTrip(); toast('Nivel actualizado e itinerario rearmado'); });
 }
 
@@ -3419,8 +3601,9 @@ async function applyTripEdit(e){
   const datesCh = e.start!==t.start || e.stops.some((s,i)=>s.nights!==t.stops[i].nights);
   const travCh = JSON.stringify(e.travelers)!==JSON.stringify(t.travelers);
   const planCh = datesCh || e.pace!==t.pace || e.budget.level!==t.budget.level || e.interests.join()!==t.interests.join();
+  const rn={}; t.travelers.forEach((x,i)=>{ const y=e.travelers[i]; if(!y) return; const nn=y.name.trim()||'Viajero '+(i+1); if(nn!==x.name) rn[x.name]=nn; });
   const accCh = e.accent!==(t.accent||'clasico'); t.accent=e.accent; t.name=e.name; t.start=e.start; t.stops.forEach((s,i)=>s.nights=e.stops[i].nights); t.travelers=e.travelers.map((x,i)=>({name:x.name.trim()||'Viajero '+(i+1),age:x.age}));
-  t.interests=e.interests; t.pace=e.pace; t.budget=e.budget; t.end=D.add(t.start,nightsOf(t));
+  t.interests=e.interests; t.pace=e.pace; t.budget=e.budget; t.end=D.add(t.start,nightsOf(t)); gsRename(t,rn);
   closeModal();
   if(datesCh && LIVE && t.source==='web'){
     toast('Actualizando el clima…');
@@ -3439,10 +3622,10 @@ async function applyTripEdit(e){
 /* Duplicar viaje (mejora 6) */
 function duplicateTrip(force){
   if(force!==true && atTripLimit()){ gateNewTrip(()=>duplicateTrip(true),'duplicar'); return; }
-  const c=JSON.parse(JSON.stringify(cur)); c.id=uid(); c.createdAt=Date.now(); c.name=cur.name+' (copia)'; c.bookings=[]; delete c.archived;
+  const c=JSON.parse(JSON.stringify(cur)); c.id=uid(); c.createdAt=Date.now(); c.name=cur.name+' (copia)'; c.bookings=[]; c.gastos=[]; delete c.archived;
   (c.days||[]).forEach(d=>d.items.forEach(x=>x.done=false)); Object.values(c.packing||{}).forEach(l=>l.forEach(x=>x.on=false));
   trips.unshift(c); saveTrips(); cur=c; tab='plan'; renderTrip();
-  toast('Copia creada (sin reservas). Cambiale la fecha.'); setTimeout(editTripModal,400);
+  toast('Copia creada (sin reservas ni gastos). Cambiale la fecha.'); setTimeout(editTripModal,400);
 }
 
 /* Sponsors (mejora 21) + segmentación por contexto (mejora 23): destino, tipo de viajero, intereses, presupuesto,
