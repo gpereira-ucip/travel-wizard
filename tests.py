@@ -1119,5 +1119,47 @@ with sync_playwright() as p:
     pg.evaluate("cur=trips.find(t=>t.id==='gstest'); BTAB=null; tab='plata'; renderTrip()"); pg.wait_for_timeout(400); assert pg.query_selector('.bseg [data-bt=gas][aria-pressed=true]') and pg.query_selector('.gscur')
     pg.click('[data-bt=est]'); pg.wait_for_timeout(250); assert pg.query_selector('#tabBody .money') and pg.query_selector('#tabBody [data-l]')
     pg.evaluate("trips=trips.filter(x=>x.id!=='gstest'); saveTrips(); cur=null; renderHome()"); pg.wait_for_timeout(300)
+    # v0.36 (mejora 34): modo agencia: cliente por viaje y «📘 Entregar al cliente» (bitácora .html con la marca)
+    pg.evaluate("""localStorage.setItem('tw.agency', JSON.stringify({on:true,name:'Rumbo Sur Viajes',tag:'Viajes a medida',color:'mar',tel:'+54 9 11 5555-1234',mail:'hola@rumbosur.com',web:'rumbosur.com',leg:'Legajo 1234'}));
+      (()=>{ const c=JSON.parse(JSON.stringify(trips[0])); c.id='bttest'; c.name='Prueba bitácora'; delete c.client; delete c.archived; delete c.accent;
+        c.bookings=[{id:'btb1',type:'vuelo',title:'Vuelo de ida',date:c.start,time:'08:15',code:'ABC123',notes:'NOTA SECRETA',link:'https://pago.example/x',price:'500',cur:'USD',from:'EZE',to:'MAD'}];
+        trips.unshift(c); saveTrips(); applyAgencyBrand(); cur=c; tab='plan'; renderTrip(); })()"""); pg.wait_for_timeout(700)
+    assert 'Entregar al cliente' in pg.inner_text('#bitaTrip'), 'con agencia el botón dice Entregar al cliente'
+    pg.click('#editTrip'); pg.wait_for_timeout(300); assert pg.query_selector('#e_clName'), 'Editar tiene Cliente con agencia'
+    pg.fill('#e_clName','Familia Gómez'); pg.fill('#e_clTel','+54 9 11 4444-0000'); pg.click('#e_save'); pg.wait_for_timeout(700)
+    assert pg.evaluate('cur.client')=={'name':'Familia Gómez','tel':'+54 9 11 4444-0000','mail':''}, pg.evaluate('cur.client')
+    pg.click('#bitaTrip'); pg.wait_for_timeout(900)
+    assert pg.query_selector('.modal #btFrame') and pg.evaluate("document.querySelector('#btFrame').srcdoc.length")>2000, 'vista previa'
+    H=pg.evaluate('BT.html')
+    for k in ['Preparada para <b>Familia Gómez</b>','Rumbo Sur Viajes','ABC123','Día 1','Vuelo de ida','https://wa.me/5491155551234','Legajo 1234','Bitácora de viaje','sitios oficiales']: assert k in H, k
+    for k in ['NOTA SECRETA','pago.example','4444','<script','USD 500']: assert k not in H, ('no debe ir', k)
+    assert '#/ver/' in H or pg.evaluate('typeof CompressionStream')!='function', 'enlace para abrirlo en la app'
+    print('scrollWidthBitacoraModal', pg.evaluate('document.documentElement.scrollWidth')); assert pg.evaluate('document.documentElement.scrollWidth')==390
+    pg.screenshot(path=f'shots/{mode}_47bitacoraModal.png')
+    pg.click('[data-bto=codes]'); pg.wait_for_timeout(600); assert 'ABC123' not in pg.evaluate('BT.html'), 'sin códigos'
+    pg.click('[data-bto=money]'); pg.wait_for_timeout(600); assert 'USD 500' in pg.evaluate('BT.html') and 'Presupuesto' in pg.evaluate('BT.html'), 'con montos'
+    pg.click('[data-bto=codes]'); pg.click('[data-bto=money]'); pg.wait_for_timeout(600)
+    with pg.expect_download() as dl: pg.click('#btDl')
+    assert dl.value.suggested_filename=='bitacora-prueba-bitacora.html', dl.value.suggested_filename
+    bh=open(dl.value.path(),encoding='utf-8').read(); assert 'Familia Gómez' in bh and 'ABC123' in bh
+    p2=ctx.new_page(); p2.route('**/*', lambda r,req: r.abort()); p2.set_content(bh); p2.wait_for_timeout(300)
+    print('scrollWidthBitacora', p2.evaluate('document.documentElement.scrollWidth')); assert p2.evaluate('document.documentElement.scrollWidth')==390
+    p2.screenshot(path=f'shots/{mode}_47bitacora.png', full_page=True); assert not p2.evaluate(AAJS), ('contraste bitácora', p2.evaluate(AAJS))
+    p2.emulate_media(color_scheme='dark'); p2.wait_for_timeout(200); p2.screenshot(path=f'shots/{mode}_47bitacoraDark.png'); assert not p2.evaluate(AAJS), ('contraste bitácora oscura', p2.evaluate(AAJS))
+    p2.close(); pg.evaluate('closeModal()'); pg.wait_for_timeout(300)
+    # nombre del cliente con HTML: escapado
+    pg.evaluate("cur.client={name:'<img src=x onerror=alert(1)>'}; saveCur()"); assert '<img src=x' not in pg.evaluate("bitacoraHTML(cur,{})") and '<img src=x' not in pg.evaluate("tripCardHTML(cur)")
+    pg.evaluate("cur.client={name:'Familia Gómez',tel:'1',mail:''}; saveCur(); cur=null; renderHome()"); pg.wait_for_timeout(400)
+    assert '👤 Familia Gómez' in pg.inner_text('#app'), 'la tarjeta del inicio muestra el cliente'
+    pg.evaluate("renderAgency()"); pg.wait_for_timeout(400); assert pg.query_selector('[data-cltrip=bttest]') and 'Entregar al cliente' in pg.text_content('#agencyPg')
+    pg.click('[data-cltrip=bttest]'); pg.wait_for_timeout(500); assert pg.evaluate('cur&&cur.id')=='bttest', 'abre el viaje desde la lista de clientes'
+    pg.evaluate("openSearch()"); pg.wait_for_timeout(300); pg.fill('#sq','Gómez'); pg.wait_for_timeout(400); assert 'Prueba bitácora' in pg.inner_text('#sOut'); pg.evaluate("closeModal()"); pg.wait_for_timeout(300)
+    # duplicar: la copia sale sin cliente; sin agencia el botón es «Bitácora» y no aparece Cliente si el viaje no tiene
+    pg.evaluate("cur=trips.find(t=>t.id==='bttest'); renderTrip(); duplicateTrip(true)"); pg.wait_for_timeout(700); pg.evaluate("closeModal()"); assert pg.evaluate("cur.client===undefined && cur.name==='Prueba bitácora (copia)'")
+    pg.evaluate("trips=trips.filter(x=>x.id!==cur.id); saveTrips(); localStorage.removeItem('tw.agency'); applyAgencyBrand(); cur=trips.find(t=>t.id==='bttest'); delete cur.client; saveCur(); tab='plan'; renderTrip()"); pg.wait_for_timeout(500)
+    assert pg.inner_text('#bitaTrip').strip()=='📘 Bitácora'; pg.click('#editTrip'); pg.wait_for_timeout(300); assert not pg.query_selector('#e_clName'); pg.evaluate('closeModal()')
+    pg.click('#bitaTrip'); pg.wait_for_timeout(800); H=pg.evaluate('BT.html'); assert pg.query_selector('#btAg') and 'Armada con Travel Wizard' in H and 'Preparada' not in H and 'Rumbo' not in H
+    pg.screenshot(path=f'shots/{mode}_47bitacoraSola.png'); pg.evaluate('closeModal()')
+    pg.evaluate("trips=trips.filter(x=>x.id!=='bttest'); saveTrips(); cur=null; renderHome()"); pg.wait_for_timeout(300)
     print('ERRORS',errs)
     b.close()
