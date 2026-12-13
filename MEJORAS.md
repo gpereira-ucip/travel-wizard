@@ -40,7 +40,7 @@ Pedido de Gonzalo (9 nov 2026): «la mejor de todas» las apps de este tipo, par
 - [x] 32. Programa «Invitá a un amigo» con enlace propio. — v0.31 (premios: necesita cuentas y servidor)
 - [x] 33. Marca blanca para agencias de viaje: logo, colores y datos de contacto de la agencia. — v0.32 (04/12/2026; la marca queda en el dispositivo: entregarla al cliente llega con la 34)
 - [x] 34. Modo agencia: armar viajes para clientes y entregarlos como bitácora con la marca de la agencia. — v0.36 (12/12/2026; cliente por viaje + bitácora .html con la marca; falta: varios usuarios/cuentas de agencia y cobrar el plan de agencias)
-- [ ] 35. Página de venta (landing) dentro de la app: beneficios, capturas, testimonios reales cuando existan, preguntas frecuentes.
+- [x] 35. Página de venta (landing) dentro de la app: beneficios, capturas, testimonios reales cuando existan, preguntas frecuentes. **(v0.37)**
 - [ ] 36. Términos de uso, política de privacidad y aviso de publicidad (borradores para revisar con un abogado).
 - [ ] 37. Consentimiento de publicidad personalizada y opción de desactivarla.
 - [ ] 38. Kit de prensa descargable (logo, capturas, descripción corta y larga).

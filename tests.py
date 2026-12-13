@@ -1161,5 +1161,31 @@ with sync_playwright() as p:
     pg.click('#bitaTrip'); pg.wait_for_timeout(800); H=pg.evaluate('BT.html'); assert pg.query_selector('#btAg') and 'Armada con Travel Wizard' in H and 'Preparada' not in H and 'Rumbo' not in H
     pg.screenshot(path=f'shots/{mode}_47bitacoraSola.png'); pg.evaluate('closeModal()')
     pg.evaluate("trips=trips.filter(x=>x.id!=='bttest'); saveTrips(); cur=null; renderHome()"); pg.wait_for_timeout(300)
+    # v0.37 (mejora 35): página de venta #/conoce
+    pg.evaluate("cur=null; renderHome()"); pg.wait_for_timeout(300); pg.click('#goLand'); pg.wait_for_timeout(500)
+    assert pg.query_selector('#landPg') and pg.evaluate('location.hash')=='#/conoce', 'abre la página de venta'
+    T=pg.inner_text('#app')
+    for k in ['Todo tu viaje','En tres pasos','Lo que hace por vos','Así se ve','Lo que dicen','Preguntas frecuentes','Las primeras opiniones','Pantallas de ejemplo']: assert k in T, k
+    assert len(pg.query_selector_all('.lnb'))==8 and len(pg.query_selector_all('.lnshot'))==4 and len(pg.query_selector_all('#lnFaq details'))==7
+    assert '%d\nmejoras hechas'%pg.evaluate('ROADMAP.done.length') in pg.inner_text('.lnstats'), 'cifra real de mejoras'
+    print('scrollWidthLanding', pg.evaluate('document.documentElement.scrollWidth')); assert pg.evaluate('document.documentElement.scrollWidth')==390
+    pg.screenshot(path=f'shots/{mode}_48landing.png'); pg.screenshot(path=f'shots/{mode}_48landingFull.png', full_page=True)
+    aa(pg,'página de venta')
+    pg.evaluate("document.querySelector('#lnShots').scrollIntoView()"); pg.wait_for_timeout(200)
+    pg.click('[data-lnd="2"]'); pg.wait_for_timeout(900)
+    assert pg.evaluate("document.querySelector('[data-lnd=\"2\"]').getAttribute('aria-current')")=='true' and pg.evaluate("document.querySelector('#lnShots').scrollLeft")>200, 'los puntos mueven las pantallas'
+    pg.evaluate("document.querySelector('#lnShots').scrollTo({left:0})"); pg.wait_for_timeout(400); assert pg.evaluate('LN.i')==0, 'deslizar marca el punto'
+    pg.screenshot(path=f'shots/{mode}_48landingShots.png')
+    pg.click('#lnFaq details:nth-child(4) summary'); pg.wait_for_timeout(200); assert 'En tu dispositivo' in pg.inner_text('#lnFaq')
+    pg.click('#lnTell'); pg.wait_for_timeout(300); assert 'Gracias' in pg.inner_text('body'), 'sin contacto: aviso amable'
+    # testimonios: solo los que tienen permiso (ok:true), escapados
+    pg.evaluate("TESTIMONIALS.push({q:'Nos ordenó el viaje <b>entero</b>',who:'Mariana',trip:'Roma 2027',ok:true},{q:'Sin permiso',who:'X'}); renderLanding()"); pg.wait_for_timeout(400)
+    T=pg.inner_text('#app'); assert 'Nos ordenó el viaje <b>entero</b>' in T and 'Mariana · Roma 2027' in T and 'Sin permiso' not in T and not pg.query_selector('#lnNoQuotes')
+    pg.evaluate("TESTIMONIALS.length=0")
+    # desde el buscador, por URL, y el botón arma un viaje
+    pg.evaluate("renderHome(); openSearch()"); pg.wait_for_timeout(300); pg.fill('#sq','preguntas frecuentes'); pg.wait_for_timeout(400); assert 'Conocé Travel Wizard' in pg.inner_text('#sOut'); pg.evaluate('closeModal()'); pg.wait_for_timeout(300)
+    pg.evaluate("location.hash='#/conoce'"); pg.wait_for_timeout(500); assert pg.query_selector('#landPg'), 'abre por URL'
+    pg.click('#lnGo'); pg.wait_for_timeout(500); assert pg.evaluate('!!wz') or pg.query_selector('.modal'), 'el botón arranca el asistente (o avisa el límite)'
+    pg.evaluate("closeModal(); wz=null; cur=null; renderHome()"); pg.wait_for_timeout(300)
     print('ERRORS',errs)
     b.close()
