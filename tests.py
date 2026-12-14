@@ -1187,5 +1187,43 @@ with sync_playwright() as p:
     pg.evaluate("location.hash='#/conoce'"); pg.wait_for_timeout(500); assert pg.query_selector('#landPg'), 'abre por URL'
     pg.click('#lnGo'); pg.wait_for_timeout(500); assert pg.evaluate('!!wz') or pg.query_selector('.modal'), 'el botón arranca el asistente (o avisa el límite)'
     pg.evaluate("closeModal(); wz=null; cur=null; renderHome()"); pg.wait_for_timeout(300)
+    # v0.38 (mejora 36): términos, privacidad y aviso de publicidad #/legal/<sección>
+    pg.evaluate("closeModal(); cur=null; renderHome()"); pg.wait_for_timeout(300)
+    pg.click('.foot [data-legal="terminos"]'); pg.wait_for_timeout(500)
+    assert pg.query_selector('#legalPg') and pg.evaluate('location.hash')=='#/legal/terminos', 'abre términos desde el pie'
+    T=pg.inner_text('#app')
+    for k in ['Términos, privacidad y publicidad','Borrador en revisión','En pocas palabras','no vende','requisitos de entrada','Descargar una copia','hasta %d viajes activos'%pg.evaluate('PLANS.free.trips'),'Ley aplicable','Todavía no hay una dirección de contacto']: assert k.lower() in T.lower(), k
+    assert len(pg.query_selector_all('.lgsec'))==13 and len(pg.query_selector_all('[data-lgto]'))==13
+    print('scrollWidthLegal', pg.evaluate('document.documentElement.scrollWidth')); assert pg.evaluate('document.documentElement.scrollWidth')==390
+    pg.screenshot(path=f'shots/{mode}_49legal.png'); aa(pg,'términos')
+    pg.click('[data-lgto="terminos-12"]'); pg.wait_for_timeout(900); y=pg.evaluate("document.getElementById('lg-terminos-12').getBoundingClientRect().top"); assert 60<y<220, ('el índice lleva a la sección', y)
+    pg.click('[data-lgt="privacidad"]'); pg.wait_for_timeout(400)
+    assert pg.evaluate('location.hash')=='#/legal/privacidad' and pg.evaluate("document.querySelector('[data-lgt=privacidad]').getAttribute('aria-pressed')")=='true', 'pestaña privacidad'
+    T=pg.inner_text('#app')
+    for k in ['Política de privacidad','este dispositivo','IndexedDB','Wikipedia','Open-Meteo','OpenStreetMap','Anthropic','Tu ubicación','después del signo «#»','Borrar todos los datos','No usamos cookies propias','viajes guardados' if pg.evaluate('trips.length')!=1 else 'viaje guardado']: assert k in T, k
+    assert pg.evaluate("[...document.querySelectorAll('.lgsec a[target=_blank]')].every(a=>a.rel.includes('noopener')&&a.href.startsWith('https://'))"), 'enlaces externos seguros'
+    print('scrollWidthLegalPriv', pg.evaluate('document.documentElement.scrollWidth')); assert pg.evaluate('document.documentElement.scrollWidth')==390
+    pg.screenshot(path=f'shots/{mode}_49legalPriv.png', full_page=True); aa(pg,'privacidad')
+    pg.click('[data-lgt="publicidad"]'); pg.wait_for_timeout(400); assert pg.evaluate('location.hash')=='#/legal/publicidad'
+    T=pg.inner_text('#app')
+    for k in ['Aviso de publicidad','«Patrocinado»','¿Por qué veo esto?','sin costo extra','Hoy ningún enlace lleva código','no se mandan a ningún lado','No me interesa']: assert k in T, k
+    aa(pg,'publicidad'); pg.screenshot(path=f'shots/{mode}_49legalPub.png')
+    # afiliados y medición reales: el texto sigue a la configuración
+    assert 'Hoy llevan código: Booking.com' in pg.evaluate("(()=>{const o=AFFILIATES.booking.id;AFFILIATES.booking.id='T1';const r=lgBodyHTML('publicidad');AFFILIATES.booking.id=o;return r})()")
+    pg.click('#lgBrands'); pg.wait_for_timeout(400); assert pg.evaluate('location.hash')=='#/marcas', 'para marcas desde publicidad'
+    pg.go_back(); pg.wait_for_timeout(500); assert pg.query_selector('#legalPg') and pg.evaluate('location.hash')=='#/legal/publicidad', 'atrás vuelve a la sección'
+    pg.go_back(); pg.wait_for_timeout(500); assert pg.query_selector('#tripList'), 'atrás vuelve al inicio (las pestañas no apilan historial)'
+    # descarga para el abogado: sin botones, con notas y las tres partes
+    d=pg.evaluate('lgDocHTML()'); assert d.startswith('<!DOCTYPE html>') and 'Borrador para revisión legal' in d and '<button' not in d and '<script' not in d
+    for k in ['Términos de uso','Política de privacidad','Aviso de publicidad','CONTACT_EMAIL','Ley aplicable']: assert k in d, k
+    # por URL, sección desconocida, Ajustes, buscador y «¿Por qué veo esto?»
+    pg.evaluate("location.hash='#/legal/privacidad'"); pg.wait_for_timeout(500); assert pg.query_selector('#legalPg') and 'Política de privacidad' in pg.inner_text('#lgBody'), 'abre por URL'
+    pg.evaluate("location.hash='#/legal/xx'"); pg.wait_for_timeout(500); assert 'Términos de uso' in pg.inner_text('#lgBody') and pg.evaluate('location.hash')=='#/legal/terminos', 'sección desconocida → términos'
+    pg.evaluate("renderHome(); openSettings()"); pg.wait_for_timeout(400); pg.click('.modal [data-legal="privacidad"]'); pg.wait_for_timeout(600)
+    assert not pg.evaluate("$('#modalRoot').innerHTML.trim()") and pg.query_selector('#legalPg') and pg.evaluate('location.hash')=='#/legal/privacidad', 'desde Ajustes'
+    pg.evaluate("renderHome(); openSearch()"); pg.wait_for_timeout(300); pg.fill('#sq','privacidad'); pg.wait_for_timeout(400); assert 'Términos y privacidad' in pg.inner_text('#sOut'); pg.evaluate('closeModal()'); pg.wait_for_timeout(300)
+    assert 'data-legal="publicidad"' in pg.evaluate("sponWhy([],true)"), '¿por qué veo esto? lleva al aviso'
+    pg.evaluate("renderLanding()"); pg.wait_for_timeout(300); assert len(pg.query_selector_all('#landPg [data-legal]'))==3, 'pie de la página de venta'
+    pg.evaluate("cur=null; renderHome()"); pg.wait_for_timeout(300)
     print('ERRORS',errs)
     b.close()
