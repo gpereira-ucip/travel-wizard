@@ -445,6 +445,43 @@ with sync_playwright() as p:
     pg.click('#searchBtn'); pg.fill('#sq','ajustes'); pg.wait_for_timeout(300); assert 'Ajustes' in pg.inner_text('.sheet'), 'Ajustes en el buscador'
     kb.press('Escape'); pg.wait_for_timeout(200)
     print('scrollWidthAjustes', pg.evaluate('document.documentElement.scrollWidth'))
+    # v0.39 (mejora 37): sin permiso, los avisos no miran el viaje; tarjeta del inicio, ventana, Ajustes y cambio de idea
+    pg.evaluate("cur=null; renderHome()"); pg.wait_for_timeout(300)
+    assert pg.evaluate("PREFS.ads")=='' and pg.query_selector('#adAsk') and len(pg.query_selector_all('#adAsk [data-adset]'))==2, 'pregunta en el inicio'
+    assert pg.evaluate("new Set([...document.querySelectorAll('#adAsk [data-adset]')].map(b=>{const c=getComputedStyle(b);return [c.backgroundColor,c.color,c.borderColor,c.fontSize].join()})).size")==1, 'las dos respuestas pesan lo mismo'
+    T=pg.inner_text('.sponbox'); assert 'Llegá a familias y viajeros' in T and 'Chequia' not in T and 'Praga' not in T, ('sin permiso: texto general', T)
+    pg.evaluate("""SPONSORS.push({id:'cs',title:'Solo CZ',text:'x',url:'https://example.com/1',where:['home','reservas','itinerario'],dest:['CZ','Praga']},{id:'cg',title:'Para todos',text:'x',url:'https://example.com/2',where:['home','reservas','itinerario']},{id:'cp',title:'Enchufe',text:'x',url:'https://example.com/3',where:['valijas'],pack:['adaptador','seguro','protector','powerbank']})""")
+    PJ="""(()=>{const t=JSON.parse(JSON.stringify(trips[0])); t.recHide=[]; t.packHide=[]; const o={home:activeSponsors('home').map(x=>x.s.id), rec:Object.values(dayRecs(t)).map(x=>x.house?'house':x.s.id).sort(), pack:Object.values(packSpons(t)).length}; return o})()"""
+    x=pg.evaluate(PJ); assert x=={'home':['cg'],'rec':['cg'],'pack':0}, ('sin respuesta = generales', x)
+    assert 'no mira nada de tu viaje' in pg.evaluate("sponWhy([])") and 'data-adprefs' in pg.evaluate("sponWhy([])")
+    pg.query_selector('#adAsk').scroll_into_view_if_needed(); pg.wait_for_timeout(200); pg.screenshot(path=f'shots/{mode}_50adask.png'); aa(pg,'tarjeta de avisos')
+    print('scrollWidthAvisos', pg.evaluate('document.documentElement.scrollWidth')); assert pg.evaluate('document.documentElement.scrollWidth')==390
+    pg.click('#adAsk [data-adprefs]'); pg.wait_for_timeout(300); T=pg.inner_text('.sheet')
+    assert 'Todavía no elegiste' in T and 'viaje en familia' in T and 'presupuesto moderado' in T and 'ítems de la valija' in T and not pg.query_selector('[name=adpref]:checked'), ('muestra qué se usaría, sin nada premarcado', T)
+    assert not any(n and n in T for n in pg.evaluate("trips[0].travelers.map(x=>x.name)")), 'sin nombres'
+    pg.check('[name=adpref][value=trip]'); pg.wait_for_timeout(400)
+    P=json.loads(pg.evaluate("localStorage.getItem('tw.prefs')")); assert P['ads']=='trip' and P['adsV']==1 and P['adsAt'], P
+    assert 'según tu viaje' in pg.inner_text('#adState') and not pg.query_selector('#adAsk'), 'aplica al instante'
+    pg.wait_for_timeout(3000); pg.screenshot(path=f'shots/{mode}_50adprefs.png'); pg.evaluate("setTheme('dark')"); pg.wait_for_timeout(400); pg.screenshot(path=f'shots/{mode}_50adprefsD.png'); pg.evaluate("setTheme('light')")
+    assert pg.evaluate("(()=>{const s=document.querySelector('.sheet');return s.scrollWidth<=s.clientWidth})()"), 'la ventana no desborda'
+    x=pg.evaluate(PJ); assert x['home']==['cs','cg'] and 'cs' in x['rec'] and x['pack']==1, ('con permiso', x)
+    pg.click('.sheet [data-close]'); pg.wait_for_timeout(300); pg.reload(); pg.wait_for_selector('.hero'); pg.wait_for_timeout(300); assert pg.evaluate("adsTrip()") and not pg.query_selector('#adAsk'), 'queda guardado'
+    # si cambian los datos que se usan, se vuelve a preguntar; con «generales» no se insiste
+    pg.evaluate("PREFS.adsV=0; renderHome()"); assert pg.evaluate("!adsTrip()") and pg.query_selector('#adAsk'), 'permiso viejo no vale'
+    pg.click('#adAsk [data-adset=gen]'); pg.wait_for_timeout(300); assert pg.evaluate("PREFS.ads")=='gen' and not pg.query_selector('#adAsk')
+    pg.evaluate("PREFS.adsV=0; renderHome()"); assert not pg.query_selector('#adAsk'), 'el no se respeta'
+    # señal de privacidad del navegador: no pregunta y queda en generales
+    pg.evaluate("PREFS.ads=''; Object.defineProperty(navigator,'globalPrivacyControl',{value:true,configurable:true}); renderHome()"); assert not pg.query_selector('#adAsk') and pg.evaluate("!adsTrip()")
+    pg.evaluate("Object.defineProperty(navigator,'globalPrivacyControl',{value:undefined,configurable:true})")
+    # Ajustes, buscador, aviso legal y dentro de un viaje
+    pg.click('#setBtn'); pg.wait_for_timeout(300); assert 'Avisos generales' in pg.inner_text('.setm'); pg.click('#setAds'); pg.wait_for_timeout(300); pg.check('[name=adpref][value=gen]'); pg.wait_for_timeout(200); assert 'generales el' in pg.inner_text('#adState')
+    pg.click('.sheet [data-legal]'); pg.wait_for_timeout(600); assert pg.evaluate('location.hash')=='#/legal/publicidad' and 'Elegiste avisos generales' in pg.inner_text('#lgBody')
+    pg.click('#lgBody [data-adprefs]'); pg.wait_for_timeout(300); pg.check('[name=adpref][value=trip]'); pg.wait_for_timeout(200); assert 'Elegiste avisos según tu viaje' in pg.inner_text('#lgBody'), 'la página legal se actualiza'
+    assert 'Elegiste avisos' not in pg.evaluate('lgDocHTML()'), 'la elección no va en la descarga'
+    pg.click('.sheet [data-close]'); pg.wait_for_timeout(300); pg.evaluate("cur=null; renderHome(); openSearch()"); pg.wait_for_timeout(300); pg.fill('#sq','desactivar publicidad'); pg.wait_for_timeout(400); assert 'Elegir mis avisos' in pg.inner_text('#sOut'); pg.evaluate('closeModal()'); pg.wait_for_timeout(300)
+    pg.click('.tripcard'); pg.wait_for_selector('.thero'); pg.click('.tab[data-t=reservas]'); pg.wait_for_timeout(500); pg.click('#tabBody .sponbox .sponwhy'); pg.click('#tabBody .sponbox [data-adprefs]'); pg.wait_for_timeout(300); pg.check('[name=adpref][value=gen]'); pg.wait_for_timeout(500)
+    assert pg.query_selector('.tab.on[data-t=reservas]') and 'Llegá a' not in pg.inner_text('#tabBody .sponbox') and pg.query_selector('[name=adpref]'), 'cambia sin salir de la pestaña ni cerrar la ventana'
+    pg.click('.sheet [data-close]'); pg.wait_for_timeout(300); pg.evaluate("PREFS.ads='trip'; PREFS.adsV=ADS_V; savePrefs(); SPONSORS.length=0; cur=null; renderHome()"); pg.wait_for_timeout(400)
     # v0.21 (mejora 23): sponsors segmentados por contexto (viaje de prueba: Praga + Viena, familia con un niño, historia/cultura/ninos/gastronomia/naturaleza, moderado)
     seg=pg.evaluate("(()=>{const t=trips[0];const g=tripSeg(t);return [g.kind,g.kids,g.level,g.month>0,g.places.length]})()")
     assert seg[:4]==['familia',True,'moderado',True] and seg[4]==2, ('contexto del viaje', seg)

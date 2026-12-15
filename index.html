@@ -470,6 +470,20 @@ kbd{display:inline-block;font-family:var(--sans);font-size:12px;font-weight:800;
 
 .sponwhy{background:none;border:0;padding:6px 4px 2px;font:inherit;font-size:12px;font-weight:700;color:var(--muted);cursor:pointer;text-decoration:underline;text-underline-offset:2px;min-height:32px}
 .sponwhy:hover{color:var(--ink)}
+/* Elegir los avisos (mejora 37) */
+.adask{margin:22px 0 0;padding:18px;border-radius:var(--r2);background:var(--card);border:1px solid var(--line);box-shadow:var(--sh1)}
+.adask .eyebrow{color:var(--gold-ink)}[data-theme=dark] .adask .eyebrow{color:var(--gold2)}
+.adask h3{font-family:var(--serif);font-size:26px;line-height:1.1;font-weight:600;margin:4px 0 8px}
+.adask p{margin:0;font-size:14.5px;line-height:1.5}
+.adbtns{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:14px 0 12px}.adbtns .btn{justify-content:center;text-align:center;min-height:46px;padding:10px 8px;font-size:14px;border-color:var(--muted)}
+.adask .adfine{font-size:12.5px;color:var(--muted)}.adfine .linkbtn{font-size:12.5px}
+.adopt{display:flex;gap:12px;align-items:flex-start;padding:13px 14px;margin:0 0 8px;border:1.5px solid var(--line);border-radius:14px;background:var(--card);cursor:pointer}
+.adopt:has(input:checked){border-color:var(--gold-ink);background:var(--bg2)}.adopt:focus-within{outline:2px solid var(--gold);outline-offset:2px}
+.adopt input{width:20px;height:20px;margin:1px 0 0;accent-color:var(--gold-ink);flex:none}
+.adopt b{display:block;font-size:15px}.adopt small{display:block;font-size:13px;line-height:1.4;color:var(--muted)}
+.adstate{margin:10px 2px 14px;font-size:13.5px;font-weight:700}
+.adused{padding:13px 14px;margin:0 0 12px;border-radius:14px;background:var(--bg2);border:1px solid var(--line)}
+.adchips{display:flex;flex-wrap:wrap;gap:6px}.adchips .tag{background:var(--card);border:1px solid var(--line);color:var(--ink);font-size:12px}
 .sponwhyt{margin:2px 4px 0;font-size:12.5px;line-height:1.45;color:var(--muted);background:var(--bg2);border:1px solid var(--line);border-radius:12px;padding:9px 11px}
 .doc h2{font-family:var(--serif);font-size:30px;margin:26px 0 8px;font-weight:600}
 .doc h3{margin:18px 0 6px;font-size:16px}
@@ -943,7 +957,7 @@ body.touring{overflow:hidden}
    Un solo archivo. Funciona con conexión (fotos, clima y lugares en vivo),
    dentro de Claude (itinerario armado por Claude) o en modo básico.
    ========================================================= */
-const VERSION = '0.38';
+const VERSION = '0.39';
 const $ = (s, r=document) => r.querySelector(s);
 const $$ = (s, r=document) => [...r.querySelectorAll(s)];
 const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
@@ -1344,6 +1358,7 @@ function affTableHTML(){ const o=affLoad();
 
 /* Novedades por versión (mejora 1) */
 const NEWS = [
+  ['0.39','15 dic 2026',['Ahora vos decidís cómo son los avisos: «según mi viaje» (destino, fechas, quiénes viajan, intereses, presupuesto y valija) o «generales». Hasta que no digas que sí, los avisos patrocinados no miran tu viaje.','Se elige en la tarjeta del inicio y se cambia cuando quieras en ⚙️ Ajustes → Publicidad, o desde «¿Por qué veo esto?» en cualquier aviso. Antes de elegir te mostramos exactamente qué datos se usarían.','Con avisos generales la app funciona igual: no se pierde nada.']],
   ['0.38','14 dic 2026',['Nueva página «Términos y privacidad» (al pie del inicio, en ⚙️ Ajustes o en el buscador): los términos de uso, la política de privacidad y el aviso de publicidad, cada uno con un resumen «en pocas palabras» arriba.','Ahí está, con todas las letras, qué se guarda en tu teléfono, qué servicios consulta la app y qué les llega, cómo se eligen los avisos y cuándo un enlace es de afiliado.','En cada aviso patrocinado, «¿Por qué veo esto?» ahora lleva al aviso de publicidad. Los textos son un borrador que todavía tiene que revisar un abogado.']],
   ['0.37','13 dic 2026',['Nueva página «Conocé Travel Wizard» (al pie del inicio o en el buscador): qué hace la app en tres pasos, sus beneficios, cómo se ve en el teléfono y las preguntas frecuentes, con un botón para armar tu viaje.','Se puede mandar como enlace a quien todavía no la conoce: abre directo en esa página.','Las opiniones de usuarios van a aparecer ahí solo cuando sean reales y con permiso.']],
   ['0.36','12 dic 2026',['Modo agencia: en ✏️ Editar cada viaje puede llevar el nombre y el contacto de tu cliente, y «📘 Entregar al cliente» arma una bitácora con tu marca (portada, día por día, reservas con sus códigos, valijas y tus datos de contacto) para descargar o mandar como archivo. Se abre en cualquier teléfono y se imprime como PDF.','Sin agencia también sirve: «📘 Bitácora» en el itinerario arma el mismo archivo para tu familia.','En «Para agencias» ahora ves la lista de los viajes de tus clientes.']],
@@ -1401,7 +1416,7 @@ function applyAccent(k){
   document.documentElement.classList.toggle('acc', !!a); document.documentElement.dataset.acc = a?k:'clasico';
 }
 function accVars(t){ const a=accOf(t&&t.accent); if(!a) return ''; const [n,n2,g,g2]=a.v; return `--night:${n};--night2:${n2};--gold:${g};--gold2:${g2};--tacc:${g};`; }
-const ROADMAP = {total:200, done:[1,2,3,4,5,6,7,8,9,10,11,12,13,14,15,16,17,18,19,20,21,22,23,24,25,26,27,28,29,30,31,32,33,34,35,36,151,164]};
+const ROADMAP = {total:200, done:[1,2,3,4,5,6,7,8,9,10,11,12,13,14,15,16,17,18,19,20,21,22,23,24,25,26,27,28,29,30,31,32,33,34,35,36,37,151,164]};
 const BK = {
   vuelo:{e:'✈️',l:'Vuelo'}, tren:{e:'🚆',l:'Tren'}, bus:{e:'🚌',l:'Micro / bus'}, barco:{e:'⛴️',l:'Barco / ferry'},
   hotel:{e:'🏨',l:'Hotel'}, airbnb:{e:'🏠',l:'Airbnb / depto'}, auto:{e:'🚗',l:'Alquiler de auto'},
@@ -1423,10 +1438,11 @@ const saveCur = () => { if(!cur) return; const i = trips.findIndex(t=>t.id===cur
 
 /* ---------- tema ---------- */
 /* ---------- ajustes (mejora 20) ----------
-   tw.prefs = {theme:'auto'|'light'|'dark', cur, temp:'C'|'F', dist:'km'|'mi', clock:'24'|'12'}.
+   tw.prefs = {theme:'auto'|'light'|'dark', cur, temp:'C'|'F', dist:'km'|'mi', clock:'24'|'12', ads:''|'trip'|'gen', adsAt, adsV}.
+   ads (mejora 37): '' = todavía no eligió (se trata como 'gen').
    Migración: quien ya tenía tw.theme guardado conserva ese tema (no pasa a «automático»). */
 const CURS=['USD','EUR','ARS','BRL','CLP','UYU','MXN'];
-const PREFS_DEF={theme:'auto', cur:'USD', temp:'C', dist:'km', clock:'24'};
+const PREFS_DEF={theme:'auto', cur:'USD', temp:'C', dist:'km', clock:'24', ads:'', adsAt:'', adsV:0};
 const PREFS=(()=>{ const p=store.get('prefs',null); if(p&&typeof p==='object') return {...PREFS_DEF, ...p};
   const old=store.get('theme',null); const n={...PREFS_DEF, theme:old==='dark'||old==='light'?old:'auto'}; store.set('prefs',n); return n; })();
 const savePrefs=()=>store.set('prefs',PREFS);
@@ -2133,6 +2149,7 @@ function renderHome(){
     <div id="tripList">${trips.length ? tripGroups() : emptyState({art:'trips', cls:'tripsempty', title:'Tu primer viaje empieza acá', text:'Decime a dónde vas y en un minuto tenés el itinerario día por día, la valija de cada uno y las alertas.', steps:['Destino y fechas','Quiénes viajan','Qué les gusta'], actions:`<button class="btn" id="esNew">✨ Armar mi primer viaje</button><button class="btn ghost" id="esIdeas">💡 Ver ideas</button>`})}</div>
     <h2 class="sec">Ideas para tu próximo viaje</h2>
     <div class="ideas">${IDEAS.map((x,i)=>`<button class="idea" data-idea="${i}" style="background:${x.bg}"><span class="ie">${x.e}</span><i>${esc(x.tag)}</i><b>${esc(x.t)}</b><span>${esc(x.sub)}</span></button>`).join('')}</div>
+    ${adsAskHTML()}
     ${sponsorSlot('home')}
     ${rfPromoHTML()}
     <div class="toolbar"><button class="btn ghost sm" id="impBtn">⬆️ Importar viaje o copia (.json)</button><input type="file" id="impFile" accept=".json,application/json" class="hidden"></div>
@@ -3632,6 +3649,7 @@ function searchIndex(){
    ['🧭','Conocé Travel Wizard','Qué hace la app, cómo se ve y preguntas frecuentes','conoce conocer que es acerca app beneficios preguntas frecuentes faq ayuda gratis cuenta funciona',()=>renderLanding()],
    ['🗞️','Novedades y hoja de ruta','Qué cambió y cuántas de las 200 mejoras van','novedades version cambios',()=>renderNews()],
    ['✨','Nuevo viaje','Armá un viaje con el asistente','crear armar planificar',()=>startWizard()],
+   ['🎯','Elegir mis avisos','Según tu viaje o generales','publicidad personalizada avisos consentimiento permiso desactivar preferencias patrocinado privacidad',()=>openAdPrefs()],
    ['🤝','Para marcas','Sponsors y publicidad en Travel Wizard','sponsor publicidad anunciar contacto',()=>renderBrands()],
    ['★','Planes: Gratis y Premium','Qué incluye cada plan y qué llega pronto','planes premium gratis precio suscripcion pagar plan cupon codigo descuento promocion lanzamiento',()=>renderPlans()],
    ['🏷️','Marca blanca para agencias','Tu logo, colores y contacto en la app','agencia agencias marca blanca logo colores contacto empresa operador turismo',()=>renderAgency()],
@@ -3857,8 +3875,46 @@ function sponsorMatch(s,seg,where,today){
   if(s.months){ if(!s.months.includes(seg.month)) return null; why.push('viajan en '+MESES[seg.month-1]); score+=1; }
   return {score, why};
 }
+/* Consentimiento (mejora 37): los avisos solo miran el viaje si la persona dijo que sí. Sin respuesta o con «generales», seg es null
+   y sponsorMatch descarta todo aviso que pida algo del viaje. Si cambia QUÉ datos se usan, subir ADS_V: se vuelve a preguntar a quien
+   había aceptado (quien eligió «generales» no se molesta de nuevo). */
+const ADS_V=1;
+const adsTrip=()=>PREFS.ads==='trip'&&PREFS.adsV===ADS_V;
+const adsAnswered=()=>PREFS.ads==='gen'||adsTrip();
+const adsGpc=()=>{ try{ return navigator.globalPrivacyControl===true; }catch(e){ return false; } };
+const adSeg=t=>adsTrip()?tripSeg(t):null;
+function adsSet(v){ PREFS.ads=v==='trip'?'trip':'gen'; PREFS.adsAt=D.today(); PREFS.adsV=ADS_V; savePrefs();
+  const y=window.scrollY; if($('#legalPg')) lgTab(LG.sec); else prefsRefresh(); window.scrollTo(0,y);
+  toast(adsTrip()?'Listo: avisos según tu viaje':'Listo: avisos generales'); }
+/* Tarjeta del inicio: aparece con al menos un viaje y hasta que elija. No bloquea nada y las dos respuestas pesan lo mismo. */
+function adsAskHTML(){ if(!trips.length||adsAnswered()||adsGpc()) return '';
+  return `<section class="adask" id="adAsk" aria-labelledby="adAskT"><div class="eyebrow">Publicidad, a tu manera</div><h3 id="adAskT">¿Avisos según tu viaje?</h3>
+    <p>Travel Wizard es gratis gracias a las marcas. Con tu permiso, los avisos se eligen por el destino, las fechas, quiénes viajan, los intereses, el presupuesto y lo que hay en la valija. Se calcula en tu teléfono y la marca no recibe nada.</p>
+    <div class="adbtns"><button type="button" class="btn ghost" data-adset="gen">No, generales</button><button type="button" class="btn ghost" data-adset="trip">Sí, según mi viaje</button></div>
+    <p class="adfine">Mientras no elijas, son generales. Lo cambiás cuando quieras en Ajustes. <button type="button" class="linkbtn" data-adprefs>Ver qué se usaría</button></p></section>`; }
+function adsUsedHTML(){ const t=sponsorCtx('home'), g=tripSeg(t);
+  if(!g) return `<p class="small muted" style="margin:0">Destino, fechas, quiénes viajan, intereses, nivel de presupuesto y los ítems de la valija del viaje que tengas abierto o del próximo.</p>`;
+  const c=[['📍',(g.countries.length?g.countries:g.cities).join(', ')],['📅',g.month?MESES[g.month-1]:''],['👥',SEG_KIND[g.kind]||''],['💰',g.level&&LEVELS[g.level]?'presupuesto '+LEVELS[g.level].l.toLowerCase():''],['✈️',g.intl==null?'':g.intl?'viaje internacional':'viaje dentro del país'],...g.ints.map(i=>[(CAT[i]||{e:'🎯'}).e,(CAT[i]||{l:i}).l.toLowerCase()]),['🧳','ítems de la valija']].filter(x=>x[1]);
+  return `<p class="small muted" style="margin:0 0 8px">De «${esc(t.name)}» se usaría solo esto:</p><div class="adchips">${c.map(([e,l])=>`<span class="tag"><span aria-hidden="true">${e}</span> ${esc(l)}</span>`).join('')}</div>`; }
+function openAdPrefs(){
+  const v=adsTrip()?'trip':'gen', ans=adsAnswered();
+  const opt=(k,b,t)=>`<label class="adopt"><input type="radio" name="adpref" value="${k}" ${ans&&v===k?'checked':''}><span><b>${b}</b><small>${t}</small></span></label>`;
+  openModal(`<h3>Publicidad</h3><p class="muted small" style="margin:-6px 0 14px">Decidí cómo se eligen los avisos. En los dos casos dicen «Patrocinado» y la app funciona igual.</p>
+    <div role="radiogroup" aria-label="Cómo se eligen los avisos">${opt('trip','Según mi viaje','Avisos que tienen que ver con a dónde vas y con quién.')}${opt('gen','Generales','Los mismos para todos. No miran nada de tu viaje.')}</div>
+    <p class="adstate" id="adState" role="status">${adsStateTxt()}</p>
+    ${adsGpc()&&!ans?'<p class="small muted" style="margin:0 0 12px">Tu navegador pide que no se usen tus datos para publicidad, así que no te lo preguntamos en el inicio.</p>':''}
+    <div class="adused">${adsUsedHTML()}<p class="small muted" style="margin:10px 0 0"><b>Nunca se usan:</b> nombres, códigos y notas de reservas, gastos, tu ubicación ni lo que hacés en otros sitios. Se calcula en este dispositivo y la marca no recibe nada.</p></div>
+    <p class="small muted" style="margin:0 0 14px"><button type="button" class="linkbtn" data-legal="publicidad">Leer el aviso de publicidad</button></p>
+    <button class="btn block" data-close>Listo</button>`);
+  $$('[name=adpref]').forEach(i=>i.onchange=()=>{ adsSet(i.value); const s=$('#adState'); if(s) s.textContent=adsStateTxt(); });
+}
+function adsStateTxt(){ if(!adsAnswered()) return 'Todavía no elegiste: por ahora los avisos son generales.';
+  const d=/^\d{4}-\d\d-\d\d$/.test(PREFS.adsAt||'')?' el '+D.nice(PREFS.adsAt,{day:'numeric',month:'long',year:'numeric'}):''; return `Elegiste avisos ${adsTrip()?'según tu viaje':'generales'}${d}.`; }
+document.addEventListener('click',e=>{ const q=k=>e.target.closest&&e.target.closest(k), a=q('[data-adset]');
+  if(a){ adsSet(a.dataset.adset); const n=$('.sponbox .sponwhy'); if(n) n.focus({preventScroll:true}); return; }
+  if(q('[data-adprefs]')){ e.preventDefault(); openAdPrefs(); } });
 function activeSponsors(where){
-  const today=D.today(); const seg=tripSeg(sponsorCtx(where));
+  const today=D.today(); const seg=adSeg(sponsorCtx(where));
   return SPONSORS.filter(s=>!s.pack).map(s=>{ const m=sponsorMatch(s,seg,where,today); return m?{s,...m}:null; }).filter(Boolean).sort((a,b)=>b.score-a.score);
 }
 /* Elige uno al azar, con más chances para el más relevante (peso = puntaje²). */
@@ -3872,15 +3928,15 @@ function houseCopy(where,seg){
   return `${verb} ${SEG_KIND_P[seg.kind]||'viajeros'} que viajan a ${dest}${seg.month?' en '+MESES[seg.month-1]:''}.`;
 }
 function sponWhy(why,house){
-  const txt=house?'Este espacio se elige con el contexto del viaje: destino, quiénes viajan, intereses, presupuesto y fecha.'
-    :(why.length?'Lo ves por: '+why.join(' · ')+'.':'Es un aviso general, no depende de tu viaje.');
-  return `<button class="sponwhy" type="button" aria-expanded="false">ⓘ ¿Por qué veo esto?</button><p class="sponwhyt" hidden>${esc(txt)} Se calcula en tu teléfono con los datos del viaje: no usamos tu nombre ni compartimos nada con la marca. <button type="button" class="linkbtn" data-legal="publicidad">Aviso de publicidad</button></p>`;
+  const on=adsTrip(), txt=!on?'Es un aviso general: no mira nada de tu viaje.':(house?'Este espacio se elige con el contexto del viaje: destino, quiénes viajan, intereses, presupuesto y fecha.'
+    :(why.length?'Lo ves por: '+why.join(' · ')+'.':'Es un aviso general, no depende de tu viaje.'))+' Se calcula en tu teléfono con los datos del viaje: no usamos tu nombre ni compartimos nada con la marca.';
+  return `<button class="sponwhy" type="button" aria-expanded="false">ⓘ ¿Por qué veo esto?</button><p class="sponwhyt" hidden>${esc(txt)} <button type="button" class="linkbtn" data-adprefs>Elegir mis avisos</button> · <button type="button" class="linkbtn" data-legal="publicidad">Aviso de publicidad</button></p>`;
 }
 function sponsorSlot(where){
   const list=activeSponsors(where);
   if(list.length){ const {s,why}=pickSponsor(list);
     return `<div class="sponbox" data-adid="${esc(s.id)}" data-adplace="${where}"><a class="spon" href="${esc(s.url)}" target="_blank" rel="noopener sponsored" data-spon="${esc(s.id)}"><span class="sl">Patrocinado</span><div class="se" style="${s.img?`background-image:url('${esc(s.img)}')`:''}">${s.img?'':esc(s.emoji||'✨')}</div><div><b>${esc(s.title)}</b><p>${esc(s.text)}</p><span class="cta">${esc(s.cta||'Ver más')} ↗</span></div></a>${sponWhy(why)}</div>`; }
-  const seg=tripSeg(sponsorCtx(where));
+  const seg=adSeg(sponsorCtx(where));
   return `<div class="sponbox" data-adid="house" data-adplace="${where}"><button class="spon" data-house="1" style="width:100%;text-align:left;cursor:pointer;font:inherit"><span class="sl">Espacio disponible</span><div class="se">✨</div><div><b>Tu marca acá</b><p>${esc(houseCopy(where,seg))}</p><span class="cta">Ver formatos para marcas →</span></div></button>${sponWhy([],true)}</div>`;
 }
 function wireSponsors(root=document){ adObserve(root); $$('[data-house]',root).forEach(b=>b.onclick=renderBrands);
@@ -3895,13 +3951,13 @@ const REC_CAT={restaurante:{e:'🍽️',l:'Restaurante',c:'gastronomia',h:'13:00
 function hashStr(x){ let h=2166136261; for(const ch of String(x)) h=Math.imul(h^ch.charCodeAt(0),16777619); return (h>>>0)/4294967296; }
 function dayRecs(t){
   const out={}; if(!t||!t.days||!t.days.length) return out;
-  const hide=new Set(t.recHide||[]), seg=tripSeg(t), today=D.today();
+  const hide=new Set(t.recHide||[]), seg=adSeg(t), today=D.today();
   const added=new Set(t.days.flatMap(d=>(d.items||[]).map(x=>((t.pool||{})[d.stop]||[]).find(p=>p.id===x.ref))).filter(p=>p&&p.spon).map(p=>p.spon));
   const used=new Set(), max=Math.max(1,Math.ceil(t.days.length/3)); let last=-9, n=0;
   t.days.forEach((d,di)=>{
     if(n>=max||di-last<2||d.kind==='regreso') return;
     if((d.items||[]).some(x=>(((t.pool||{})[d.stop]||[]).find(p=>p.id===x.ref)||{}).spon)) return; // ese día ya tiene una que sumaste
-    const ds={...seg, places:[seg.places[d.stop]||''], plabel:[seg.plabel[d.stop]||''], cities:[seg.cities[d.stop]||'']};
+    const ds=seg&&{...seg, places:[seg.places[d.stop]||''], plabel:[seg.plabel[d.stop]||''], cities:[seg.cities[d.stop]||'']};
     const list=SPONSORS.filter(s=>s.where&&s.where.includes('itinerario')&&!hide.has(s.id)&&!used.has(s.id)&&!added.has(s.id))
       .map(s=>{ const m=sponsorMatch(s,ds,'itinerario',today); return m?{s,...m}:null; }).filter(Boolean);
     if(!list.length) return;
@@ -3913,7 +3969,7 @@ function dayRecs(t){
   return out;
 }
 function recHTML(t,di,r){
-  const city=(t.stops[t.days[di].stop]||{}).name||'la ciudad';
+  const city=adsTrip()&&(t.stops[t.days[di].stop]||{}).name||'la ciudad';
   if(r.house) return `<div class="it rec" data-rec="house" data-adid="house" data-adplace="itinerario"><div class="tm"></div><div class="im">✨</div><div class="grow"><div class="rlab">Recomendado por <b>tu marca</b> · <span>Espacio disponible</span></div>
     <h4>Tu restaurante, excursión o tienda acá</h4><p>Aparecé en ${esc(city)} justo el día que la persona está ahí, siempre marcado como patrocinado.</p>
     <div class="acts"><button data-house="1">Ver formatos para marcas →</button><button data-rechide="house">✕ Ocultar</button></div></div></div>`;
@@ -3954,8 +4010,8 @@ const PACK_KEYS={
 const PACK_MAX=3;
 function packKeyOf(item){ const n=norm(item); return Object.keys(PACK_KEYS).find(k=>PACK_KEYS[k].re.test(n))||null; }
 function packSpons(t){
-  const out={}; if(!t||!t.packing) return out;
-  const hide=new Set(t.packHide||[]), seg=tripSeg(t), today=D.today(), used=new Set(), seen=new Set(), slots=[];
+  const out={}; if(!t||!t.packing||!adsTrip()) return out; // va pegado a lo que hay en la valija: solo con permiso
+  const hide=new Set(t.packHide||[]), seg=adSeg(t), today=D.today(), used=new Set(), seen=new Set(), slots=[];
   const G='Para todo el grupo', ents=Object.entries(t.packing).sort((a,b)=>(b[0]===G)-(a[0]===G));
   ents.forEach(([who,list])=>(list||[]).forEach(x=>{ const k=packKeyOf(x.item); if(k&&!seen.has(k)){ seen.add(k); if(!x.on) slots.push({k,id:x.id,item:x.item}); } }));
   let n=0;
@@ -4078,7 +4134,7 @@ function renderBrands(){
     <div class="card"><ul>
       <li><b>Momento de compra:</b> la persona está decidiendo dónde dormir, qué hacer y qué llevar.</li>
       <li><b>Contexto preciso:</b> destino, fechas, si viajan con chicos, intereses y nivel de presupuesto.</li>
-      <li><b>Sin datos personales:</b> los avisos se eligen por el contexto del viaje, que queda en el dispositivo.</li>
+      <li><b>Con permiso:</b> el contexto del viaje se usa solo si la persona lo aceptó, y queda en el dispositivo.</li>
       <li><b>Formatos nativos:</b> tarjetas cuidadas que suman al viaje, siempre señaladas como «Patrocinado».</li></ul></div>
     <h2>Formatos</h2>
     <div class="fmts">
@@ -4092,7 +4148,7 @@ function renderBrands(){
     <h2>Segmentación por contexto</h2>
     <div class="card"><p>Cada aviso se elige con el contexto del viaje, no con datos de la persona. Se combinan:</p>
       <div class="segs">${[['📍','Destino','país, ciudad o código (IT, Roma)'],['👨‍👩‍👧','Quiénes viajan','solo/a, pareja, familia con chicos, amigos'],['🎯','Intereses','playa, gastronomía, aventura, shopping…'],['💰','Presupuesto','mochilero, moderado, confort o lujo'],['✈️','Alcance','viaje nacional o internacional'],['📅','Cuándo','meses del viaje y fechas de campaña']].map(([e,b,t])=>`<div class="seg1"><span>${e}</span><div><b>${b}</b><small>${t}</small></div></div>`).join('')}</div>
-      <p class="muted" style="margin-bottom:0">Si un aviso coincide en más cosas con el viaje, tiene más chances de aparecer. Quien lo ve puede tocar «¿Por qué veo esto?». Todo se calcula en el teléfono: no hay cookies de terceros ni perfiles.</p></div>
+      <p class="muted" style="margin-bottom:0">Si un aviso coincide en más cosas con el viaje, tiene más chances de aparecer. Quien lo ve puede tocar «¿Por qué veo esto?». Todo se calcula en el teléfono: no hay cookies de terceros ni perfiles. <b>La segmentación vale para quienes eligieron avisos según su viaje;</b> al resto le llegan solo los avisos sin criterios. Los de la valija, que van pegados a un ítem, también necesitan ese permiso.</p></div>
     <h2>Medición</h2>
     <div class="card"><p>Contamos <b>vistas</b> (al menos la mitad del aviso en pantalla durante un segundo, una vez cada 30 minutos por lugar) y <b>clics</b> de cada aviso, por lugar de la app y por día. Sin cookies, sin identificadores y sin nombres: solo números.</p>
       <div id="adRep" data-only="">${adReportHTML('')}</div>
@@ -4129,7 +4185,7 @@ const LN_BEN=[['✨','Itinerario en un minuto','Decís a dónde vas, cuándo y q
 const LN_FAQ=[['¿Es gratis?',()=>`Sí. El asistente, el itinerario, las reservas, las alertas, las valijas y el presupuesto son gratis, con espacios patrocinados siempre señalados. Hasta ${PLANS.free.trips} viajes activos a la vez; Premium, cuando salga, suma más.`],
   ['¿Tengo que crear una cuenta?',()=>'No. Abrís la app y empezás. Tus viajes quedan guardados en tu teléfono o compu.'],
   ['¿Funciona sin internet?',()=>'Sí. Lo que ya armaste se ve sin conexión (reservas, valijas, alertas, presupuesto). Para fotos, mapas y clima nuevos hace falta internet.'],
-  ['¿Dónde quedan mis datos?',()=>'En tu dispositivo. No los vendemos ni armamos perfiles: los avisos se eligen por el contexto del viaje y nada sale del teléfono. Podés descargar una copia o borrar todo desde ⚙️ Ajustes.'],
+  ['¿Dónde quedan mis datos?',()=>'En tu dispositivo. No los vendemos ni armamos perfiles: los avisos miran tu viaje solo si decís que sí, y la marca no recibe nada. Podés descargar una copia o borrar todo desde ⚙️ Ajustes.'],
   ['¿Los precios, horarios y requisitos son exactos?',()=>'Son orientativos. Antes de viajar confirmá horarios y precios con cada prestador y los requisitos de entrada (pasaporte, visa, vacunas) en los sitios oficiales: la app te lo recuerda con los enlaces.'],
   ['¿Se puede instalar en el celular?',()=>'Sí: en Android o en la compu, «📲 Instalar la app»; en iPhone, Compartir → «Agregar a inicio». Abre como una app más, sin tienda.'],
   ['¿Sirve para agencias de viaje?',()=>'Sí: con «Para agencias» le ponés tu logo, colores y contacto, anotás el cliente de cada viaje y le entregás la bitácora con tu marca.']];
@@ -4188,7 +4244,7 @@ function renderLanding(){
    BORRADORES para revisar con un abogado (LEGAL.draft=true muestra el aviso). Lo que dicen sale de cómo funciona la app HOY:
    claves de localStorage, servicios externos, SPONSORS, AFFILIATES y AD_ENDPOINT. Si cambia algo de eso, actualizar estos textos.
    Necesita de Gonzalo: responsable/razón social, domicilio, CONTACT_EMAIL, ley aplicable y jurisdicción (LEGAL.law), revisión de un abogado. */
-const LEGAL={draft:true, updated:'14 de diciembre de 2026', owner:'Gonzalo Gabriel Pereira', law:''};
+const LEGAL={draft:true, updated:'15 de diciembre de 2026', owner:'Gonzalo Gabriel Pereira', law:''};
 const LG={sec:'terminos'};
 const LG_SECS=[['terminos','Términos'],['privacidad','Privacidad'],['publicidad','Publicidad']];
 const lgA=(u,t)=>`<a href="${u}" target="_blank" rel="noopener">${t}</a>`;
@@ -4219,7 +4275,7 @@ function lgDocs(){
     ['Qué se guarda y dónde',`<p>Todo esto queda en el almacenamiento del navegador de <b>este dispositivo</b>. Nosotros no lo recibimos ni lo vemos.</p>${lgRows([
       ['🗺️','Tus viajes','Destinos, fechas, viajeros (nombre y grupo de edad), itinerario, reservas con sus códigos y notas, valijas, presupuesto, gastos compartidos y, si sos agencia, el nombre y contacto del cliente.'],
       ['📎','Adjuntos','Los PDF y fotos de reservas que subas, en una base aparte del navegador (IndexedDB).'],
-      ['⚙️','Ajustes','Tema, moneda, unidades, formato de hora y si ya viste el tutorial o instalaste la app.'],
+      ['⚙️','Ajustes','Tema, moneda, unidades, formato de hora, qué avisos elegiste y cuándo, y si ya viste el tutorial o instalaste la app.'],
       ['★','Tu plan','Si pediste aviso de Premium y el código de descuento que guardaste.'],
       ['🎁','Invitaciones','Tu código de invitación, cuántas veces lo compartiste y, si llegaste por un enlace, el código y nombre de quien te invitó.'],
       ['🏷️','Marca de agencia','Nombre, logo, colores y datos de contacto de tu agencia, si la configuraste.'],
@@ -4236,14 +4292,14 @@ function lgDocs(){
     ['Tu ubicación',`<p>Solo se usa si abrís la brújula y le das permiso al navegador. Sirve en el momento para mostrar tus coordenadas y el norte: no se guarda ni se manda a nadie, salvo que toques «Ver en OpenStreetMap», que abre el mapa en ese punto.</p>`],
     ['Cuando compartís',`<p>El enlace de un viaje compartido lleva el viaje adentro, después del signo «#»: esa parte no llega a ningún servidor, pero la ve cualquiera que tenga el enlace. Nunca incluye códigos de reserva, links de pago, notas ni adjuntos, y vos elegís si van montos y nombres. El enlace de invitación lleva solo tu código y, si lo escribiste, tu nombre.</p>`],
     ['Datos de otras personas y de chicos',`<p>Si cargás nombres de compañeros de viaje o datos de clientes, contales que los usás para el viaje. La app no está pensada para que la usen chicos solos: los datos de los chicos (nombre y grupo de edad, para adaptar el itinerario y la valija) los carga un adulto y quedan en su dispositivo.</p>`],
-    ['Tus opciones',`<ul><li><b>Ver y corregir:</b> todo está a la vista en la app y se cambia con ✏️ Editar.</li><li><b>Llevarte una copia:</b> ⚙️ Ajustes → Descargar una copia de todo (.json).</li><li><b>Borrar:</b> ⚙️ Ajustes → Borrar todos los datos, o borrá un viaje desde su menú.</li></ul><p>Como no tenemos tus datos en un servidor, no hay nada nuestro que borrar además de eso. Según tu país, puede que tengas otros derechos sobre tus datos: ante cualquier duda, ${CONTACT_EMAIL?'escribinos':'consultá a la autoridad de protección de datos de tu país'}.</p>`],
+    ['Tus opciones',`<ul><li><b>Ver y corregir:</b> todo está a la vista en la app y se cambia con ✏️ Editar.</li><li><b>Llevarte una copia:</b> ⚙️ Ajustes → Descargar una copia de todo (.json).</li><li><b>Elegir los avisos:</b> ⚙️ Ajustes → Publicidad: según tu viaje o generales.</li><li><b>Borrar:</b> ⚙️ Ajustes → Borrar todos los datos, o borrá un viaje desde su menú.</li></ul><p>Como no tenemos tus datos en un servidor, no hay nada nuestro que borrar además de eso. Según tu país, puede que tengas otros derechos sobre tus datos: ante cualquier duda, ${CONTACT_EMAIL?'escribinos':'consultá a la autoridad de protección de datos de tu país'}.</p>`],
     ['Seguridad',`<p>Tus datos quedan protegidos como el resto de lo que guarda tu navegador: si otra persona usa tu teléfono, puede verlos. Usá el bloqueo de pantalla y, si compartís el dispositivo, borrá los datos al terminar.</p>`],
     ['Cambios',`<p>Si cambia algo de lo que se guarda o de los servicios que se usan, lo actualizamos acá antes y lo contamos en Novedades.</p>`]]},
-  publicidad:{t:'Aviso de publicidad', sum:[['🏷️','Todo aviso dice «Patrocinado». Nunca se disfraza de contenido de la app.'],['🎯','Se elige por tu viaje (destino, fechas, tipo de grupo), no por quién sos. Se calcula en tu teléfono.'],['🔗','Algunos enlaces pueden ser de afiliado: si reservás, podemos cobrar una comisión, sin costo extra para vos.'],['✋','Podés tocar «No me interesa» y el aviso no vuelve en ese viaje.']],
+  publicidad:{t:'Aviso de publicidad', sum:[['🏷️','Todo aviso dice «Patrocinado». Nunca se disfraza de contenido de la app.'],['🎯','Vos elegís: según tu viaje, solo si decís que sí, o generales. Se calcula en tu teléfono.'],['🔗','Algunos enlaces pueden ser de afiliado: si reservás, podemos cobrar una comisión, sin costo extra para vos.'],['✋','Podés tocar «No me interesa» y el aviso no vuelve en ese viaje.']],
     secs:[
     ['Cómo se sostiene Travel Wizard',`<p>La app es gratis gracias a marcas que patrocinan espacios, a enlaces de afiliado y, más adelante, al plan Premium.</p>`],
     ['Dónde aparecen los avisos',`<p>En el inicio, en algunas pestañas del viaje (itinerario, reservas, valija, alertas) y en el comparador de seguros y eSIM. Siempre como una tarjeta aparte, con la palabra <b>«Patrocinado»</b> y los enlaces marcados como patrocinados.</p><p>${SPONSORS.length?'':'Hoy no hay marcas patrocinando: esos lugares muestran un espacio propio de Travel Wizard o «Espacio disponible». '}Una marca nunca se suma sola a tu itinerario: aparece como sugerencia y la sumás vos si querés.</p>`],
-    ['Cómo se eligen',`<p>Por el contexto del viaje: destino, si es nacional o internacional, quiénes viajan (solo, en pareja, en familia o con amigos), intereses, nivel de presupuesto y fechas. La cuenta se hace en tu teléfono; no usamos tu nombre, tu ubicación ni lo que hacés en otros sitios, y la marca no recibe nada de eso. En cada aviso, «¿Por qué veo esto?» te muestra el motivo.</p><p>Hoy no hay publicidad personalizada con datos fuera del viaje. Si alguna vez se suma, va a ser opcional y con tu permiso.</p>`],
+    ['Cómo se eligen',`<p><b>Vos decidís.</b> Los avisos miran tu viaje solo si elegís «Según mi viaje». Si elegís «Generales», o mientras no elijas, son los mismos para todos. Podés cambiarlo las veces que quieras en ⚙️ Ajustes → Publicidad y la app funciona igual en los dos casos.</p><p class="lgnow" data-local>${adsStateTxt()} <button type="button" class="linkbtn" style="font-size:inherit" data-adprefs>Cambiar</button></p><p>Con tu permiso se usa el contexto del viaje: destino, si es nacional o internacional, quiénes viajan (solo, en pareja, en familia o con amigos), intereses, nivel de presupuesto, fechas y los ítems de la valija (para sugerir algo al lado del que corresponde). La cuenta se hace en tu teléfono; no usamos tu nombre, tu ubicación ni lo que hacés en otros sitios, y la marca no recibe nada de eso. En cada aviso, «¿Por qué veo esto?» te muestra el motivo.</p><p>Hoy no hay publicidad personalizada con datos fuera del viaje. Si alguna vez se suma, o si cambian los datos del viaje que se usan, te lo volvemos a preguntar antes.</p>`],
     ['Medición',`<p>La app cuenta cuántas veces se vio y se tocó cada aviso, sin cookies ni identificadores, en tu dispositivo. ${AD_ENDPOINT?'Solo esos contadores sumados se mandan a nuestro servidor, para informar a cada marca.':'Hoy esos contadores no se mandan a ningún lado. Si algún día se mandan, van a ser solo los números sumados y lo vamos a avisar acá antes.'}</p>`],
     ['Enlaces de afiliado',`<p>Algunos enlaces a sitios de reserva (hoteles, excursiones, vuelos, autos, seguros, eSIM) pueden llevar un código de afiliado: si reservás por ahí, el sitio le puede pagar una comisión a Travel Wizard, sin costo extra para vos. Cuando hay código, al lado aparece el aviso de comisión. ${affs.length?`Hoy llevan código: ${esc(affs.join(', '))}.`:'Hoy ningún enlace lleva código: son búsquedas comunes.'}</p><p>La comparación de seguros y eSIM se hace con las cotizaciones que cargás vos; las ofertas de marcas van aparte, señaladas como «Patrocinado».</p>`],
     ['Qué no aceptamos',`<p>Avisos engañosos o que imiten la interfaz de la app sin señalarse, productos ilegales y promesas sobre requisitos de viaje, salud o seguros que no se puedan confirmar en una fuente oficial.</p>`],
@@ -4268,7 +4324,7 @@ function lgTab(sec){
   const h='#/legal/'+sec; NAV.view=h; if(NAV.on&&hereHash()!==h) navTry(()=>history.replaceState(hstate(), '', h));
 }
 function lgDocHTML(){
-  const D2=lgDocs(), strip=x=>x.replace(/<button[^>]*>(.*?)<\/button>/g,'$1');
+  const D2=lgDocs(), strip=x=>x.replace(/<p class="lgnow" data-local>.*?<\/p>/g,'').replace(/<button[^>]*>(.*?)<\/button>/g,'$1');
   const notes=['Quién es el responsable (persona o empresa), domicilio y dirección de contacto (hoy CONTACT_EMAIL está vacío).','Ley aplicable y tribunales (LEGAL.law): según dónde se venda la app.','Derechos del consumidor y de protección de datos que corresponda citar según el país (y si hace falta registrar algo ante la autoridad de datos).','Si la publicidad, los enlaces de afiliado y la medición están bien avisados según las normas de publicidad del país.','Edad mínima de uso y datos de chicos.','Condiciones de Premium (precio, renovación, baja y reembolsos) antes de empezar a cobrar.'];
   return `<!DOCTYPE html><html lang="es"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Travel Wizard · Términos, privacidad y publicidad (borrador)</title>
 <style>body{font:16px/1.55 Georgia,serif;color:#1f2933;max-width:760px;margin:0 auto;padding:28px 18px}h1{font-size:30px;margin:0 0 4px}h2{font-size:24px;margin:34px 0 6px;border-top:2px solid #e0a84f;padding-top:16px}h3{font-size:17px;margin:20px 0 4px;font-family:system-ui,sans-serif}.note{background:#f2ece1;border:1.5px dashed #e0a84f;border-radius:12px;padding:12px 16px;font-family:system-ui,sans-serif;font-size:14px}.r{margin:8px 0}.r b{display:block}.lgnow{color:#536170;font-size:14px}a{color:#1b7268}</style></head><body>
@@ -4383,7 +4439,7 @@ function renderPlans(){
       <details><summary>¿Dónde quedan mis viajes?</summary><p>En este teléfono o compu, como hasta ahora. Podés descargar una copia de todo desde ⚙️ Ajustes cuando quieras.</p></details>
       <details><summary>¿Cuándo sale Premium?</summary><p>Se está armando. Las funciones marcadas «Próximamente» llegan de a una con las mejoras diarias; tocá «Avisame cuando esté» y lo vas a ver marcado acá.</p></details>
       <details><summary>¿Cómo uso un código de descuento?</summary><p>En la tarjeta Premium tocá «¿Tenés un código de descuento?», escribilo y tocá «Aplicar». Si te llegó un enlace con el código, al abrirlo ya queda puesto. El descuento se aplica al pagar, cuando Premium esté a la venta.</p></details>
-      <details><summary>¿Qué pasa con la publicidad?</summary><p>Los espacios patrocinados se eligen por el contexto del viaje, sin datos personales, y siempre dicen «Patrocinado».</p></details>
+      <details><summary>¿Qué pasa con la publicidad?</summary><p>Vos elegís si los avisos se eligen según tu viaje o si son generales (⚙️ Ajustes → Publicidad). Siempre dicen «Patrocinado» y la marca no recibe datos tuyos.</p></details>
     </div>
     <p class="small muted" style="text-align:center;margin:14px 0 0">Versión de prueba: los planes y precios todavía no están a la venta.</p>
     <div class="toolbar"><button class="btn ghost" id="backHome">← Volver al inicio</button></div>
@@ -4461,6 +4517,7 @@ function openSettings(){
       <div class="hint">Con ${n===1?'tu viaje':`tus ${n} viajes`}, reservas y valijas. Se recupera con «Importar viaje o copia» al pie del inicio. Los PDF y fotos adjuntos no van en la copia.</div>
       <div class="dz" id="dz"><p><b>Borrar todos los datos</b><br><span class="muted small">Deja la app como recién instalada en este dispositivo.</span></p><button class="btn sm danger" id="dzGo">🗑️ Borrar todos los datos</button></div>
     </div>
+    <div class="setr"><span class="sh">Publicidad</span><div class="setplan"><span><b>${adsTrip()?'Avisos según tu viaje':'Avisos generales'}</b><br><span class="small muted">${adsTrip()?'Se eligen en este dispositivo':'No miran nada de tu viaje'}</span></span><button class="btn sm ghost" id="setAds" data-adprefs>Cambiar</button></div></div>
     <div class="setr"><span class="sh">Privacidad</span><div class="setplan"><span><b>🔒 Tus viajes quedan en este dispositivo</b><br><span class="small muted">Sin cuentas ni cookies de seguimiento</span></span><button class="btn sm ghost" data-legal="privacidad">Leer</button></div><div class="hint"><button type="button" class="linkbtn" data-legal="terminos">Términos de uso</button> · <button type="button" class="linkbtn" data-legal="publicidad">Aviso de publicidad</button></div></div>
     <button class="btn block" data-close>Listo</button>`);
   const m=$('.modal'); if(m) m.classList.add('setm');

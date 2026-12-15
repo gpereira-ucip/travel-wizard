@@ -42,7 +42,7 @@ Pedido de Gonzalo (9 nov 2026): «la mejor de todas» las apps de este tipo, par
 - [x] 34. Modo agencia: armar viajes para clientes y entregarlos como bitácora con la marca de la agencia. — v0.36 (12/12/2026; cliente por viaje + bitácora .html con la marca; falta: varios usuarios/cuentas de agencia y cobrar el plan de agencias)
 - [x] 35. Página de venta (landing) dentro de la app: beneficios, capturas, testimonios reales cuando existan, preguntas frecuentes. **(v0.37)**
 - [x] 36. Términos de uso, política de privacidad y aviso de publicidad (borradores para revisar con un abogado). **(v0.38)**
-- [ ] 37. Consentimiento de publicidad personalizada y opción de desactivarla.
+- [x] 37. Consentimiento de publicidad personalizada y opción de desactivarla. **(v0.39)**
 - [ ] 38. Kit de prensa descargable (logo, capturas, descripción corta y larga).
 - [ ] 39. Banner de sponsor principal del viaje («Este viaje te lo acerca…») en la bitácora exportable.
 - [ ] 40. Panel interno de sponsors (alta, vigencia, segmentación, creatividades) guardado en un JSON editable.
