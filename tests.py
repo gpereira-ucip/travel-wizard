@@ -1262,5 +1262,40 @@ with sync_playwright() as p:
     assert 'data-legal="publicidad"' in pg.evaluate("sponWhy([],true)"), '¿por qué veo esto? lleva al aviso'
     pg.evaluate("renderLanding()"); pg.wait_for_timeout(300); assert len(pg.query_selector_all('#landPg [data-legal]'))==3, 'pie de la página de venta'
     pg.evaluate("cur=null; renderHome()"); pg.wait_for_timeout(300)
+    # v0.40 (mejora 38): kit de prensa #/prensa
+    import zipfile, io, struct
+    pg.evaluate("cur=null; renderHome()"); pg.wait_for_timeout(300); pg.click('#goPress'); pg.wait_for_timeout(500)
+    assert pg.query_selector('#pressPg') and pg.evaluate('location.hash')=='#/prensa', 'abre el kit de prensa'
+    pg.wait_for_function("document.querySelectorAll('[data-prcv][data-ok]').length===5 && document.querySelectorAll('[data-prwm][data-ok]').length===2", timeout=30000)
+    T=pg.inner_text('#app')
+    for k in ['En una frase','Descripción corta','Descripción larga','Gonzalo Gabriel Pereira','viaje inventado','Muy pronto','Versión de prueba '+pg.evaluate('VERSION')]: assert k in T, k
+    L=pg.evaluate('prTexts().map(x=>x.x.length)'); assert L[0]<=160 and L[1]<=350 and 700<L[2]<1500, L
+    print('scrollWidthPrensa', pg.evaluate('document.documentElement.scrollWidth')); assert pg.evaluate('document.documentElement.scrollWidth')==390
+    pg.screenshot(path=f'shots/{mode}_50prensa.png', full_page=True); aa(pg,'kit de prensa')
+    pg.evaluate("setTheme('dark')"); pg.wait_for_timeout(300); pg.screenshot(path=f'shots/{mode}_50prensaDark.png', full_page=True); pg.evaluate("setTheme('light')")
+    with pg.expect_download(timeout=60000) as dl: pg.click('#prZip')
+    assert dl.value.suggested_filename=='travel-wizard-kit-de-prensa-v%s.zip'%pg.evaluate('VERSION')
+    z=zipfile.ZipFile(dl.value.path()); assert z.testzip() is None; N=z.namelist(); assert len(N)==18 and len(set(N))==18, N
+    dim=lambda n: struct.unpack('>II', z.read(n)[16:24])
+    for n in N:
+        assert z.getinfo(n).file_size>60, n
+        if n.endswith('.png'): assert z.read(n)[:8]==b'\x89PNG\r\n\x1a\n', n
+        if n.startswith('capturas/'): open(f'shots/{mode}_kit_'+n.split('/')[1],'wb').write(z.read(n)); assert dim(n)==((1920,1080) if 'portada' in n else (1080,1920)), (n,dim(n))
+        if n.startswith('logo/logotipo'): open(f'shots/{mode}_kit_'+n.split('/')[1],'wb').write(z.read(n))
+    assert dim('logo/icono-app.png')==(1024,1024) and '<svg xmlns' in z.read('logo/simbolo-fondo-claro.svg').decode() and 'LEEME.txt' in N
+    tx=' '.join(z.read(n).decode('utf-8') for n in N if n.endswith('.txt')); assert 'Cómo usarlo' in tx and not any(x and x in tx for x in pg.evaluate('trips.map(t=>t.name)')), 'sin datos de los viajes'
+    print('kit KB', os.path.getsize(dl.value.path())//1024); pg.wait_for_timeout(200); assert not pg.is_disabled('#prZip') and 'Bajar todo' in pg.inner_text('#prZip')
+    for sel,fn in [('[data-prdl=itinerario]','travel-wizard-captura-1-itinerario.png'),('[data-prsvg=icon]','travel-wizard-icono-app.svg'),('[data-prpng=dark]','travel-wizard-simbolo-fondo-oscuro.png'),('[data-prwd="1"]','travel-wizard-logotipo-fondo-oscuro.png')]:
+        with pg.expect_download(timeout=30000) as dl: pg.click(sel)
+        assert dl.value.suggested_filename==fn, dl.value.suggested_filename
+    pg.evaluate("window.__cp=[]; Object.defineProperty(navigator,'clipboard',{configurable:true,value:{writeText:async t=>{window.__cp.push(t)}}})")
+    pg.click('[data-prcopy="1"]'); pg.click('[data-prhex="#e0a84f"]'); pg.click('#prFact'); pg.wait_for_timeout(200)
+    c=pg.evaluate('window.__cp'); assert len(c)==3 and c[0]==pg.evaluate('prTexts()[1].x') and c[1]=='#e0a84f' and 'Creador: Gonzalo' in c[2], c
+    # buscador, URL, Para marcas, página de venta y «atrás»
+    pg.evaluate("renderHome(); openSearch()"); pg.wait_for_timeout(300); pg.fill('#sq','prensa'); pg.wait_for_timeout(400); assert 'Kit de prensa' in pg.inner_text('#sOut'); pg.evaluate('closeModal()'); pg.wait_for_timeout(300)
+    pg.evaluate("renderBrands()"); pg.wait_for_timeout(300); pg.click('#brPress'); pg.wait_for_timeout(400); assert pg.query_selector('#pressPg'); pg.go_back(); pg.wait_for_timeout(400); assert pg.evaluate('location.hash')=='#/marcas', 'atrás vuelve a Para marcas'
+    pg.evaluate("renderLanding()"); pg.wait_for_timeout(300); pg.click('#lnPress'); pg.wait_for_timeout(300); assert pg.query_selector('#pressPg')
+    pg.evaluate("renderHome()"); pg.wait_for_timeout(300); pg.evaluate("location.hash='#/prensa'"); pg.wait_for_timeout(500); assert pg.query_selector('#pressPg'), 'abre por URL'
+    pg.evaluate("cur=null; renderHome()"); pg.wait_for_timeout(300)
     print('ERRORS',errs)
     b.close()
