@@ -44,7 +44,7 @@ Pedido de Gonzalo (9 nov 2026): «la mejor de todas» las apps de este tipo, par
 - [x] 36. Términos de uso, política de privacidad y aviso de publicidad (borradores para revisar con un abogado). **(v0.38)**
 - [x] 37. Consentimiento de publicidad personalizada y opción de desactivarla. **(v0.39)**
 - [x] 38. Kit de prensa descargable (logo, capturas, descripción corta y larga). **(v0.40)**
-- [ ] 39. Banner de sponsor principal del viaje («Este viaje te lo acerca…») en la bitácora exportable.
+- [x] 39. Banner de sponsor principal del viaje («Este viaje te lo acerca…») en la bitácora exportable. **(v0.41; necesita: un acuerdo con una marca)**
 - [ ] 40. Panel interno de sponsors (alta, vigencia, segmentación, creatividades) guardado en un JSON editable.
 
 ## C. Asistente (41–55)

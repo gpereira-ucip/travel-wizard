@@ -57,6 +57,12 @@ def aa(pg,name):
             pg.evaluate(f'window.scrollTo(0,{y})'); pg.wait_for_timeout(60); bad+=[th+' · '+x for x in pg.evaluate(AAJS)]; y+=700
     pg.evaluate("setTheme('light')"); pg.evaluate('window.scrollTo(0,0)'); pg.wait_for_timeout(200)
     bad=sorted(set(bad)); assert not bad, ('contraste AA en '+name, bad); return 0
+AASHEET=AAJS.replace(",.modal-bg,.sheet'","'").replace("if(el.closest('svg","if(!el.closest('.sheet')||el.closest('svg"); assert AASHEET!=AAJS
+def aaSheet(pg,name): # contraste de lo que está dentro de la ventana abierta
+    bad=[]
+    for th in ['light','dark']:
+        pg.evaluate(f"setTheme('{th}')"); pg.wait_for_timeout(350); bad+=[th+' · '+x for x in pg.evaluate(AASHEET)]
+    pg.evaluate("setTheme('light')"); pg.wait_for_timeout(200); assert not bad, ('contraste AA en '+name, bad)
 with sync_playwright() as p:
     b=p.chromium.launch(); ctx=b.new_context(viewport={'width':390,'height':844}, geolocation={'latitude':-34.60333,'longitude':-58.38167,'accuracy':12}, permissions=['geolocation']); pg=ctx.new_page()
     errs=[]; pg.on('console', lambda m: errs.append(m.text) if m.type=='error' and 'Failed to load resource' not in m.text else None); pg.on('pageerror', lambda e: errs.append(str(e)))
@@ -1297,5 +1303,52 @@ with sync_playwright() as p:
     pg.evaluate("renderLanding()"); pg.wait_for_timeout(300); pg.click('#lnPress'); pg.wait_for_timeout(300); assert pg.query_selector('#pressPg')
     pg.evaluate("renderHome()"); pg.wait_for_timeout(300); pg.evaluate("location.hash='#/prensa'"); pg.wait_for_timeout(500); assert pg.query_selector('#pressPg'), 'abre por URL'
     pg.evaluate("cur=null; renderHome()"); pg.wait_for_timeout(300)
+    # v0.41 (mejora 39): sponsor del viaje en la bitácora («Este viaje te lo acerca…») y ejemplo para marcas
+    LOGO='data:image/png;base64,'+base64.b64encode(PNG).decode()
+    pg.evaluate("""(()=>{ PREFS.ads='gen'; PREFS.adsV=ADS_V; savePrefs(); localStorage.removeItem('tw.agency'); localStorage.removeItem('tw.adstats'); AD_SEEN.clear(); applyAgencyBrand(); SPONSORS.length=0;
+      const c=JSON.parse(JSON.stringify(trips[0])); c.id='sptest'; c.name='Prueba sponsor'; delete c.client; delete c.archived; delete c.btSpon; trips.unshift(c); saveTrips(); cur=c; tab='plan'; renderTrip(); })()"""); pg.wait_for_timeout(500)
+    pg.click('#bitaTrip'); pg.wait_for_timeout(800); assert not pg.query_selector('#btSpon') and 'te lo acerca' not in pg.evaluate('BT.html') and 'disponible' not in pg.evaluate('BT.html'), 'sin sponsors no va nada'; pg.evaluate('closeModal()'); pg.wait_for_timeout(200)
+    # sin where o con otro lugar no entra; con criterios necesita permiso; vencido no
+    pg.evaluate("SPONSORS.push({id:'sin',brand:'SinLugar',url:'https://example.com/a'},{id:'otro',brand:'Otro',where:['home'],url:'https://example.com/b'},{id:'venc',brand:'Vencido',where:['bitacora'],to:'2020-01-01'},{id:'seg',brand:'Segmentado',where:['bitacora'],dest:[cur.stops[0].name],weight:500,url:'https://example.com/s'})")
+    assert pg.evaluate('btSponFor(cur)') is None, 'con generales no mira el viaje'
+    pg.evaluate("PREFS.ads='trip'; savePrefs()"); assert pg.evaluate('btSponFor(cur).s.id')=='seg' and 'destino' in ' '.join(pg.evaluate('btSponFor(cur).why'))
+    pg.evaluate("PREFS.ads='gen'; savePrefs()")
+    pg.evaluate("l=>SPONSORS.push({id:'gral',brand:'Valijas <b>Norte</b>',where:['bitacora'],text:'Equipaje liviano <script>x</script> para viajes largos.',url:'https://www.example.com/promo?utm_campaign=tw',cta:'Ver valijas',logo:l})", LOGO)
+    assert pg.evaluate("[1,2,3].map(()=>btSponFor(cur).s.id).join()")=='gral,gral,gral', 'elección fija'
+    pg.click('#bitaTrip'); pg.wait_for_timeout(1900); H=pg.evaluate('BT.html')
+    assert pg.is_checked('#btSpon') and 'Patrocinado' in pg.inner_text('#btSponBox') and 'Es un aviso general' in pg.text_content('#btSponBox')
+    for k in ['Este viaje te lo acerca','<span class="spl">Patrocinado</span>','rel="noopener sponsored"','utm_campaign=tw','Ver valijas','<small class="spu">example.com</small>',LOGO]: assert k in H, k
+    assert '<script' not in H and '<b>Norte' not in H and H.count('class="sp"')==1 and H.index('class="sp"')<H.index('class="toc"')
+    assert pg.evaluate('document.documentElement.scrollWidth')==390; aaSheet(pg,'modal bitácora con sponsor'); pg.screenshot(path=f'shots/{mode}_51sponModal.png')
+    with pg.expect_download() as dl: pg.click('#btDl')
+    bh=open(dl.value.path(),encoding='utf-8').read(); assert 'te lo acerca' in bh; pg.wait_for_timeout(200)
+    st=pg.evaluate("adLoad().s.gral.p.bitacora"); assert st['add']==1 and st['imp']==1, st
+    p2=ctx.new_page(); reqs=[]; p2.route('**/*', lambda r,req: (reqs.append(req.url), r.abort())); p2.set_content(bh); p2.wait_for_timeout(300)
+    assert not [u for u in reqs if 'example.com' in u], 'abrir el archivo no contacta a la marca'
+    assert p2.evaluate('document.documentElement.scrollWidth')==390; assert not p2.evaluate(AAJS), ('contraste sponsor', p2.evaluate(AAJS)); p2.screenshot(path=f'shots/{mode}_51spon.png')
+    p2.emulate_media(color_scheme='dark'); p2.wait_for_timeout(200); assert not p2.evaluate(AAJS), ('contraste sponsor oscuro', p2.evaluate(AAJS)); p2.screenshot(path=f'shots/{mode}_51sponDark.png')
+    p2.emulate_media(media='print',color_scheme='light'); p2.wait_for_timeout(200); assert p2.is_visible('.spu') and p2.is_visible('.sp'); p2.screenshot(path=f'shots/{mode}_51sponPrint.png'); p2.close()
+    # destildar: sale sin aviso, queda guardado en ese viaje y la copia arranca de nuevo
+    pg.click('#btSpon'); pg.wait_for_timeout(600); assert 'te lo acerca' not in pg.evaluate('BT.html') and pg.evaluate('adLoad().s.gral.p.bitacora.hide')==1
+    with pg.expect_download(): pg.click('#btDl')
+    pg.wait_for_timeout(200); assert pg.evaluate('adLoad().s.gral.p.bitacora.add')==1, 'sin aviso no suma'
+    pg.evaluate('closeModal()'); pg.wait_for_timeout(200); pg.click('#bitaTrip'); pg.wait_for_timeout(700); assert not pg.is_checked('#btSpon') and pg.evaluate("JSON.parse(localStorage.getItem('tw.trips')).find(t=>t.id==='sptest').btSpon")==False
+    assert 'btSpon' not in json.dumps(pg.evaluate('shClean(cur)')); pg.evaluate('closeModal()')
+    # agencia: solo si lo tilda
+    pg.evaluate("delete cur.btSpon; saveCur(); localStorage.setItem('tw.agency', JSON.stringify({on:true,name:'Rumbo Sur Viajes',color:'mar'})); applyAgencyBrand(); renderTrip()"); pg.wait_for_timeout(400)
+    pg.click('#bitaTrip'); pg.wait_for_timeout(700); assert not pg.is_checked('#btSpon') and 'te lo acerca' not in pg.evaluate('BT.html') and 'agencia va solo' in pg.inner_text('#btSponBox')
+    pg.click('#btSpon'); pg.wait_for_timeout(600); assert 'te lo acerca' in pg.evaluate('BT.html') and 'Rumbo Sur' in pg.evaluate('BT.html'); pg.evaluate('closeModal()')
+    # ejemplo para marcas (con agencia activa no toma su marca)
+    pg.evaluate("trips=trips.filter(x=>x.id!=='sptest'); saveTrips(); SPONSORS.length=0; renderBrands()"); pg.wait_for_timeout(400); n0=pg.evaluate('trips.length')
+    pg.click('#brDemo'); pg.wait_for_timeout(600); assert 'Tu marca' in pg.evaluate('SD.html') and 'Ejemplo para marcas' in pg.evaluate('SD.html') and 'Rumbo Sur' not in pg.evaluate('SD.html')
+    pg.fill('#sdB','Café del Puerto'); pg.fill('#sdT','Tostado en origen.'); pg.wait_for_timeout(700); assert 'Café del Puerto' in pg.evaluate("document.querySelector('#sdFrame').srcdoc") and 'Tostado en origen.' in pg.evaluate('SD.html')
+    assert pg.evaluate('document.documentElement.scrollWidth')==390; aaSheet(pg,'ejemplo para marcas'); pg.screenshot(path=f'shots/{mode}_51demo.png')
+    pg.evaluate("setTheme('dark')"); pg.wait_for_timeout(300); pg.screenshot(path=f'shots/{mode}_51demoDark.png'); pg.evaluate("setTheme('light')")
+    with pg.expect_download() as dl: pg.click('#sdDl')
+    assert dl.value.suggested_filename=='ejemplo-bitacora-cafe-del-puerto.html', dl.value.suggested_filename
+    p2=ctx.new_page(); p2.set_content(open(dl.value.path(),encoding='utf-8').read()); p2.wait_for_timeout(300); assert p2.evaluate('document.documentElement.scrollWidth')==390 and not p2.evaluate(AAJS); p2.screenshot(path=f'shots/{mode}_51demoFile.png', full_page=True); p2.close()
+    pg.evaluate('closeModal()'); pg.wait_for_timeout(200); assert pg.evaluate('trips.length')==n0 and pg.evaluate("Object.keys(adLoad().s).includes('demo')")==False
+    pg.evaluate("localStorage.removeItem('tw.agency'); applyAgencyBrand(); renderLegal('publicidad')"); pg.wait_for_timeout(300); assert 'te lo acerca' in pg.inner_text('#lgBody')
+    pg.evaluate("PREFS.ads=''; savePrefs(); cur=null; renderHome()"); pg.wait_for_timeout(300)
     print('ERRORS',errs)
     b.close()
