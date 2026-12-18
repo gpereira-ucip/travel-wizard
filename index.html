@@ -693,6 +693,35 @@ html.agency .top .wrap{gap:7px}
 .agsw{display:flex;gap:12px;align-items:flex-start;padding:12px;border-radius:14px;background:var(--bg2);border:1px solid var(--line);cursor:pointer;margin-bottom:14px}
 .agsw input{width:22px;height:22px;margin:1px 0 0;accent-color:var(--gold-ink);flex:none}
 .agsw b{display:block}.agsw small{display:block;color:var(--muted);font-size:13px}
+/* Panel interno de sponsors (mejora 40) */
+.spsteps{margin:0 0 16px;padding:16px 16px 16px 38px;background:var(--card);border:1px solid var(--line);border-radius:var(--r2);display:grid;gap:8px;font-size:14.5px}
+.spsum{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:6px;margin:0 0 14px}
+.spn{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:10px 2px;text-align:center}.spn b{display:block;font-family:var(--serif);font-size:26px;line-height:1.1}.spn span{display:block;font-size:11px;color:var(--muted);font-weight:600}
+.spn.on b{color:var(--teal-ink)}.spn.next b{color:var(--gold-ink)}.spn.inc b{color:var(--coral-ink)}
+.sphead{display:flex;align-items:center;gap:10px}.sphead h2{margin-right:auto}
+.spc{background:var(--card);border:1px solid var(--line);border-radius:var(--r2);padding:14px;margin-bottom:12px;box-shadow:var(--sh1)}
+.sphd{display:flex;gap:12px;align-items:center;margin-bottom:10px;min-width:0}.sphd .grow{min-width:0;flex:1}.sphd b{display:block;overflow-wrap:anywhere}.sphd small{display:block;color:var(--muted);font-size:13px;overflow-wrap:anywhere}
+.spmk{width:44px;height:44px;border-radius:12px;background:var(--bg2) center/cover no-repeat;display:grid;place-items:center;font-size:21px;font-weight:700;flex:none;color:var(--ink)}
+.spst{font-size:11.5px;font-weight:700;padding:3px 9px;border-radius:999px;flex:none;border:1px solid currentColor;color:var(--muted)}
+.spst.on{color:var(--teal-ink)}.spst.next{color:var(--gold-ink)}.spst.inc{color:var(--coral-ink)}
+.spline{font-size:13px;margin:6px 0;display:flex;flex-wrap:wrap;gap:5px;align-items:center}.spline .tag{background:var(--bg2);color:var(--ink);font-weight:600}
+.sperr{font-size:13px;color:var(--coral-ink);margin:8px 0 0;font-weight:600}.sperr.ok{color:var(--teal-ink)}.sperr:empty{display:none}
+.spact{display:flex;flex-wrap:wrap;gap:6px;margin-top:12px}
+.spbtns{display:flex;flex-wrap:wrap;gap:8px}
+.spempty{text-align:center;padding:22px 18px}.spempty .spe{font-size:40px}.spempty b{display:block;margin:6px 0 2px}
+.spsheet h4{font-family:var(--serif);font-size:22px;font-weight:600;margin:20px 0 10px;padding-top:14px;border-top:1px solid var(--line)}
+.spsheet .spform>h4:first-child{border-top:0;padding-top:0;margin-top:4px}
+.spsheet .row2{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:10px}
+.spsheet .hint{font-size:12.5px;color:var(--muted);margin:6px 2px 0}
+.spsheet .flbl{display:block;font-size:12px;font-weight:700;text-transform:uppercase;letter-spacing:.8px;color:var(--muted);margin-bottom:6px}
+.chips.sm{gap:6px}.chips.sm .chip{padding:7px 11px;font-size:13px}
+.spsub{margin:12px 0 0;padding:12px;border-radius:14px;background:var(--bg2);border:1px solid var(--line)}.spsub[hidden]{display:none}.spsub .field:last-child{margin-bottom:0}
+.spsub .inp,.spsub .chip:not(.on){background:var(--card)}
+.spprev{margin:0 0 8px;cursor:default}
+.spmini{font-size:13px;padding:9px 12px;border:1px dashed var(--line);border-radius:12px;margin-bottom:6px;background:var(--card)}
+.spjson{font-family:ui-monospace,Menlo,Consolas,monospace;font-size:12.5px;line-height:1.45;white-space:pre;overflow:auto}
+.spsave{position:sticky;bottom:calc(-18px - var(--safe-b));background:var(--bg);padding:12px 0 calc(6px + var(--safe-b));margin-top:14px;border-top:1px solid var(--line)}
+.sptest .spon .sl::after{content:' · prueba'}
 .aglogo{display:flex;gap:12px;align-items:center;flex-wrap:wrap}
 .aglogo .ph{width:64px;height:64px;border-radius:16px;border:1.5px dashed var(--line);display:grid;place-items:center;color:var(--muted);font-size:24px;background:var(--bg2);overflow:hidden}
 .aglogo .ph img{width:100%;height:100%;object-fit:contain;background:#fff}
@@ -975,7 +1004,7 @@ body.touring{overflow:hidden}
    Un solo archivo. Funciona con conexión (fotos, clima y lugares en vivo),
    dentro de Claude (itinerario armado por Claude) o en modo básico.
    ========================================================= */
-const VERSION = '0.41';
+const VERSION = '0.42';
 const $ = (s, r=document) => r.querySelector(s);
 const $$ = (s, r=document) => [...r.querySelectorAll(s)];
 const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
@@ -1378,6 +1407,7 @@ function affTableHTML(){ const o=affLoad();
 
 /* Novedades por versión (mejora 1) */
 const NEWS = [
+  ['0.42','18 dic 2026',['Nuevo «Panel de sponsors» para el equipo (al pie de «Para marcas» o en el buscador): se carga cada marca con su tarjeta, logo, enlace, fechas de inicio y fin, dónde aparece y a quién le habla, con la vista previa al lado.','Cada sponsor muestra si está activo, programado, vencido, pausado o incompleto, y qué le falta para salir.','«Probar en este teléfono» lo muestra en la app como si estuviera publicado, con «· prueba» al lado de «Patrocinado» y sin contarlo en la medición.','Todo queda en un sponsors.json que se descarga, se copia o se edita a mano; al subirlo al sitio, la app lo lee al abrir sin tocar el código.']],
   ['0.41','17 dic 2026',['La bitácora que descargás ya puede llevar un patrocinador del viaje: un solo aviso debajo de la portada, «Este viaje te lo acerca…», siempre señalado como «Patrocinado». Lo ves en la vista previa antes de descargar y, si no lo querés, lo destildás y queda así para ese viaje.','Hoy no hay marcas patrocinando, así que tus bitácoras salen igual que siempre. En las de agencia el aviso no va nunca, salvo que la agencia lo tilde.','En «Para marcas», el nuevo «Ver ejemplo» muestra cómo quedaría una marca en la bitácora: escribís el nombre y la frase, y se puede descargar para mostrársela.']],
   ['0.40','16 dic 2026',['Nuevo «Kit de prensa» (al pie del inicio, en «Para marcas» o en el buscador): todo lo que hace falta para contar qué es Travel Wizard en una nota, un blog o una red social.','Con un toque se baja un .zip con el logo en varias versiones, cuatro capturas verticales, una portada horizontal y los textos listos: en una frase, corto y largo.','También podés copiar cada texto o bajar cada imagen por separado. Funciona sin internet y las pantallas usan un viaje inventado: nunca muestran los tuyos.']],
   ['0.39','15 dic 2026',['Ahora vos decidís cómo son los avisos: «según mi viaje» (destino, fechas, quiénes viajan, intereses, presupuesto y valija) o «generales». Hasta que no digas que sí, los avisos patrocinados no miran tu viaje.','Se elige en la tarjeta del inicio y se cambia cuando quieras en ⚙️ Ajustes → Publicidad, o desde «¿Por qué veo esto?» en cualquier aviso. Antes de elegir te mostramos exactamente qué datos se usarían.','Con avisos generales la app funciona igual: no se pierde nada.']],
@@ -1438,7 +1468,7 @@ function applyAccent(k){
   document.documentElement.classList.toggle('acc', !!a); document.documentElement.dataset.acc = a?k:'clasico';
 }
 function accVars(t){ const a=accOf(t&&t.accent); if(!a) return ''; const [n,n2,g,g2]=a.v; return `--night:${n};--night2:${n2};--gold:${g};--gold2:${g2};--tacc:${g};`; }
-const ROADMAP = {total:200, done:[1,2,3,4,5,6,7,8,9,10,11,12,13,14,15,16,17,18,19,20,21,22,23,24,25,26,27,28,29,30,31,32,33,34,35,36,37,38,39,151,164]};
+const ROADMAP = {total:200, done:[1,2,3,4,5,6,7,8,9,10,11,12,13,14,15,16,17,18,19,20,21,22,23,24,25,26,27,28,29,30,31,32,33,34,35,36,37,38,39,40,151,164]};
 const BK = {
   vuelo:{e:'✈️',l:'Vuelo'}, tren:{e:'🚆',l:'Tren'}, bus:{e:'🚌',l:'Micro / bus'}, barco:{e:'⛴️',l:'Barco / ferry'},
   hotel:{e:'🏨',l:'Hotel'}, airbnb:{e:'🏠',l:'Airbnb / depto'}, auto:{e:'🚗',l:'Alquiler de auto'},
@@ -3721,6 +3751,7 @@ function searchIndex(){
    ['✨','Nuevo viaje','Armá un viaje con el asistente','crear armar planificar',()=>startWizard()],
    ['🎯','Elegir mis avisos','Según tu viaje o generales','publicidad personalizada avisos consentimiento permiso desactivar preferencias patrocinado privacidad',()=>openAdPrefs()],
    ['🤝','Para marcas','Sponsors y publicidad en Travel Wizard','sponsor publicidad anunciar contacto',()=>renderBrands()],
+   ['🗂️','Panel de sponsors','Uso interno: alta, fechas, segmentación y sponsors.json','panel sponsors interno alta marcas vigencia segmentacion creatividades json administrar cargar anunciantes',()=>renderSpAdmin()],
    ['📰','Kit de prensa','Logo, capturas y textos para contar qué es la app','prensa kit nota periodista blog medios logo capturas descripcion descargar difusion',()=>renderPress()],
    ['★','Planes: Gratis y Premium','Qué incluye cada plan y qué llega pronto','planes premium gratis precio suscripcion pagar plan cupon codigo descuento promocion lanzamiento',()=>renderPlans()],
    ['🏷️','Marca blanca para agencias','Tu logo, colores y contacto en la app','agencia agencias marca blanca logo colores contacto empresa operador turismo',()=>renderAgency()],
@@ -4128,6 +4159,7 @@ function adLoad(){ try{ const o=JSON.parse(localStorage.getItem('tw.adstats')||'
 function adSave(o){ try{ localStorage.setItem('tw.adstats', JSON.stringify(o)); }catch(e){} }
 function adLog(id,place,ev){
   if(!id||!AD_EV.includes(ev)) return; const o=adLoad(), day=D.today(), sp=SPONSORS.find(x=>x.id===id);
+  if(sp&&sp._src==='test') return; // los de prueba del panel no se miden
   const r=o.s[id]=o.s[id]||{brand:'',title:'',p:{},d:{}};
   if(id==='house'){ r.brand='Espacio propio'; r.title='Tu marca acá (espacio disponible)'; } else if(sp){ r.brand=sp.brand||sp.title||id; r.title=sp.title||''; }
   const pl=r.p[place]=r.p[place]||{imp:0,clk:0,add:0,hide:0}; pl[ev]=(pl[ev]||0)+1;
@@ -4236,11 +4268,12 @@ function renderBrands(){
       <div class="fmt" style="display:flex;flex-direction:column;gap:8px;justify-content:center"><button class="btn sm" data-logo="light">⬇️ Logo claro</button><button class="btn ghost sm" data-logo="dark">⬇️ Logo oscuro</button><button class="btn ghost sm" data-logo="icon">⬇️ Ícono</button></div>
     </div>
     <p class="small muted" style="margin:10px 2px 0">¿Vas a escribir sobre la app? En el <button type="button" class="linkbtn" id="brPress">Kit de prensa</button> están el logo, las capturas y los textos.</p>
+    <p class="small muted" style="margin:6px 2px 0">¿Sos del equipo? <button type="button" class="linkbtn" id="brPanel">Panel interno de sponsors</button></p>
     <h2>Contacto comercial</h2>
     <div class="card">${CONTACT_EMAIL?`<p>Escribinos a <b>${esc(CONTACT_EMAIL)}</b></p><a class="btn" href="mailto:${esc(CONTACT_EMAIL)}?subject=${encodeURIComponent('Quiero anunciar en Travel Wizard')}">✉️ Quiero anunciar</a>`:`<p class="muted">Muy pronto: dirección de contacto comercial.</p>`}</div>
     <div class="toolbar"><button class="btn ghost" id="backHome">← Volver al inicio</button></div>
     <div class="foot">Travel Wizard · ${VERSION}</div></div>`;
-  $('#backHome').onclick=renderHome; $('#brPress').onclick=()=>renderPress(); $('#brDemo').onclick=openSponDemo; wireAdReport();
+  $('#backHome').onclick=renderHome; $('#brPress').onclick=()=>renderPress(); $('#brPanel').onclick=()=>renderSpAdmin(); $('#brDemo').onclick=openSponDemo; wireAdReport();
   $$('[data-logo]').forEach(b=>b.onclick=()=>saveFile(`travel-wizard-${b.dataset.logo==='icon'?'icono':'logo-'+(b.dataset.logo==='light'?'claro':'oscuro')}.svg`, logoFile(b.dataset.logo), 'image/svg+xml'));
 }
 
@@ -4802,8 +4835,274 @@ addEventListener('keydown',e=>{
   else if(l==='p'&&v==='trip'&&$('#presTrip')){ e.preventDefault(); $('#presTrip').click(); }
 });
 
+/* ---------- Panel interno de sponsors (mejora 40) ----------
+   Ruta #/sponsors (desde «Para marcas» y el buscador). Alta, vigencia, segmentación y creatividades de cada marca, guardado en
+   tw.spadmin = {v:1, list:[sponsor], test:false} (solo en este dispositivo). «Descargar sponsors.json» arma el archivo que se sube al repo
+   junto a index.html: en la web la app lo lee al abrir (spFetch → spIngest) y lo suma a SPONSORS sin tocar el código.
+   Formato: {formato:'travel-wizard-sponsors', version:1, actualizado, sponsors:[...]} o una lista suelta. Todo pasa por spClean
+   (lista blanca campo por campo); solo entran los listos (spReady: completos y sin off:true). «Probar en este teléfono» suma los
+   del panel a la app con «· prueba» al lado de «Patrocinado» y sin medir (_src:'test'). */
+const SP_WHERE=[['home','🏠','Inicio'],['reservas','🎫','Reservas'],['comparador','🛡️','Comparador'],['valijas','🧳','Valija'],['alertas','🔔','Alertas'],['itinerario','🗺️','Itinerario'],['bitacora','📖','Bitácora']];
+const SP_FMT='travel-wizard-sponsors', SP_MES=['ene','feb','mar','abr','may','jun','jul','ago','sep','oct','nov','dic'];
+let SP_REMOTE=[], SP_HID=[], SPE=null, SP_REM_OK=false;
+const spURL=u=>typeof u==='string'&&/^https?:\/\/[^\s"'<>`]+$/i.test(u.trim());
+const spDate=d=>typeof d==='string'&&/^\d{4}-\d\d-\d\d$/.test(d);
+const spImgOK=u=>typeof u==='string'&&u.length<400e3&&/^data:image\/(png|jpeg|webp);base64,[A-Za-z0-9+/=]+$/.test(u);
+function spClean(o){
+  if(!o||typeof o!=='object'||Array.isArray(o)) return null;
+  const str=(v,n)=>typeof v==='string'?v.replace(/\s+/g,' ').trim().slice(0,n):'', s={};
+  const arr=(v,ok)=>[...new Set((Array.isArray(v)?v:v==null?[]:[v]).filter(ok))];
+  const fin=(v,a,b)=>typeof v==='number'&&isFinite(v)&&v>=a&&v<=b;
+  s.id=str(o.id,40).toLowerCase().replace(/[^a-z0-9]+/g,'-').replace(/^-+|-+$/g,'');
+  [['brand',40],['title',70],['text',180],['cta',28],['emoji',8]].forEach(([k,n])=>{ const v=str(o[k],n); if(v) s[k]=v; });
+  if(spURL(o.url)) s.url=o.url.trim();
+  if(spImgOK(o.logo)) s.logo=o.logo;
+  if(spImgOK(o.img)||spURL(o.img)) s.img=o.img.trim();
+  const w=arr(o.where,x=>SP_WHERE.some(p=>p[0]===x)); if(w.length) s.where=w;
+  const dest=arr(o.dest,x=>typeof x==='string'&&x.trim()).map(x=>str(x,40)).slice(0,30); if(dest.length) s.dest=dest;
+  [['kind',x=>Object.prototype.hasOwnProperty.call(SEG_KIND,x)],['ints',x=>Object.prototype.hasOwnProperty.call(CAT,x)],['level',x=>Object.prototype.hasOwnProperty.call(LEVELS,x)],['pack',x=>Object.prototype.hasOwnProperty.call(PACK_KEYS,x)]]
+    .forEach(([k,ok])=>{ const v=arr(o[k],x=>typeof x==='string'&&ok(x)); if(v.length) s[k]=v; });
+  const m=arr(o.months,x=>Number.isInteger(x)&&x>=1&&x<=12).sort((a,b)=>a-b); if(m.length) s.months=m;
+  if(typeof o.kids==='boolean') s.kids=o.kids; if(typeof o.intl==='boolean') s.intl=o.intl;
+  if(spDate(o.from)) s.from=o.from; if(spDate(o.to)) s.to=o.to;
+  if(fin(o.weight,.1,10)&&o.weight!==1) s.weight=o.weight;
+  if(typeof o.cat==='string'&&Object.prototype.hasOwnProperty.call(REC_CAT,o.cat)) s.cat=o.cat;
+  const ad=str(o.address,90); if(ad) s.address=ad;
+  if(typeof o.time==='string'&&/^([01]\d|2[0-3]):[0-5]\d$/.test(o.time)) s.time=o.time;
+  if(fin(o.lat,-90,90)&&fin(o.lon,-180,180)){ s.lat=o.lat; s.lon=o.lon; }
+  if(o.cmp==='seguro'||o.cmp==='esim') s.cmp=o.cmp;
+  const pl=str(o.plan,40); if(pl) s.plan=pl;
+  [['price',0,1e7],['med',0,1e9],['gb',0,1e4],['days',0,3650]].forEach(([k,a,b])=>{ if(fin(o[k],a,b)) s[k]=o[k]; });
+  ['cur','mcur'].forEach(k=>{ if(typeof o[k]==='string'&&/^[A-Z]{3}$/.test(o[k])) s[k]=o[k]; });
+  const pk=arr(o.perks,x=>typeof x==='string'&&x.trim()).map(x=>str(x,40)).slice(0,6); if(pk.length) s.perks=pk;
+  if(o.off===true) s.off=true;
+  return s;
+}
+function spSlug(b){ return (norm(b||'marca').replace(/[^a-z0-9]+/g,'-').replace(/^-+|-+$/g,'').slice(0,24)||'marca')+'-'+uid().slice(0,4); }
+function spDedupe(list){ const seen=new Set(); return list.map(s=>{ let id=s.id||spSlug(s.brand); while(seen.has(id)) id=spSlug(s.brand); seen.add(id); return {...s,id}; }); }
+/* Qué le falta para salir: sin esto no aparece en la app aunque esté en el archivo. */
+function spProblems(s){
+  const p=[], w=s.where||[], card=!w.length||w.some(x=>['home','reservas','alertas','comparador'].includes(x));
+  if(!s.brand) p.push('Falta la marca.');
+  if(!s.url) p.push('Falta el enlace (tiene que empezar con https://).');
+  if(card&&!s.title) p.push('Falta el título de la tarjeta.');
+  if(card&&!s.text) p.push('Falta el texto de la tarjeta.');
+  if(w.includes('valijas')&&!(s.pack||[]).length) p.push('En la valija, elegí al lado de qué ítem va.');
+  if(w.includes('itinerario')&&!s.cat) p.push('En el itinerario, elegí si es restaurante, excursión o tienda.');
+  if(w.includes('comparador')&&!s.cmp) p.push('En el comparador, elegí seguro o eSIM.');
+  if(s.from&&s.to&&s.from>s.to) p.push('La fecha de fin es anterior a la de inicio.');
+  return p;
+}
+const spReady=s=>!s.off&&!spProblems(s).length;
+function spStatus(s,today){ today=today||D.today();
+  if(spProblems(s).length) return ['inc','Incompleto']; if(s.off) return ['off','Pausado'];
+  if(s.to&&s.to<today) return ['old','Vencido']; if(s.from&&s.from>today) return ['next','Programado']; return ['on','Activo']; }
+function spLoad(){ let o=null; try{ o=JSON.parse(localStorage.getItem('tw.spadmin')||'null'); }catch(e){}
+  if(!o||typeof o!=='object'||!Array.isArray(o.list)) return {v:1, list:[], test:false};
+  return {v:1, list:spDedupe(o.list.map(spClean).filter(Boolean)), test:o.test===true}; }
+function spSave(a){ try{ localStorage.setItem('tw.spadmin', JSON.stringify({v:1, list:a.list, test:!!a.test})); }catch(e){ toast('No se pudo guardar en este dispositivo'); } spApply(); }
+function spApply(){
+  for(let i=SPONSORS.length-1;i>=0;i--) if(SPONSORS[i]._src) SPONSORS.splice(i,1);
+  SPONSORS.push(...SP_HID.splice(0));
+  const add=new Map(), a=spLoad();
+  SP_REMOTE.filter(spReady).forEach(s=>add.set(s.id,{...s,_src:'json'}));
+  if(a.test) a.list.filter(spReady).forEach(s=>add.set(s.id,{...s,_src:'test'}));
+  add.forEach((s,id)=>{ const i=SPONSORS.findIndex(x=>x.id===id); if(i>=0) SP_HID.push(...SPONSORS.splice(i,1)); SPONSORS.push(s); });
+  document.body.classList.toggle('sptest', [...add.values()].some(s=>s._src==='test'));
+}
+function spIngest(j){
+  const raw=Array.isArray(j)?j:(j&&typeof j==='object'&&Array.isArray(j.sponsors)?j.sponsors:null); if(!raw) return false;
+  SP_REMOTE=spDedupe(raw.map(spClean).filter(Boolean)); SP_REM_OK=true; spApply(); return true;
+}
+function spFetch(){
+  try{ if(!/^https?:$/.test(location.protocol)||inFrame()||typeof fetch!=='function') return; }catch(e){ return; }
+  fetch('sponsors.json',{cache:'no-cache'}).then(r=>r.ok?r.json():null).then(j=>{
+    if(!spIngest(j)||!SP_REMOTE.some(spReady)||$('#modalRoot').innerHTML) return;
+    const h=hereHash(); if(h==='#/'||h==='#/sponsors'||tripOfHash(h)) route();
+  }).catch(()=>{});
+}
+function spExport(list){ return JSON.stringify({formato:SP_FMT, version:1, actualizado:D.today(), sponsors:list.map(s=>{ const c={...s}; delete c._src; return c; })}, null, 2)+'\n'; }
+function spSegTxt(s){
+  const b=[];
+  if(s.dest) b.push('📍 '+s.dest.join(', '));
+  if(s.kind) b.push('👥 '+s.kind.map(k=>SEG_KIND_P[k]).join(', '));
+  if(s.kids!=null&&!s.kind) b.push(s.kids?'👶 con chicos':'🧑 sin chicos');
+  if(s.ints) b.push('🎯 '+s.ints.map(i=>(CAT[i]||{l:i}).l.toLowerCase()).join(', '));
+  if(s.level) b.push('💰 '+s.level.map(l=>LEVELS[l].l.toLowerCase()).join(', '));
+  if(s.intl!=null) b.push(s.intl?'✈️ internacional':'🚌 dentro del país');
+  if(s.months) b.push('📅 '+s.months.map(m=>SP_MES[m-1]).join(', '));
+  return b;
+}
+function spWhen(s){ const f=d=>D.nice(d,{day:'numeric',month:'short',year:'numeric'});
+  return s.from&&s.to?`del ${f(s.from)} al ${f(s.to)}`:s.from?`desde el ${f(s.from)}`:s.to?`hasta el ${f(s.to)}`:'sin fecha de fin'; }
+function spMark(s,cls){ return `<span class="spmk ${cls||''}" aria-hidden="true" style="${s.logo||s.img?`background-image:url('${esc(s.logo||s.img)}')`:''}">${s.logo||s.img?'':esc(s.emoji||(s.brand||'?').slice(0,1).toUpperCase())}</span>`; }
+function spCardHTML(s,today){
+  const [k,l]=spStatus(s,today), seg=spSegTxt(s), pr=spProblems(s);
+  return `<article class="spc" data-spid="${esc(s.id)}"><div class="sphd">${spMark(s)}<div class="grow"><b>${esc(s.brand||'Sin marca')}</b><small>${esc(s.title||s.text||'—')}</small></div><span class="spst ${k}">${l}</span></div>
+    <div class="spline"><span class="muted">Dónde:</span> ${(s.where||[]).length?s.where.map(w=>{ const p=SP_WHERE.find(x=>x[0]===w); return `<span class="tag">${p[1]} ${p[2]}</span>`; }).join(' '):'<span class="tag">En cualquier lugar con tarjeta</span>'}</div>
+    <div class="spline"><span class="muted">A quién:</span> ${seg.length?seg.map(x=>`<span class="tag">${esc(x)}</span>`).join(' '):'<span class="tag">Todos (también avisos generales)</span>'}</div>
+    <div class="spline"><span class="muted">Cuándo:</span> ${esc(spWhen(s))}${s.weight?` · peso ${esc(s.weight)}`:''}</div>
+    ${pr.length?`<p class="sperr">${pr.map(esc).join(' ')}</p>`:''}
+    <div class="spact"><button class="btn sm" data-sped="${esc(s.id)}">✏️ Editar</button><button class="btn sm ghost" data-spdup="${esc(s.id)}">Duplicar</button><button class="btn sm ghost" data-spoff="${esc(s.id)}">${s.off?'Activar':'Pausar'}</button><button class="btn sm ghost" data-spdel="${esc(s.id)}" aria-label="Borrar ${esc(s.brand||'sponsor')}">🗑️</button></div></article>`;
+}
+function renderSpAdmin(){
+  cur=null; document.body.classList.remove('intrip'); applyAccent(null); window.scrollTo(0,0);
+  const web=(()=>{ try{ return /^https?:$/.test(location.protocol)&&!inFrame(); }catch(e){ return false; } })();
+  app.innerHTML=`<section class="hero">${starsSVG()}<div class="wrap" style="position:relative"><div class="eyebrow">Uso interno · equipo de Travel Wizard</div><h1>Panel de<br><em>sponsors.</em></h1><p>Cargá cada marca, cuándo sale, a quién le habla y cómo se ve. Queda todo en un archivo que se sube al sitio sin tocar el código.</p></div></section>
+  <div class="wrap doc" id="spPg">
+    <ol class="spsteps"><li><b>Cargá</b> la marca, la tarjeta, las fechas y a quién le habla.</li><li><b>Probala</b> en este teléfono: la ves en la app como si estuviera publicada.</li><li><b>Descargá sponsors.json</b> y subilo al repositorio, al lado de index.html. La app lo lee al abrir.</li></ol>
+    <div class="spsum" id="spSum" role="status"></div>
+    <label class="agsw" for="spTest"><input type="checkbox" id="spTest"><span><b>Probar en este teléfono</b><small>Los activos se ven en la app con «· prueba» al lado de «Patrocinado». No se miden ni salen de este dispositivo.</small></span></label>
+    <div class="sphead"><h2>Sponsors</h2><button class="btn sm" id="spNew">＋ Nuevo sponsor</button></div>
+    <div id="spList"></div>
+    <h2>El archivo</h2>
+    <div class="card"><p style="margin-top:0">Todo lo del panel en un JSON que se puede leer y editar a mano. Los incompletos y los pausados viajan en el archivo pero no aparecen en la app.</p>
+      <div class="spbtns"><button class="btn sm" id="spDl">⬇️ Descargar sponsors.json</button><button class="btn sm ghost" id="spCopy">📋 Copiar</button><button class="btn sm ghost" id="spJson">✍️ Editar el JSON</button><button class="btn sm ghost" id="spUp">⬆️ Importar</button><input type="file" id="spFile" accept="application/json,.json" class="hidden"></div>
+      <p class="small muted" id="spRemote" style="margin:12px 0 0">${SP_REMOTE.length?`Publicados ahora en el sitio: <b>${SP_REMOTE.length}</b> (${SP_REMOTE.filter(spReady).length} listos). <button type="button" class="linkbtn" id="spPull">Traerlos al panel</button>`:web?(SP_REM_OK?'El sitio todavía no tiene sponsors publicados.':'No se encontró sponsors.json en el sitio: subilo para publicar.'):'Abierta como archivo o dentro de Claude, la app no lee sponsors.json del sitio: para editarlo, usá «Importar».'}</p></div>
+    <h2>Preguntas</h2>
+    <div class="card plfaq">
+      <details><summary>¿Dónde va el archivo?</summary><p>En el repositorio, en la misma carpeta que index.html, con el nombre <b>sponsors.json</b> (reemplazá el que está). Al publicarse, la app de todos lo lee cada vez que se abre con internet. Los sponsors escritos en el código (<code>SPONSORS</code>) siguen andando; si uno tiene el mismo id, manda el del archivo.</p></details>
+      <details><summary>¿Qué pasa con las fechas?</summary><p>Un sponsor programado aparece solo desde su fecha de inicio y deja de aparecer después de la fecha de fin, sin que nadie lo saque. Sin fechas, sale hasta que lo pauses.</p></details>
+      <details><summary>¿Y la segmentación?</summary><p>Si no marcás nada en «A quién», lo ve todo el mundo, también quienes eligieron avisos generales. Si marcás algo, lo ven solo quienes aceptaron avisos según su viaje y cumplen <b>todo</b> lo marcado. Cuantos más criterios coinciden, más chances tiene de salir; el peso las multiplica.</p></details>
+      <details><summary>¿Esto es privado?</summary><p>El panel queda en este dispositivo. El archivo publicado lo puede ver cualquiera, como los avisos: no pongas montos negociados, contactos privados ni notas internas.</p></details>
+      <details><summary>¿Hay campos que no están en el formulario?</summary><p>Sí: imagen por enlace (<code>img</code>), coordenadas del lugar (<code>lat</code>, <code>lon</code>) y datos del comparador como cobertura médica (<code>med</code>, <code>mcur</code>), gigas (<code>gb</code>), días (<code>days</code>) y beneficios (<code>perks</code>). Se cargan en «Editar el JSON» y el panel los conserva.</p></details>
+    </div>
+    <div class="toolbar"><button class="btn ghost" id="spBack">← Para marcas</button></div>
+    <div class="foot">Travel Wizard · ${VERSION}</div></div>`;
+  spDraw();
+  $('#spBack').onclick=()=>renderBrands(); $('#spNew').onclick=()=>spEdit(null);
+  $('#spTest').checked=spLoad().test; $('#spTest').onchange=e=>{ const a=spLoad(); a.test=e.target.checked; spSave(a); spDraw(); toast(a.test?'Listo: los activos se ven en la app':'Prueba apagada'); };
+  $('#spDl').onclick=()=>saveFile('sponsors.json', spExport(spLoad().list), 'application/json');
+  $('#spCopy').onclick=async()=>{ try{ await navigator.clipboard.writeText(spExport(spLoad().list)); toast('JSON copiado'); }catch(e){ showText('sponsors.json', spExport(spLoad().list)); } };
+  $('#spJson').onclick=spJsonEdit; $('#spUp').onclick=()=>$('#spFile').click();
+  $('#spFile').onchange=async e=>{ const f=e.target.files[0]; e.target.value=''; if(!f) return; let j=null; try{ j=JSON.parse(await f.text()); }catch(er){} spMerge(j); };
+  const pull=$('#spPull'); if(pull) pull.onclick=()=>spMerge({sponsors:SP_REMOTE});
+}
+function spDraw(){
+  const a=spLoad(), today=D.today(), box=$('#spList'); if(!box) return;
+  const n={on:0,next:0,old:0,off:0,inc:0}; a.list.forEach(s=>n[spStatus(s,today)[0]]++);
+  $('#spSum').innerHTML=[['on','activos'],['next','programados'],['old','vencidos'],['off','pausados'],['inc','incompletos']].map(([k,l])=>`<div class="spn ${k}"><b>${n[k]}</b><span>${l}</span></div>`).join('');
+  const ord={on:0,next:1,inc:2,off:3,old:4};
+  box.innerHTML=a.list.length?a.list.slice().sort((x,y)=>ord[spStatus(x,today)[0]]-ord[spStatus(y,today)[0]]).map(s=>spCardHTML(s,today)).join('')
+    :`<div class="card spempty"><div class="spe" aria-hidden="true">🤝</div><b>Todavía no hay sponsors cargados</b><p class="muted small">Cuando cierres un acuerdo con una marca, cargala acá. También podés importar un sponsors.json.</p><button class="btn sm" id="spNew2">＋ Cargar el primero</button></div>`;
+  const n2=$('#spNew2'); if(n2) n2.onclick=()=>spEdit(null);
+  $$('[data-sped]',box).forEach(b=>b.onclick=()=>spEdit(b.dataset.sped));
+  $$('[data-spdup]',box).forEach(b=>b.onclick=()=>{ const a=spLoad(), s=a.list.find(x=>x.id===b.dataset.spdup); if(!s) return; const c={...s, id:spSlug(s.brand), off:true}; a.list.push(c); spSave(a); spDraw(); toast('Copia creada (pausada)'); });
+  $$('[data-spoff]',box).forEach(b=>b.onclick=()=>{ const a=spLoad(), s=a.list.find(x=>x.id===b.dataset.spoff); if(!s) return; if(s.off) delete s.off; else s.off=true; spSave(a); spDraw(); toast(s.off?'Pausado':'Activado'); });
+  $$('[data-spdel]',box).forEach(b=>b.onclick=()=>{ const s=spLoad().list.find(x=>x.id===b.dataset.spdel); if(!s) return;
+    confirmModal(`¿Borrar ${s.brand||'este sponsor'}?`,'Sale del panel. Si ya estaba en sponsors.json, sigue publicado hasta que subas el archivo nuevo.',()=>{ const a=spLoad(); a.list=a.list.filter(x=>x.id!==s.id); spSave(a); spDraw(); toast('Sponsor borrado'); }); });
+}
+function spMerge(j){
+  const raw=Array.isArray(j)?j:(j&&typeof j==='object'&&Array.isArray(j.sponsors)?j.sponsors:null);
+  if(!raw){ toast('Ese archivo no es un sponsors.json'); return; }
+  const inc=raw.map(spClean).filter(Boolean), bad=raw.length-inc.length, a=spLoad(); let nw=0, up=0;
+  inc.forEach(s=>{ const i=s.id?a.list.findIndex(x=>x.id===s.id):-1; if(i>=0){ a.list[i]=s; up++; } else { a.list.push(s); nw++; } });
+  a.list=spDedupe(a.list); spSave(a); if($('#spPg')) renderSpAdmin();
+  toast(`${nw} nuevos, ${up} actualizados${bad?`, ${bad} descartados`:''}`, 3400);
+}
+function spJsonEdit(){
+  openModal(`<h3>Editar el JSON</h3><p class="muted small" style="margin:-6px 0 12px">Reemplaza todo lo del panel. Lo que no se entienda se descarta y te avisamos antes de guardar.</p>
+    <textarea class="inp spjson" id="spJsonTx" rows="14" spellcheck="false" aria-label="Contenido de sponsors.json">${esc(spExport(spLoad().list))}</textarea>
+    <p class="sperr" id="spJsonErr" role="alert" hidden></p>
+    <div class="row" style="margin-top:12px"><button class="btn ghost grow" data-close>Cancelar</button><button class="btn grow" id="spJsonOk">Aplicar</button></div>`);
+  $('#spJsonOk').onclick=()=>{ const er=$('#spJsonErr'); let j;
+    try{ j=JSON.parse($('#spJsonTx').value); }catch(e){ er.hidden=false; er.textContent='El JSON tiene un error de formato: revisá comas, comillas y llaves. ('+String(e.message||e).slice(0,90)+')'; return; }
+    const raw=Array.isArray(j)?j:(j&&typeof j==='object'&&Array.isArray(j.sponsors)?j.sponsors:null);
+    if(!raw){ er.hidden=false; er.textContent='Tiene que ser una lista de sponsors o un objeto con «sponsors».'; return; }
+    const list=raw.map(spClean).filter(Boolean), bad=raw.length-list.length;
+    if(bad&&!er.dataset.ok){ er.hidden=false; er.dataset.ok='1'; er.textContent=`${bad} ${bad>1?'elementos no son sponsors y se van':'elemento no es un sponsor y se va'} a descartar. Tocá «Aplicar» otra vez para seguir.`; return; }
+    const a=spLoad(); a.list=spDedupe(list); spSave(a); closeModal(); renderSpAdmin(); toast(`Listo: ${a.list.length} sponsors`); };
+  $('#spJsonTx').oninput=()=>{ const er=$('#spJsonErr'); er.hidden=true; delete er.dataset.ok; };
+}
+function spEdit(id){
+  const a=spLoad(), orig=id?a.list.find(x=>x.id===id):null;
+  SPE=orig?JSON.parse(JSON.stringify(orig)):{id:'', where:['home']};
+  const fld=(k,l,extra,hint,tag)=>`<div class="field"><label for="spf_${k}">${l}</label>${tag==='ta'?`<textarea class="inp" id="spf_${k}" data-spf="${k}" rows="2" ${extra}>${esc(SPE[k]||'')}</textarea>`:`<input class="inp" id="spf_${k}" data-spf="${k}" value="${esc(SPE[k]??'')}" ${extra}>`}${hint?`<div class="hint">${hint}</div>`:''}</div>`;
+  const chips=(k,opts,lbl)=>`<div class="chips sm" role="group" aria-label="${esc(lbl)}">${opts.map(([v,l])=>`<button type="button" class="chip" data-spa="${k}" data-v="${esc(v)}" aria-pressed="false">${l}</button>`).join('')}</div>`;
+  const sel=(k,l,opts)=>`<div class="field"><label for="spf_${k}">${l}</label><select class="inp" id="spf_${k}" data-sps="${k}">${opts.map(([v,t])=>`<option value="${esc(v)}">${esc(t)}</option>`).join('')}</select></div>`;
+  openModal(`<h3>${orig?'Editar sponsor':'Nuevo sponsor'}</h3>
+    <div class="spform">
+    <h4>Marca y tarjeta</h4>
+    ${fld('brand','Marca','maxlength="40" placeholder="Ej.: Café del Puerto"')}
+    ${fld('title','Título','maxlength="70" placeholder="Ej.: El mejor café de la costa"')}
+    ${fld('text','Texto','maxlength="180" placeholder="Una o dos frases sobre lo que ofrece."','','ta')}
+    <div class="row2">${fld('cta','Botón','maxlength="28" placeholder="Ver más"')}${fld('emoji','Emoji','maxlength="8" placeholder="☕"')}</div>
+    ${fld('url','Enlace','maxlength="400" inputmode="url" placeholder="https://marca.com/?utm_source=travelwizard"','Con el código de campaña de la marca, así mide sus visitas. Tiene que empezar con https://')}
+    <div class="field"><span class="flbl">Logo o imagen <span class="muted small">(opcional)</span></span><div class="aglogo"><div class="ph" id="spPh"></div><button type="button" class="btn sm ghost" id="spLg">⬆️ Subir</button><button type="button" class="btn sm ghost" id="spLgDel">Quitar</button><input type="file" id="spLgF" accept="image/png,image/jpeg,image/webp,image/svg+xml" class="hidden"></div><div class="hint">Se achica a 192 px y va dentro del archivo: mostrarla no le avisa nada a la marca. Sin imagen, va el emoji.</div></div>
+    <h4>Dónde aparece</h4>
+    ${chips('where',SP_WHERE.map(([v,e,l])=>[v,e+' '+l]),'Dónde aparece')}
+    <div class="spsub" data-spfor="valijas"><span class="flbl">Al lado de qué ítem de la valija</span>${chips('pack',Object.entries(PACK_KEYS).map(([k,p])=>[k,p.e+' '+p.l]),'Ítems de la valija')}</div>
+    <div class="spsub" data-spfor="itinerario">${sel('cat','Tipo de lugar',[['','Elegí…'],...Object.entries(REC_CAT).map(([k,c])=>[k,c.e+' '+c.l])])}<div class="row2">${fld('address','Dirección','maxlength="90" placeholder="Opcional"')}${fld('time','Hora sugerida','type="time"')}</div></div>
+    <div class="spsub" data-spfor="comparador">${sel('cmp','Qué ofrece',[['','Elegí…'],['seguro','🛡️ Seguro de viaje'],['esim','📶 eSIM / datos']])}<div class="row2">${fld('plan','Plan','maxlength="40" placeholder="Opcional"')}${fld('price','Precio desde','type="number" min="0" step="0.01" inputmode="decimal" placeholder="Opcional"')}</div>${fld('cur','Moneda del precio','maxlength="3" placeholder="USD" style="text-transform:uppercase"','El que informa la marca. No lo inventes.')}</div>
+    <h4>Cuándo</h4>
+    <div class="row2">${fld('from','Desde','type="date"')}${fld('to','Hasta','type="date"')}</div>
+    ${sel('weight','Peso',[['1','Normal'],['2','Doble'],['3','Triple'],['5','Máximo (×5)'],['0.5','Mitad']])}
+    <h4>A quién</h4>
+    <p class="hint" style="margin:-4px 2px 10px">Sin nada marcado lo ve todo el mundo. Con algo marcado, solo quienes aceptaron avisos según su viaje y cumplen todo.</p>
+    ${fld('dest','Destinos','maxlength="400" placeholder="Ej.: Italia, IT, Roma"','País, ciudad o código de país, separados por comas.')}
+    <span class="flbl">Quiénes viajan</span>${chips('kind',Object.keys(SEG_KIND).map(k=>[k,SEG_KIND_P[k].replace(/^./,c=>c.toUpperCase())]),'Quiénes viajan')}
+    <div class="row2" style="margin-top:14px">${sel('kids','Chicos',[['','Indistinto'],['true','Con chicos'],['false','Sin chicos']])}${sel('intl','Alcance',[['','Indistinto'],['true','Internacional'],['false','Dentro del país']])}</div>
+    <span class="flbl">Intereses</span>${chips('ints',INTERESTS.map(([k,e,l])=>[k,e+' '+l]),'Intereses')}
+    <span class="flbl" style="margin-top:14px">Presupuesto</span>${chips('level',Object.entries(LEVELS).map(([k,l])=>[k,l.e+' '+l.l]),'Presupuesto')}
+    <span class="flbl" style="margin-top:14px">Meses del viaje</span>${chips('months',SP_MES.map((m,i)=>[String(i+1),m]),'Meses del viaje')}
+    <h4>Así se ve</h4>
+    <div id="spPrev"></div>
+    <p class="sperr" id="spErr" role="status"></p>
+    </div>
+    <div class="row spsave"><button class="btn ghost grow" data-close>Cancelar</button><button class="btn grow" id="spOk">Guardar</button></div>`);
+  const sh=$('.modal .sheet'); if(sh) sh.classList.add('spsheet');
+  $$('[data-sps]').forEach(e=>{ const k=e.dataset.sps, v=SPE[k]; e.value=v==null?(k==='weight'?'1':''):String(v); });
+  const dst=$('#spf_dest'); if(dst) dst.value=(SPE.dest||[]).join(', ');
+  spEdSync();
+  $$('[data-spf]').forEach(e=>e.oninput=()=>{ spEdRead(); spEdSync(true); });
+  $$('[data-sps]').forEach(e=>e.onchange=()=>{ spEdRead(); spEdSync(true); });
+  $$('[data-spa]').forEach(b=>b.onclick=()=>{ const k=b.dataset.spa, v=k==='months'?+b.dataset.v:b.dataset.v, l=new Set(SPE[k]||[]); l.has(v)?l.delete(v):l.add(v);
+    SPE[k]=[...l]; if(!SPE[k].length) delete SPE[k]; spEdSync(true); });
+  $('#spLg').onclick=()=>$('#spLgF').click();
+  $('#spLgDel').onclick=()=>{ delete SPE.logo; if(SPE.img&&SPE.img.startsWith('data:')) delete SPE.img; spEdSync(true); };
+  $('#spLgF').onchange=async e=>{ const f=e.target.files[0]; e.target.value=''; if(!f) return;
+    try{ const d=await agLogoFile(f); if(!spImgOK(d)) throw new Error('grande'); SPE.logo=d; SPE.img=d; spEdSync(true); }catch(er){ toast('No se pudo usar esa imagen: probá con un PNG o JPG'); } };
+  $('#spOk').onclick=()=>{ spEdRead(); const s=spClean(SPE);
+    if(!s.brand){ const er=$('#spErr'); er.textContent='Poné al menos el nombre de la marca para guardarlo.'; $('#spf_brand').focus(); return; }
+    const a=spLoad(); if(!s.id||(!orig&&a.list.some(x=>x.id===s.id))) s.id=spSlug(s.brand);
+    const i=orig?a.list.findIndex(x=>x.id===orig.id):-1; if(i>=0) a.list[i]=s; else a.list.push(s);
+    spSave(a); closeModal(); if($('#spPg')) spDraw(); const p=spProblems(s).length;
+    toast(p?'Guardado como incompleto: no sale hasta completarlo':orig?'Cambios guardados':'Sponsor guardado', 3000); };
+}
+function spEdRead(){
+  $$('[data-spf]').forEach(e=>{ const k=e.dataset.spf; let v=e.value.trim();
+    if(k==='dest'){ const l=v.split(',').map(x=>x.trim()).filter(Boolean); if(l.length) SPE.dest=l; else delete SPE.dest; return; }
+    if(k==='price'){ const n=parseFloat(v.replace(',','.')); if(v&&isFinite(n)) SPE.price=n; else delete SPE.price; return; }
+    if(k==='cur') v=v.toUpperCase();
+    if(v) SPE[k]=v; else delete SPE[k]; });
+  $$('[data-sps]').forEach(e=>{ const k=e.dataset.sps, v=e.value;
+    if(k==='kids'||k==='intl'){ if(v==='') delete SPE[k]; else SPE[k]=v==='true'; }
+    else if(k==='weight'){ const n=+v; if(n&&n!==1) SPE.weight=n; else delete SPE.weight; }
+    else if(v) SPE[k]=v; else delete SPE[k]; });
+}
+function spEdSync(live){
+  const s=spClean(SPE)||{}, w=SPE.where||[];
+  $$('[data-spa]').forEach(b=>{ const k=b.dataset.spa, v=k==='months'?+b.dataset.v:b.dataset.v, on=(SPE[k]||[]).includes(v); b.classList.toggle('on',on); b.setAttribute('aria-pressed',on); });
+  $$('[data-spfor]').forEach(d=>d.hidden=!w.includes(d.dataset.spfor));
+  const ph=$('#spPh'); if(ph) ph.innerHTML=s.logo||s.img?`<img src="${esc(s.logo||s.img)}" alt="Imagen actual">`:esc(s.emoji||'🏷️');
+  const del=$('#spLgDel'); if(del) del.style.display=(s.logo||(s.img||'').startsWith('data:'))?'':'none';
+  $('#spPrev').innerHTML=spPreviewHTML(s);
+  const p=spProblems(s), [k,l]=spStatus(s), er=$('#spErr');
+  er.className='sperr'+(p.length?'':' ok'); er.textContent=p.length?'Para que salga: '+p.join(' '):`Listo para salir · ${l}${s.from||s.to?' · '+spWhen(s):''}.`;
+}
+function spPreviewHTML(s){
+  const w=s.where||[], card=!w.length||w.some(x=>['home','reservas','alertas'].includes(x)), out=[];
+  if(card) out.push(`<div class="spon spprev"><span class="sl">Patrocinado</span><div class="se" style="${s.img?`background-image:url('${esc(s.img)}')`:''}">${s.img?'':esc(s.emoji||'✨')}</div><div><b>${esc(s.title||'Título de la tarjeta')}</b><p>${esc(s.text||'El texto de la tarjeta va acá.')}</p><span class="cta">${esc(s.cta||'Ver más')} ↗</span></div></div>`);
+  if(w.includes('valijas')) out.push(`<div class="spmini"><span class="tag">🧳 Valija</span> ${(s.pack||[]).map(k=>PACK_KEYS[k].e+' '+PACK_KEYS[k].l).join(', ')||'elegí un ítem'} → <b>${esc(s.brand||'Marca')}</b></div>`);
+  if(w.includes('itinerario')) out.push(`<div class="spmini"><span class="tag">🗺️ Itinerario</span> Recomendado por <b>${esc(s.brand||'Marca')}</b>${s.cat?' · '+REC_CAT[s.cat].e+' '+REC_CAT[s.cat].l:''}${s.time?' · '+esc(s.time):''}</div>`);
+  if(w.includes('comparador')) out.push(`<div class="spmini"><span class="tag">🛡️ Comparador</span> <b>${esc(s.brand||'Marca')}</b>${s.plan?' · '+esc(s.plan):''}${s.price!=null?' · desde '+esc(s.cur||'')+' '+esc(s.price):''}</div>`);
+  if(w.includes('bitacora')) out.push(`<div class="spmini"><span class="tag">📖 Bitácora</span> «Este viaje te lo acerca <b>${esc(s.brand||'Marca')}</b>»</div>`);
+  return out.join('');
+}
+spApply(); spFetch();
+
 /* ---------- navegación por la URL (mejora 11) ----------
-   #/ inicio · #/nuevo/N paso del asistente · #/viaje/<id>/<pestaña> · #/novedades · #/marcas · #/agencia · #/conoce (página de venta) · #/prensa (kit de prensa) · #/legal/<terminos|privacidad|publicidad>
+   #/ inicio · #/nuevo/N paso del asistente · #/viaje/<id>/<pestaña> · #/novedades · #/marcas · #/agencia · #/conoce (página de venta) · #/prensa (kit de prensa) · #/sponsors (panel interno) · #/legal/<terminos|privacidad|publicidad>
    Las ventanas y el buscador suman una entrada (ov) para que «atrás» las cierre.
    Volver a la pantalla anterior desde la app usa history.back() para no apilar entradas. */
 const NAV={on:false, routing:false, backing:false, after:null, view:'', t:0};
@@ -4863,6 +5162,7 @@ function route(){
     else if(h==='#/agencia') renderAgency();
     else if(h==='#/conoce') renderLanding();
     else if(h==='#/prensa') renderPress();
+    else if(h==='#/sponsors') renderSpAdmin();
     else if((m=/^#\/legal(?:\/([a-z]+))?$/.exec(h))) renderLegal(m[1]||'terminos');
     else if((m=/^#\/ver\/([A-Za-z0-9_-]+)$/.exec(h))) renderShared(m[1]);
     else if((m=/^#\/cupon\/([^/?#]*)$/.exec(h))){ let c=''; try{ c=decodeURIComponent(m[1]); }catch(e){} cpFromLink(c); renderPlans(); }
@@ -4888,6 +5188,7 @@ addEventListener('popstate',()=>{
   renderAgency=w(renderAgency,()=>'#/agencia');
   renderLanding=w(renderLanding,()=>'#/conoce');
   renderPress=w(renderPress,()=>'#/prensa');
+  renderSpAdmin=w(renderSpAdmin,()=>'#/sponsors');
   renderLegal=w(renderLegal,()=>'#/legal/'+LG.sec);
   renderShared=w(renderShared,()=>'#/ver/'+SH.code);
   const om=openModal, os=openSearch;
@@ -4950,6 +5251,7 @@ function motionAfter(key){
   renderAgency=w(renderAgency,()=>'#/agencia');
   renderLanding=w(renderLanding,()=>'#/conoce');
   renderPress=w(renderPress,()=>'#/prensa');
+  renderSpAdmin=w(renderSpAdmin,()=>'#/sponsors');
   renderLegal=w(renderLegal,()=>'#/legal/'+LG.sec); }
 
 /* ---------- inicio ---------- */

@@ -1350,5 +1350,58 @@ with sync_playwright() as p:
     pg.evaluate('closeModal()'); pg.wait_for_timeout(200); assert pg.evaluate('trips.length')==n0 and pg.evaluate("Object.keys(adLoad().s).includes('demo')")==False
     pg.evaluate("localStorage.removeItem('tw.agency'); applyAgencyBrand(); renderLegal('publicidad')"); pg.wait_for_timeout(300); assert 'te lo acerca' in pg.inner_text('#lgBody')
     pg.evaluate("PREFS.ads=''; savePrefs(); cur=null; renderHome()"); pg.wait_for_timeout(300)
+    # mejora 40: panel interno de sponsors (#/sponsors)
+    pg.evaluate("SPONSORS.length=0; localStorage.removeItem('tw.spadmin'); spApply(); renderBrands()"); pg.wait_for_timeout(300)
+    pg.click('#brPanel'); pg.wait_for_timeout(400); assert pg.evaluate('location.hash')=='#/sponsors' and 'Todavía no hay sponsors' in pg.inner_text('#spList')
+    pg.click('#spNew'); pg.wait_for_timeout(300); assert 'Falta la marca' in pg.inner_text('#spErr')
+    pg.click('#spOk'); pg.wait_for_timeout(200); assert 'nombre de la marca' in pg.inner_text('#spErr') and pg.evaluate("spLoad().list.length")==0
+    pg.fill('#spf_brand','Café del Puerto'); pg.fill('#spf_title','El mejor café'); pg.fill('#spf_text','Tostado en origen.'); pg.fill('#spf_url','javascript:alert(1)')
+    pg.wait_for_timeout(100); assert 'Falta el enlace' in pg.inner_text('#spErr')
+    pg.fill('#spf_url','https://example.com/?utm_source=tw'); pg.click('[data-spa=where][data-v=valijas]'); pg.wait_for_timeout(100)
+    assert pg.is_visible('[data-spfor=valijas]') and not pg.is_visible('[data-spfor=itinerario]') and 'qué ítem' in pg.inner_text('#spErr')
+    pg.click('[data-spa=pack][data-v=protector]'); pg.click('[data-spa=ints][data-v=gastronomia]'); pg.click('[data-spa=months][data-v="2"]'); pg.fill('#spf_dest','Italia, IT')
+    pg.fill('#spf_from','2026-01-01'); pg.fill('#spf_to','2099-12-31'); pg.select_option('#spf_weight','2'); pg.wait_for_timeout(150)
+    assert 'Listo para salir' in pg.inner_text('#spErr') and 'El mejor café' in pg.inner_text('#spPrev') and 'Protector' in pg.inner_text('#spPrev')
+    assert pg.evaluate('document.documentElement.scrollWidth')==390; aaSheet(pg,'editor de sponsor'); pg.screenshot(path=f'shots/{mode}_52spEdit.png')
+    pg.click('#spOk'); pg.wait_for_timeout(300); s=pg.evaluate('spLoad().list[0]')
+    assert s['brand']=='Café del Puerto' and s['where']==['home','valijas'] and s['pack']==['protector'] and s['ints']==['gastronomia'] and s['months']==[2] and s['dest']==['Italia','IT'] and s['weight']==2 and s['id'].startswith('cafe-del-puerto-'), s
+    assert '1' in pg.inner_text('.spn.on') and 'Activo' in pg.inner_text('.spc .spst'); aa(pg,'panel sponsors'); pg.screenshot(path=f'shots/{mode}_52spPanel.png', full_page=True)
+    # probar en este teléfono: entra a SPONSORS marcado, sin medir; al apagarlo sale
+    assert pg.evaluate('SPONSORS.length')==0; pg.check('#spTest'); pg.wait_for_timeout(200)
+    assert pg.evaluate("SPONSORS.length===1&&SPONSORS[0]._src==='test'&&document.body.classList.contains('sptest')")
+    pg.evaluate("adLog(SPONSORS[0].id,'home','imp')"); assert pg.evaluate("!adLoad().s[SPONSORS[0].id]")
+    pg.uncheck('#spTest'); pg.wait_for_timeout(200); assert pg.evaluate("SPONSORS.length===0&&!document.body.classList.contains('sptest')")
+    # estados: programado, vencido, pausado, incompleto
+    pg.evaluate("""(()=>{ const a=spLoad(); a.list.push({id:'prog',brand:'Prog',title:'t',text:'x',url:'https://a.com',from:'2099-01-01'},{id:'venc',brand:'Venc',title:'t',text:'x',url:'https://a.com',to:'2001-01-01'},{id:'inc',brand:'Inc'}); spSave(a); spDraw(); })()""")
+    pg.wait_for_timeout(200); assert [pg.inner_text(f'.spn.{k} b') for k in ['on','next','old','off','inc']]==['1','1','1','0','1']
+    pg.click('[data-spoff=prog]'); pg.wait_for_timeout(150); assert pg.inner_text('.spn.off b')=='1' and pg.evaluate("spLoad().list.find(x=>x.id==='prog').off")==True
+    pg.click('[data-spdup=venc]'); pg.wait_for_timeout(150); assert pg.evaluate('spLoad().list.length')==5
+    pg.click('[data-spdel=inc]'); pg.wait_for_timeout(200); pg.click('#cfOk'); pg.wait_for_timeout(200); assert pg.evaluate("!spLoad().list.some(x=>x.id==='inc')")
+    # editar conserva campos que no están en el formulario
+    pg.evaluate("(()=>{ const a=spLoad(); a.list[0].perks=['Asistencia 24 h']; a.list[0].lat=-34.6; a.list[0].lon=-58.4; spSave(a); spDraw(); })()")
+    pg.click('[data-sped="'+s['id']+'"]'); pg.wait_for_timeout(300); pg.fill('#spf_title','Otro título'); pg.click('#spOk'); pg.wait_for_timeout(200)
+    s2=pg.evaluate("spLoad().list.find(x=>x.brand==='Café del Puerto')"); assert s2['title']=='Otro título' and s2['perks']==['Asistencia 24 h'] and s2['lat']==-34.6 and s2['id']==s['id'], s2
+    # el archivo: descargar, editar a mano, importar
+    with pg.expect_download() as dl: pg.click('#spDl')
+    assert dl.value.suggested_filename=='sponsors.json'; J=json.load(open(dl.value.path(),encoding='utf-8'))
+    assert J['formato']=='travel-wizard-sponsors' and len(J['sponsors'])==4 and not any('_src' in x for x in J['sponsors'])
+    pg.click('#spJson'); pg.wait_for_timeout(300); pg.fill('#spJsonTx','{malo'); pg.click('#spJsonOk'); pg.wait_for_timeout(100); assert 'error de formato' in pg.inner_text('#spJsonErr')
+    pg.fill('#spJsonTx', json.dumps([{'id':'x1','brand':'Uno','title':'T','text':'X','url':'https://u.com','where':['home','nada'],'kind':['familia','raro'],'img':'javascript:1','evil':'<script>'}, 3]))
+    pg.click('#spJsonOk'); pg.wait_for_timeout(100); assert 'descartar' in pg.inner_text('#spJsonErr'); pg.click('#spJsonOk'); pg.wait_for_timeout(300)
+    L=pg.evaluate('spLoad().list'); assert len(L)==1 and L[0]=={'id':'x1','brand':'Uno','title':'T','text':'X','url':'https://u.com','where':['home'],'kind':['familia']}, L
+    pg.set_input_files('#spFile', files=[{'name':'sponsors.json','mimeType':'application/json','buffer':json.dumps(J).encode()}]); pg.wait_for_timeout(500)
+    assert pg.evaluate('spLoad().list.length')==5
+    # sponsors.json del sitio: entra a la app sin tocar el código (solo los listos); el del archivo manda sobre el del código con el mismo id
+    pg.evaluate("SPONSORS.push({id:'x1',brand:'Código',title:'C',text:'c',url:'https://c.com'})")
+    assert pg.evaluate("spIngest({sponsors:[{id:'x1',brand:'Archivo',title:'A',text:'a',url:'https://a.com'},{id:'p',brand:'P',off:true,title:'t',text:'x',url:'https://a.com'},{brand:'Inc'}]})")
+    assert pg.evaluate("SPONSORS.map(s=>s.brand+':'+(s._src||''))")==['Archivo:json'], pg.evaluate('SPONSORS.map(s=>s.brand)')
+    assert pg.evaluate("activeSponsors('home').map(x=>x.s.brand)")==['Archivo']
+    pg.evaluate("spIngest([])"); assert pg.evaluate("SPONSORS.map(s=>s.brand)")==['Código'] and pg.evaluate("spIngest('nada')")==False
+    pg.evaluate("SPONSORS.length=0; SP_REMOTE=[]; spApply(); renderSpAdmin()"); pg.wait_for_timeout(300); assert pg.evaluate('document.documentElement.scrollWidth')==390
+    pg.evaluate("setTheme('dark')"); pg.wait_for_timeout(300); aa(pg,'panel sponsors oscuro'); pg.screenshot(path=f'shots/{mode}_52spPanelDark.png', full_page=True)
+    pg.click('[data-sped]'); pg.wait_for_timeout(300); aaSheet(pg,'editor oscuro'); pg.screenshot(path=f'shots/{mode}_52spEditDark.png'); pg.evaluate("closeModal(); setTheme('light')")
+    # buscador y atrás
+    pg.evaluate('renderHome()'); pg.wait_for_timeout(300); pg.evaluate('openSearch()'); pg.wait_for_timeout(200); pg.fill('#sq','panel de sponsors'); pg.wait_for_timeout(300)
+    assert 'Panel de sponsors' in pg.inner_text('#sOut'); pg.evaluate("localStorage.removeItem('tw.spadmin'); spApply(); closeModal()")
     print('ERRORS',errs)
     b.close()
