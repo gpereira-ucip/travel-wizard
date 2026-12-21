@@ -715,6 +715,7 @@ html.agency .top .wrap{gap:7px}
 .spsheet .hint{font-size:12.5px;color:var(--muted);margin:6px 2px 0}
 .spsheet .flbl{display:block;font-size:12px;font-weight:700;text-transform:uppercase;letter-spacing:.8px;color:var(--muted);margin-bottom:6px}
 .chips.sm{gap:6px}.chips.sm .chip{padding:7px 11px;font-size:13px}
+.fxmode{margin-bottom:16px}.fxres{padding:14px 16px;margin:4px 0 10px;border-left:4px solid var(--gold)}.fxres .fxbig{display:block;font-family:var(--serif,Georgia,serif);font-size:20px;line-height:1.3;margin:2px 0 8px}.fxres .chips{margin-top:6px}.fxmiss{color:var(--coral);font-weight:600}
 .spsub{margin:12px 0 0;padding:12px;border-radius:14px;background:var(--bg2);border:1px solid var(--line)}.spsub[hidden]{display:none}.spsub .field:last-child{margin-bottom:0}
 .spsub .inp,.spsub .chip:not(.on){background:var(--card)}
 .spprev{margin:0 0 8px;cursor:default}
@@ -1004,7 +1005,7 @@ body.touring{overflow:hidden}
    Un solo archivo. Funciona con conexión (fotos, clima y lugares en vivo),
    dentro de Claude (itinerario armado por Claude) o en modo básico.
    ========================================================= */
-const VERSION = '0.42';
+const VERSION = '0.43';
 const $ = (s, r=document) => r.querySelector(s);
 const $$ = (s, r=document) => [...r.querySelectorAll(s)];
 const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
@@ -1407,6 +1408,7 @@ function affTableHTML(){ const o=affLoad();
 
 /* Novedades por versión (mejora 1) */
 const NEWS = [
+  ['0.43','21 dic 2026',['¿Todavía no sabés el día? En el paso «¿Cuándo salís?» ahora podés elegir «Fechas flexibles»: escribilo como te salga («en marzo, 10 días», «finde largo de abril») o tocá el mes y la duración.','La app te propone una salida (viernes para los findes, sábado para los viajes más largos), te muestra otras opciones de ese mes y reparte las noches entre tus destinos.','El viaje queda marcado como «Fecha tentativa»: cuando tengas el día exacto lo cambiás en ✏️ Editar y queda confirmado.']],
   ['0.42','18 dic 2026',['Nuevo «Panel de sponsors» para el equipo (al pie de «Para marcas» o en el buscador): se carga cada marca con su tarjeta, logo, enlace, fechas de inicio y fin, dónde aparece y a quién le habla, con la vista previa al lado.','Cada sponsor muestra si está activo, programado, vencido, pausado o incompleto, y qué le falta para salir.','«Probar en este teléfono» lo muestra en la app como si estuviera publicado, con «· prueba» al lado de «Patrocinado» y sin contarlo en la medición.','Todo queda en un sponsors.json que se descarga, se copia o se edita a mano; al subirlo al sitio, la app lo lee al abrir sin tocar el código.']],
   ['0.41','17 dic 2026',['La bitácora que descargás ya puede llevar un patrocinador del viaje: un solo aviso debajo de la portada, «Este viaje te lo acerca…», siempre señalado como «Patrocinado». Lo ves en la vista previa antes de descargar y, si no lo querés, lo destildás y queda así para ese viaje.','Hoy no hay marcas patrocinando, así que tus bitácoras salen igual que siempre. En las de agencia el aviso no va nunca, salvo que la agencia lo tilde.','En «Para marcas», el nuevo «Ver ejemplo» muestra cómo quedaría una marca en la bitácora: escribís el nombre y la frase, y se puede descargar para mostrársela.']],
   ['0.40','16 dic 2026',['Nuevo «Kit de prensa» (al pie del inicio, en «Para marcas» o en el buscador): todo lo que hace falta para contar qué es Travel Wizard en una nota, un blog o una red social.','Con un toque se baja un .zip con el logo en varias versiones, cuatro capturas verticales, una portada horizontal y los textos listos: en una frase, corto y largo.','También podés copiar cada texto o bajar cada imagen por separado. Funciona sin internet y las pantallas usan un viaje inventado: nunca muestran los tuyos.']],
@@ -1468,7 +1470,7 @@ function applyAccent(k){
   document.documentElement.classList.toggle('acc', !!a); document.documentElement.dataset.acc = a?k:'clasico';
 }
 function accVars(t){ const a=accOf(t&&t.accent); if(!a) return ''; const [n,n2,g,g2]=a.v; return `--night:${n};--night2:${n2};--gold:${g};--gold2:${g2};--tacc:${g};`; }
-const ROADMAP = {total:200, done:[1,2,3,4,5,6,7,8,9,10,11,12,13,14,15,16,17,18,19,20,21,22,23,24,25,26,27,28,29,30,31,32,33,34,35,36,37,38,39,40,151,164]};
+const ROADMAP = {total:200, done:[1,2,3,4,5,6,7,8,9,10,11,12,13,14,15,16,17,18,19,20,21,22,23,24,25,26,27,28,29,30,31,32,33,34,35,36,37,38,39,40,41,151,164]};
 const BK = {
   vuelo:{e:'✈️',l:'Vuelo'}, tren:{e:'🚆',l:'Tren'}, bus:{e:'🚌',l:'Micro / bus'}, barco:{e:'⛴️',l:'Barco / ferry'},
   hotel:{e:'🏨',l:'Hotel'}, airbnb:{e:'🏠',l:'Airbnb / depto'}, auto:{e:'🚗',l:'Alquiler de auto'},
@@ -2282,6 +2284,76 @@ function orderRoute(st, origin){
     if(!best||tour(r)<tour(best)) best=r; }
   return best;
 }
+/* Fechas flexibles (mejora 41): «en marzo, 10 días», «finde largo». La fecha propuesta es tentativa. */
+const FX_MON = ['enero','febrero','marzo','abril','mayo','junio','julio','agosto','septiembre','octubre','noviembre','diciembre'];
+const FX_NUM = {un:1,una:1,uno:1,dos:2,tres:3,cuatro:4,cinco:5,seis:6,siete:7,ocho:8,nueve:9,diez:10,once:11,doce:12,trece:13,catorce:14,quince:15,veinte:20,treinta:30};
+const FX_LEN = [['finde','Finde',2,'finde'],['largo','Finde largo',3,'largo'],['sem','1 semana',7,null],['10d','10 días',9,null],['2sem','2 semanas',14,null]];
+function fxParse(txt, today){
+  const s=' '+norm(txt).replace(/[^a-z0-9ñ]+/g,' ')+' ', r={month:null, nights:null, kind:null};
+  const [ty,tm]=(today||D.today()).split('-').map(Number);
+  let mi=FX_MON.findIndex(m=>s.includes(' '+m+' ')); if(mi<0&&s.includes(' setiembre ')) mi=8;
+  const ym=s.match(/ (20[2-9]\d) /);
+  if(mi>=0){ const y=ym?+ym[1]:(mi+1<tm?ty+1:ty); r.month=`${y}-${String(mi+1).padStart(2,'0')}`; }
+  else if(/ (este mes|en el mes) /.test(s)) r.month=`${ty}-${String(tm).padStart(2,'0')}`;
+  else if(/ (mes que viene|proximo mes|mes proximo) /.test(s)){ const y=tm===12?ty+1:ty, m=tm===12?1:tm+1; r.month=`${y}-${String(m).padStart(2,'0')}`; }
+  const nw='(\\d{1,2}|'+Object.keys(FX_NUM).join('|')+')';
+  const m=s.match(new RegExp(' '+nw+' (dias|dia|noches|noche|semanas|semana) '));
+  if(/ (finde|fin de semana) largo /.test(s)){ r.nights=3; r.kind='largo'; }
+  else if(m){ const n=/\d/.test(m[1])?+m[1]:FX_NUM[m[1]]; r.nights = m[2].startsWith('dia')?Math.max(1,n-1):m[2].startsWith('noche')?n:7*n; }
+  else if(/ (finde|fin de semana) /.test(s)){ r.nights=2; r.kind='finde'; }
+  else if(/ quincena /.test(s)) r.nights=14;
+  else if(/ semana /.test(s)&&!/ semana santa /.test(s)) r.nights=7;
+  if(r.nights) r.nights=Math.max(1,Math.min(60,r.nights));
+  return r;
+}
+function fxStarts(month, kind){
+  const first=month+'-01', last=D.add(D.add(first,32).slice(0,7)+'-01',-1), min=[first,D.add(D.today(),1)].sort()[1];
+  const want=kind?5:6, all=[], hit=[];
+  for(let d=min; d<=last; d=D.add(d,1)){ all.push(d); if(D.parse(d).getUTCDay()===want) hit.push(d); }
+  return (hit.length?hit:all).slice(0,5);
+}
+function fxSetNights(N){
+  const st=wz.stops; if(!st.length) return; N=Math.max(1,Math.min(N,30*st.length));
+  if(st.length===1){ st[0].nights=N; return; }
+  const tot=st.reduce((a,x)=>a+x.nights,0)||st.length; const arr=st.map(x=>Math.max(1,Math.round(x.nights*N/tot)));
+  let diff=N-arr.reduce((a,x)=>a+x,0), guard=200;
+  while(diff&&guard--){ if(diff>0){ arr[arr.indexOf(Math.max(...arr))]++; diff--; } else { const c=arr.map((x,i)=>[x,i]).filter(x=>x[0]>1).sort((a,b)=>b[0]-a[0])[0]; if(!c) break; arr[c[1]]--; diff++; } }
+  st.forEach((x,i)=>x.nights=Math.min(30,arr[i]));
+}
+const fxSig=()=>wz.stops.map(x=>x.nights).join(',');
+function fxApply(){
+  const f=wz.flex; if(!f.month) f.month=wz.start.slice(0,7);
+  if(f.nights) fxSetNights(f.nights); else if(f.base&&f.base.length===wz.stops.length) wz.stops.forEach((x,i)=>x.nights=f.base[i]);
+  f.opts=fxStarts(f.month,f.kind); const p=f.opts.includes(f.pick)?f.pick:f.opts[0]; if(p) wz.start=p; f.sig=fxSig();
+}
+function fxLenLabel(f){ const n=f.nights; if(!n) return ''; if(f.kind==='largo') return 'finde largo'; if(f.kind==='finde') return 'finde'; return n%7===0?(n===7?'1 semana':n/7+' semanas'):`${n+1} días`; }
+function fxLabel(f){ if(!f||!f.month) return ''; const mo=FX_MON[+f.month.slice(5)-1]; return [mo+(f.month.slice(0,4)!==D.today().slice(0,4)?' '+f.month.slice(0,4):''), fxLenLabel(f)].filter(Boolean).join(' · '); }
+function datesCardHTML(){
+  const tot=wz.stops.reduce((a,s)=>a+s.nights,0);
+  return `<div class="card" style="padding:14px">${wz.stops.map((s,i)=>{ const a=D.add(wz.start, wz.stops.slice(0,i).reduce((x,y)=>x+y.nights,0)); return `<div class="row" style="padding:5px 0"><b class="grow">${esc(s.name)}</b><span class="small muted">${D.nice(a)} → ${D.nice(D.add(a,s.nights))} · ${s.nights} ${s.nights===1?'noche':'noches'}</span></div>`; }).join('')}
+    <div class="row" style="border-top:1px solid var(--line);margin-top:6px;padding-top:8px"><b class="grow">Vuelta</b><b>${D.nice(D.add(wz.start,tot),{weekday:'long',day:'numeric',month:'long'})}</b></div></div>`;
+}
+function fxDynHTML(){
+  const f=wz.flex, tot=wz.stops.reduce((a,s)=>a+s.nights,0), base=(f.base||[]).reduce((a,x)=>a+x,0)||tot;
+  const [ty,tm]=D.today().split('-').map(Number); const months=[];
+  for(let i=0;i<12;i++){ const m=(tm-1+i)%12, y=ty+Math.floor((tm-1+i)/12); months.push(`${y}-${String(m+1).padStart(2,'0')}`); }
+  const end=D.add(wz.start,tot), big=D.nice(wz.start,{weekday:'long',day:'numeric',month:'long'}), back=D.nice(end,{weekday:'long',day:'numeric',month:'long'});
+  return `<div class="field"><label>Mes</label><div class="chips sm" role="group" aria-label="Mes">${months.map(ym=>`<button class="chip ${f.month===ym?'on':''}" data-fxm="${ym}" aria-pressed="${f.month===ym}">${FX_MON[+ym.slice(5)-1].slice(0,3)}${ym.slice(0,4)!==String(ty)?' '+ym.slice(0,4):''}</button>`).join('')}</div></div>
+    <div class="field"><label>¿Cuánto tiempo?</label><div class="chips sm" role="group" aria-label="Duración">${FX_LEN.map(([k,l,n,kind])=>{ const on=f.nights===n&&(f.kind||null)===kind; return `<button class="chip ${on?'on':''}" data-fxl="${k}" aria-pressed="${on}">${l} · ${n} ${n===1?'noche':'noches'}</button>`; }).join('')}<button class="chip ${!f.nights?'on':''}" data-fxl="base" aria-pressed="${!f.nights}">Como lo armé · ${base} noches</button></div></div>
+    ${f.miss?`<p class="small fxmiss" role="status">No entendí «${esc(f.text.slice(0,40))}». Probá con «en marzo, 10 días» o elegí el mes y la duración con los botones.</p>`:''}
+    <div class="card fxres" role="status" aria-live="polite"><span class="small muted">Te propongo</span><b class="fxbig">Salir el ${big} y volver el ${back}</b>
+      ${f.opts&&f.opts.length>1?`<span class="small muted">Otras salidas ese mes</span><div class="chips sm">${f.opts.map(d=>`<button class="chip ${d===wz.start?'on':''}" data-fxp="${d}" aria-pressed="${d===wz.start}">${D.nice(d,{weekday:'short',day:'numeric'})}</button>`).join('')}</div>`:''}
+      ${f.opts&&!f.opts.length?`<p class="small muted" style="margin:6px 0 0">Ese mes ya pasó: elegí otro.</p>`:''}</div>
+    ${f.kind==='largo'?`<div class="note">📆 ¿Es por un feriado? Confirmá la fecha en el calendario oficial de tu país (en la Argentina: <a href="https://www.argentina.gob.ar/interior/feriados" target="_blank" rel="noopener">feriados nacionales ↗</a>) y elegí la salida que corresponda.</div>`:''}
+    <div class="note">🗓️ Es una fecha tentativa: con ella calculo el clima, armo el itinerario y las alertas. Cuando tengas el día exacto, cambialo en ✏️ Editar.</div>
+    ${datesCardHTML()}`;
+}
+function wireFx(){
+  const R=()=>{ fxApply(); $('#fxDyn').innerHTML=fxDynHTML(); wireFx(); };
+  $$('[data-fxm]').forEach(b=>b.onclick=()=>{ wz.flex.month=b.dataset.fxm; wz.flex.pick=null; wz.flex.miss=false; R(); });
+  $$('[data-fxl]').forEach(b=>b.onclick=()=>{ const f=wz.flex, L=FX_LEN.find(x=>x[0]===b.dataset.fxl); f.nights=L?L[2]:null; f.kind=L?L[3]:null; f.pick=null; f.miss=false; R(); });
+  $$('[data-fxp]').forEach(b=>b.onclick=()=>{ wz.flex.pick=b.dataset.fxp; R(); });
+}
 function renderWizard(){
   window.scrollTo(0,0);
   const st = WSTEPS[wz.step];
@@ -2302,11 +2374,12 @@ function renderWizard(){
     ${wz.mode==='varios'&&wz.stops.length>1?`<div class="card" style="padding:10px 14px;margin-top:10px"><b class="small">Cómo moverte entre destinos</b>${legsHTML(wz.stops)||'<p class="small muted" style="margin:4px 0 0">Elegí los destinos de la lista para ver distancias y cómo conviene moverte.</p>'}</div>`:''}
     ${wz.stops.length?'':`<div class="note">💡 ${wz.mode==='uno'?'Ejemplos: <b>Iguazú</b> · <b>Bariloche</b> · <b>Sierra de la Ventana</b>':'Elegí una zona arriba para ver recorridos armados, o agregá los destinos uno por uno.'}</div>`}`:''}`;
   if(st==='fechas'){
-    const tot = wz.stops.reduce((a,s)=>a+s.nights,0);
-    body = `<h2>¿Cuándo salís?</h2><p class="lead">Con la fecha calculo el clima y armo las alertas.</p>
-    <div class="field"><label>Fecha de salida</label><input type="date" class="inp" id="start" value="${wz.start}" min="${D.today()}"></div>
-    <div class="card" style="padding:14px">${wz.stops.map((s,i)=>{ const a=D.add(wz.start, wz.stops.slice(0,i).reduce((x,y)=>x+y.nights,0)); return `<div class="row" style="padding:5px 0"><b class="grow">${esc(s.name)}</b><span class="small muted">${D.nice(a)} → ${D.nice(D.add(a,s.nights))}</span></div>`; }).join('')}
-    <div class="row" style="border-top:1px solid var(--line);margin-top:6px;padding-top:8px"><b class="grow">Vuelta</b><b>${D.nice(D.add(wz.start,tot),{weekday:'long',day:'numeric',month:'long'})}</b></div></div>`;
+    const f = wz.flex = wz.flex||{on:false};
+    if(f.on && f.sig && f.sig!==fxSig()){ f.nights=null; f.kind=null; f.base=wz.stops.map(x=>x.nights); f.sig=fxSig(); }
+    body = `<h2>¿Cuándo salís?</h2><p class="lead">Con la fecha calculo el clima y armo las alertas. ¿Todavía no sabés el día? Elegí «Fechas flexibles».</p>
+    <div class="chips fxmode" role="group" aria-label="Tipo de fecha"><button class="chip lg ${f.on?'':'on'}" data-fm="0" aria-pressed="${!f.on}">📅 Ya sé la fecha</button><button class="chip lg ${f.on?'on':''}" data-fm="1" aria-pressed="${!!f.on}">🗓️ Fechas flexibles</button></div>
+    ${f.on?`<div class="field"><label for="fxTxt">Contame cuándo, como te salga</label><input class="inp" id="fxTxt" maxlength="80" autocomplete="off" enterkeyhint="done" placeholder="Ej.: en marzo, 10 días · finde largo de abril" value="${esc(f.text||'')}"></div><div id="fxDyn">${fxDynHTML()}</div>`
+    :`<div class="field"><label>Fecha de salida</label><input type="date" class="inp" id="start" value="${wz.start}" min="${D.today()}"></div>${datesCardHTML()}`}`;
   }
   if(st==='viajeros') body = `<h2>¿Con quiénes viajás?</h2><p class="lead">Así ajusto las actividades y armo la valija de cada uno.</p>
     <div class="chips" style="margin-bottom:14px">${[['solo','🧍 Solo/a'],['pareja','💑 En pareja'],['familia','👨‍👩‍👧 En familia'],['amigos','🧑‍🤝‍🧑 Con amigos']].map(([k,l])=>`<button class="chip lg ${wz.group===k?'on':''}" data-g="${k}">${l}</button>`).join('')}</div>
@@ -2367,7 +2440,17 @@ function wireStep(st){
     $$('#stops [data-d]').forEach(b=>b.onclick=()=>{ const s=wz.stops[+b.dataset.n]; s.nights=Math.max(1,Math.min(30,s.nights+ +b.dataset.d)); renderWizard(); });
     $$('#stops [data-rm]').forEach(b=>b.onclick=()=>{ wz.stops.splice(+b.dataset.rm,1); renderWizard(); });
   }
-  if(st==='fechas') $('#start').onchange=e=>{ if(e.target.value){ wz.start=e.target.value; renderWizard(); } };
+  if(st==='fechas'){
+    $$('[data-fm]').forEach(b=>b.onclick=()=>{ const f=wz.flex, on=b.dataset.fm==='1'; if(on===!!f.on) return; f.on=on;
+      if(on){ if(!f.base||f.base.length!==wz.stops.length) f.base=wz.stops.map(x=>x.nights); fxApply(); } renderWizard(); });
+    if(wz.flex.on){ let tmr; const inp=$('#fxTxt');
+      inp.addEventListener('input',()=>{ clearTimeout(tmr); tmr=setTimeout(()=>{ const f=wz.flex, v=inp.value; f.text=v; const r=fxParse(v);
+        f.miss = v.trim().length>3 && !r.month && !r.nights; if(r.month) f.month=r.month; if(r.nights){ f.nights=r.nights; f.kind=r.kind; } if(r.month||r.nights) f.pick=null;
+        fxApply(); $('#fxDyn').innerHTML=fxDynHTML(); wireFx(); }, 350); });
+      inp.addEventListener('keydown',e=>{ if(e.key==='Enter'){ e.preventDefault(); inp.blur(); } });
+      wireFx(); }
+    else $('#start').onchange=e=>{ if(e.target.value){ wz.start=e.target.value; renderWizard(); } };
+  }
   if(st==='viajeros'){
     $$('[data-g]').forEach(b=>b.onclick=()=>{ const g=b.dataset.g; wz.group=g;
       const keep = wz.travelers.filter(t=>t.name);
@@ -2400,6 +2483,7 @@ async function wizNext(){
     stops: wz.stops.map(s=>({...s})), start: wz.start, travelers: wz.travelers.map((t,i)=>({name:t.name.trim()||(wz.travelers.length===1?'Yo':'Viajero '+(i+1)), age:t.age})),
     interests: wz.interests, pace: wz.pace, budget:{...wz.budget}, bookings:[]
   };
+  if(wz.flex&&wz.flex.on&&wz.flex.month) trip.flex={month:wz.flex.month, nights:wz.flex.nights||null, kind:wz.flex.kind||null, text:String(wz.flex.text||'').slice(0,80)};
   const gs = genScreen(trip); const t0=Date.now();
   try{ await generate(trip, gs.log); }catch(e){ console.error(e); }
   gs.done(); await sleep(Math.max(350, 1300-(Date.now()-t0)));
@@ -2464,7 +2548,7 @@ function renderTrip(){
   <section class="thero" style="${img?`background-image:url('${esc(img)}')`:''}"><div class="hacts"><button class="editbtn" id="shareTop" aria-label="Compartir el viaje">📤 Compartir</button><button class="editbtn presbtn" id="presTrip" aria-label="Presentar el viaje en pantalla completa" title="Presentar (tecla P)" aria-keyshortcuts="P">▶ Presentar</button><button class="editbtn" id="editTrip" title="Editar viaje (tecla E)" aria-keyshortcuts="E">✏️ Editar</button></div><div class="wrap">
     <div class="eyebrow">${D.nice(t.start,{day:'numeric',month:'long'})} → ${D.nice(t.end||D.add(t.start,nights),{day:'numeric',month:'long',year:'numeric'})}</div>
     <h1>${esc(t.name)}</h1>
-    <div class="pills"><span class="pill">🌙 ${nights} noches</span><span class="pill">👥 ${t.travelers.map(x=>esc(x.name)).join(', ')}</span><span class="pill">${LEVELS[t.budget.level].e} ${LEVELS[t.budget.level].l}</span>${t.interests.slice(0,4).map(i=>`<span class="pill">${CAT[i].e} ${CAT[i].l}</span>`).join('')}</div>
+    <div class="pills">${t.flex?`<span class="pill" title="Fechas flexibles: ${esc(fxLabel(t.flex))}">🗓️ Fecha tentativa</span>`:''}<span class="pill">🌙 ${nights} noches</span><span class="pill">👥 ${t.travelers.map(x=>esc(x.name)).join(', ')}</span><span class="pill">${LEVELS[t.budget.level].e} ${LEVELS[t.budget.level].l}</span>${t.interests.slice(0,4).map(i=>`<span class="pill">${CAT[i].e} ${CAT[i].l}</span>`).join('')}</div>
   </div></section>
   <div class="wrap page" id="tabBody"></div>
   <nav class="tabs"><div class="wrap"><i class="tind" style="--ti:${Math.max(0,TABS.indexOf(tab))}"></i>
@@ -3877,7 +3961,7 @@ function editTripModal(){
   const t=cur; const e={client:clGet(t), accent:t.accent||'clasico', name:t.name, start:t.start, stops:t.stops.map(s=>({...s})), travelers:t.travelers.map(x=>({...x})), interests:[...t.interests], pace:t.pace, budget:{...t.budget}};
   const draw=()=>{ openModal(`<h3>Editar viaje</h3>
     <div class="field"><label>Nombre</label><input class="inp" id="e_name" value="${esc(e.name)}"></div>
-    <div class="field"><label>Fecha de salida</label><input type="date" class="inp" id="e_start" value="${e.start}"></div>
+    <div class="field"><label>Fecha de salida</label><input type="date" class="inp" id="e_start" value="${e.start}">${t.flex?`<p class="small muted" style="margin:6px 0 0">🗓️ Fecha tentativa (elegiste ${esc(fxLabel(t.flex))}). Si ya tenés el día, cambiala acá y queda confirmada.</p>`:''}</div>
     ${agActive()||e.client.name||e.client.tel||e.client.mail?`<div class="ed-sec">Cliente <span class="muted small">(modo agencia)</span></div>
     <div class="field"><label for="e_clName">Nombre del cliente</label><input class="inp" id="e_clName" maxlength="60" autocomplete="off" value="${esc(e.client.name)}" placeholder="Ej.: Familia Gómez"></div>
     <div class="g2"><div class="field"><label for="e_clTel">WhatsApp o teléfono</label><input class="inp" id="e_clTel" maxlength="24" inputmode="tel" autocomplete="off" value="${esc(e.client.tel)}"></div><div class="field"><label for="e_clMail">Mail</label><input class="inp" id="e_clMail" maxlength="80" type="email" inputmode="email" autocomplete="off" value="${esc(e.client.mail)}"></div></div>
@@ -3917,6 +4001,7 @@ async function applyTripEdit(e){
   const travCh = JSON.stringify(e.travelers)!==JSON.stringify(t.travelers);
   const planCh = datesCh || e.pace!==t.pace || e.budget.level!==t.budget.level || e.interests.join()!==t.interests.join();
   const rn={}; t.travelers.forEach((x,i)=>{ const y=e.travelers[i]; if(!y) return; const nn=y.name.trim()||'Viajero '+(i+1); if(nn!==x.name) rn[x.name]=nn; });
+  if(e.start!==t.start && t.flex) delete t.flex;
   const accCh = e.accent!==(t.accent||'clasico'); t.accent=e.accent; t.name=e.name; t.start=e.start; t.stops.forEach((s,i)=>s.nights=e.stops[i].nights); t.travelers=e.travelers.map((x,i)=>({name:x.name.trim()||'Viajero '+(i+1),age:x.age}));
   t.interests=e.interests; t.pace=e.pace; t.budget=e.budget; t.end=D.add(t.start,nightsOf(t)); gsRename(t,rn);
   if(e.client){ const c=e.client; if(c.name||c.tel||c.mail) t.client={name:c.name, tel:c.tel, mail:c.mail}; else delete t.client; }

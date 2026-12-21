@@ -1403,5 +1403,46 @@ with sync_playwright() as p:
     # buscador y atrás
     pg.evaluate('renderHome()'); pg.wait_for_timeout(300); pg.evaluate('openSearch()'); pg.wait_for_timeout(200); pg.fill('#sq','panel de sponsors'); pg.wait_for_timeout(300)
     assert 'Panel de sponsors' in pg.inner_text('#sOut'); pg.evaluate("localStorage.removeItem('tw.spadmin'); spApply(); closeModal()")
+    # mejora 41: fechas flexibles («en marzo, 10 días», «finde largo»)
+    P=lambda t: pg.evaluate(f"fxParse({json.dumps(t)},'2026-12-21')")
+    assert P('en marzo, 10 días')=={'month':'2027-03','nights':9,'kind':None}, P('en marzo, 10 días')
+    assert P('Finde largo de abril')=={'month':'2027-04','nights':3,'kind':'largo'}
+    assert P('dos semanas en diciembre')=={'month':'2026-12','nights':14,'kind':None}
+    assert P('julio 2028, una semana')=={'month':'2028-07','nights':7,'kind':None}
+    assert P('el mes que viene 5 noches')=={'month':'2027-01','nights':5,'kind':None}
+    assert P('un finde en setiembre')=={'month':'2027-09','nights':2,'kind':'finde'}
+    assert P('semana santa')['nights'] is None and P('qwerty')=={'month':None,'nights':None,'kind':None} and P('al mar en enero')['month']=='2027-01'
+    assert pg.evaluate("fxStarts('2027-03','largo').every(d=>D.parse(d).getUTCDay()===5) && fxStarts('2027-03',null).every(d=>D.parse(d).getUTCDay()===6) && fxStarts('2027-03','largo')[0]==='2027-03-05'")
+    assert pg.evaluate("fxStarts('2020-01',null).length")==0
+    pg.evaluate("cur=null; startWizard(null,true); wz.mode='varios'; wz.stops=[{name:'Praga',country:'',cc:'',admin:'',lat:null,lon:null,manual:true,nights:4},{name:'Viena',country:'',cc:'',admin:'',lat:null,lon:null,manual:true,nights:2}]; wz.step=1; renderWizard()")
+    pg.wait_for_timeout(200); assert pg.query_selector('#start') and not pg.query_selector('#fxTxt'), 'por defecto, fecha exacta'
+    pg.click('[data-fm="1"]'); pg.wait_for_timeout(200); assert pg.query_selector('#fxTxt') and pg.query_selector('.fxres') and len(pg.query_selector_all('[data-fxm]'))==12
+    pg.fill('#fxTxt','en marzo, 10 días'); pg.wait_for_timeout(700)
+    W=pg.evaluate("({s:wz.start, n:wz.stops.map(x=>x.nights), d:D.parse(wz.start).getUTCDay()})"); assert W['s'].startswith('2027-03') and W['n']==[6,3] and W['d']==6, W
+    assert 'sábado' in pg.inner_text('.fxres') and pg.evaluate("document.activeElement.id")=='fxTxt', 'el texto no pierde el foco'
+    assert pg.query_selector('[data-fxm="2027-03"].on') and pg.query_selector('[data-fxl="10d"].on')
+    alt=pg.get_attribute('[data-fxp]:nth-child(2)','data-fxp'); pg.click(f'[data-fxp="{alt}"]'); pg.wait_for_timeout(150); assert pg.evaluate('wz.start')==alt
+    pg.click('[data-fxl=largo]'); pg.wait_for_timeout(150); W=pg.evaluate("({n:wz.stops.map(x=>x.nights), d:D.parse(wz.start).getUTCDay()})")
+    assert sum(W['n'])==3 and min(W['n'])>=1 and W['d']==5 and 'feriado' in pg.inner_text('#fxDyn'), W
+    assert pg.evaluate('document.documentElement.scrollWidth')==390; pg.screenshot(path=f'shots/{mode}_53flex.png', full_page=True); aa(pg,'fechas flexibles')
+    pg.click('[data-fxl=base]'); pg.wait_for_timeout(150); assert pg.evaluate('wz.stops.map(x=>x.nights)')==[4,2], 'como lo armé'
+    pg.fill('#fxTxt','qwerty zzz'); pg.wait_for_timeout(700); assert pg.query_selector('.fxmiss')
+    pg.click('[data-fxm="2027-03"]'); pg.wait_for_timeout(150); assert not pg.query_selector('.fxmiss')
+    pg.click('[data-fxl="2sem"]'); pg.wait_for_timeout(150); assert sum(pg.evaluate('wz.stops.map(x=>x.nights)'))==14
+    # volver al destino y tocar las noches deja de imponer la duración elegida
+    pg.click('#wBack'); pg.wait_for_timeout(150); pg.click('#stops [data-n="0"][data-d="-1"]'); pg.wait_for_timeout(100); n1=pg.evaluate('wz.stops.map(x=>x.nights)'); pg.click('#wNext'); pg.wait_for_timeout(150)
+    assert pg.evaluate('wz.stops.map(x=>x.nights)')==n1 and pg.query_selector('[data-fxl=base].on'), 'respeta el cambio manual'
+    pg.click('[data-fm="0"]'); pg.wait_for_timeout(150); assert pg.query_selector('#start') and pg.evaluate('wz.start').startswith('2027-03'); pg.click('[data-fm="1"]'); pg.wait_for_timeout(150)
+    pg.evaluate("setTheme('dark')"); pg.wait_for_timeout(250); pg.screenshot(path=f'shots/{mode}_53flexDark.png'); pg.evaluate("setTheme('light')")
+    for _ in range(4): pg.click('#wNext'); pg.wait_for_timeout(150)
+    pg.wait_for_selector('.thero', timeout=30000); pg.wait_for_timeout(500)
+    F=pg.evaluate('cur.flex'); assert F['month']=='2027-03' and F['nights'] is None and 'qwerty' in F['text'], F
+    assert 'Fecha tentativa' in pg.inner_text('.thero .pills') and pg.evaluate("JSON.parse(localStorage.getItem('tw.trips'))[0].flex.month")=='2027-03'
+    pg.screenshot(path=f'shots/{mode}_53flexTrip.png')
+    pg.click('#editTrip'); pg.wait_for_timeout(300); assert 'Fecha tentativa' in pg.inner_text('.sheet') or 'Fecha tentativa' in pg.inner_text('body')
+    pg.click('#e_save'); pg.wait_for_timeout(400); assert pg.evaluate('!!cur.flex'), 'guardar sin cambiar la fecha la deja tentativa'
+    pg.click('#editTrip'); pg.wait_for_timeout(300); pg.fill('#e_start','2027-03-20'); pg.click('#e_save'); pg.wait_for_timeout(600)
+    assert pg.evaluate('cur.flex') is None and pg.evaluate('cur.start')=='2027-03-20' and 'Fecha tentativa' not in pg.inner_text('.thero .pills')
+    pg.evaluate("trips=trips.filter(x=>x.id!==cur.id); saveTrips(); cur=null; renderHome()"); pg.wait_for_timeout(200)
     print('ERRORS',errs)
     b.close()

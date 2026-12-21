@@ -48,7 +48,7 @@ Pedido de Gonzalo (9 nov 2026): «la mejor de todas» las apps de este tipo, par
 - [x] 40. Panel interno de sponsors (alta, vigencia, segmentación, creatividades) guardado en un JSON editable. **(v0.42; el panel es por dispositivo: para publicar se sube sponsors.json al repo)**
 
 ## C. Asistente (41–55)
-- [ ] 41. Fechas flexibles: «en marzo, 10 días» o «finde largo» además de fecha exacta.
+- [x] 41. Fechas flexibles: «en marzo, 10 días» o «finde largo» además de fecha exacta. **(v0.43)**
 - [ ] 42. Calendario visual para elegir salida y vuelta.
 - [ ] 43. Edad exacta de cada chico (no solo grupo) para afinar actividades y valija.
 - [ ] 44. Necesidades especiales: cochecito, movilidad reducida, mascotas, dieta (vegetariano, celíaco), miedo a volar.
