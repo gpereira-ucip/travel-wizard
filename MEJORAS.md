@@ -49,7 +49,7 @@ Pedido de Gonzalo (9 nov 2026): «la mejor de todas» las apps de este tipo, par
 
 ## C. Asistente (41–55)
 - [x] 41. Fechas flexibles: «en marzo, 10 días» o «finde largo» además de fecha exacta. **(v0.43)**
-- [ ] 42. Calendario visual para elegir salida y vuelta.
+- [x] 42. Calendario visual para elegir salida y vuelta. **(v0.44)**
 - [ ] 43. Edad exacta de cada chico (no solo grupo) para afinar actividades y valija.
 - [ ] 44. Necesidades especiales: cochecito, movilidad reducida, mascotas, dieta (vegetariano, celíaco), miedo a volar.
 - [ ] 45. Tipo de alojamiento preferido (hotel, depto, camping, all inclusive) y zona (centro, tranquila).

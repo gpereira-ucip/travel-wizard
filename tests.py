@@ -1444,5 +1444,46 @@ with sync_playwright() as p:
     pg.click('#editTrip'); pg.wait_for_timeout(300); pg.fill('#e_start','2027-03-20'); pg.click('#e_save'); pg.wait_for_timeout(600)
     assert pg.evaluate('cur.flex') is None and pg.evaluate('cur.start')=='2027-03-20' and 'Fecha tentativa' not in pg.inner_text('.thero .pills')
     pg.evaluate("trips=trips.filter(x=>x.id!==cur.id); saveTrips(); cur=null; renderHome()"); pg.wait_for_timeout(200)
+    # mejora 42: calendario visual para elegir salida y vuelta
+    pg.evaluate("cur=null; startWizard(null,true); wz.mode='varios'; wz.stops=[{name:'Praga',country:'',cc:'',admin:'',lat:null,lon:null,manual:true,nights:4},{name:'Viena',country:'',cc:'',admin:'',lat:null,lon:null,manual:true,nights:2}]; wz.start='2027-03-10'; wz.cal=null; wz.step=1; renderWizard()")
+    pg.wait_for_timeout(200); C=lambda sel: pg.query_selector(sel).get_attribute('data-cd')
+    assert pg.query_selector('.cal') and 'marzo' in pg.inner_text('.calh').lower() and len(pg.query_selector_all('#calDyn [data-cd]'))==31
+    assert C('.cd.s')=='2027-03-10' and C('.cd.e')=='2027-03-16' and len(pg.query_selector_all('.cd.in'))==5 and C('.cd.chg')=='2027-03-14'
+    assert 'salida' in pg.inner_text('.calhint') and 'cambio de ciudad' in pg.inner_text('.callg') and pg.query_selector('#start')
+    pg.click('[data-cd="2027-03-12"]'); pg.wait_for_timeout(120)
+    assert pg.evaluate('wz.start')=='2027-03-12' and 'vuelta' in pg.inner_text('.calhint') and C('.cd.e')=='2027-03-18', 'la salida mueve la vuelta'
+    assert pg.evaluate("document.activeElement.dataset.cd")=='2027-03-12', 'el foco queda en el día'
+    pg.click('[data-cd="2027-03-24"]'); pg.wait_for_timeout(120)
+    assert pg.evaluate('wz.stops.map(x=>x.nights)')==[8,4] and pg.evaluate('wz.cal.phase')=='dep' and pg.input_value('#start')=='2027-03-12', pg.evaluate('wz.stops.map(x=>x.nights)')
+    assert '12' in pg.inner_text('.calsum') and '24' in pg.inner_text('.calsum') and len(pg.query_selector_all('.cd.in'))==11
+    pg.click('[data-cd="2027-03-05"]'); pg.click('[data-cd="2027-03-03"]'); pg.wait_for_timeout(100)
+    assert pg.evaluate('wz.start')=='2027-03-03' and pg.evaluate('wz.cal.phase')=='ret', 'un día anterior pasa a ser la salida'
+    pg.click('[data-cd="2027-03-04"]'); pg.wait_for_timeout(100)
+    assert sum(pg.evaluate('wz.stops.map(x=>x.nights)'))==2 and pg.query_selector('.calwarn'), 'mínimo una noche por destino'
+    pg.click('[data-cm="1"]'); pg.wait_for_timeout(100); assert 'abril' in pg.inner_text('.calh').lower() and len(pg.query_selector_all('#calDyn [data-cd]'))==30
+    pg.click('[data-cm="-1"]'); pg.wait_for_timeout(100)
+    pg.focus('[data-cd="2027-03-10"]'); pg.keyboard.press('ArrowRight'); assert pg.evaluate("document.activeElement.dataset.cd")=='2027-03-11'
+    pg.keyboard.press('ArrowDown'); assert pg.evaluate("document.activeElement.dataset.cd")=='2027-03-18'
+    pg.focus('[data-cd="2027-03-29"]'); pg.keyboard.press('ArrowDown'); pg.wait_for_timeout(100)
+    assert pg.evaluate("document.activeElement.dataset.cd")=='2027-04-05' and 'abril' in pg.inner_text('.calh').lower(), 'las flechas pasan de mes'
+    pg.evaluate("wz.cal.ym=D.today().slice(0,7); calRender()"); pg.wait_for_timeout(100)
+    assert pg.query_selector('[data-cm="-1"]').is_disabled(), 'no se va a meses pasados'
+    if pg.evaluate("D.today().slice(8)")!='01': assert pg.query_selector(f'[data-cd="{pg.evaluate("D.add(D.today(),-1)")}"]').is_disabled(), 'días pasados deshabilitados'
+    pg.fill('#start','2027-05-02'); pg.dispatch_event('#start','change'); pg.wait_for_timeout(150)
+    assert pg.evaluate('wz.cal.ym')=='2027-05' and C('.cd.s')=='2027-05-02' and pg.evaluate('wz.cal.phase')=='ret', 'escribir la fecha mueve el calendario'
+    pg.evaluate("wz.cal.ym='2027-07'; calRender()"); pg.wait_for_timeout(100)
+    assert not pg.query_selector('[data-cd="2027-07-01"]').is_disabled() and pg.query_selector('[data-cd="2027-07-02"]').is_disabled(), 'tope de 30 noches por destino'
+    pg.evaluate("wz.cal.ym='2027-05'; calRender()"); pg.click('[data-cd="2027-05-11"]'); pg.wait_for_timeout(100)
+    W=pg.evaluate('wz.stops.map(x=>x.nights)'); assert sum(W)==9 and min(W)>=1, W
+    assert pg.evaluate('document.documentElement.scrollWidth')==390; aa(pg,'calendario'); pg.screenshot(path=f'shots/{mode}_54cal.png', full_page=True)
+    pg.evaluate("setTheme('dark')"); pg.wait_for_timeout(250); pg.screenshot(path=f'shots/{mode}_54calDark.png'); pg.evaluate("setTheme('light')")
+    pg.click('[data-fm="1"]'); pg.wait_for_timeout(150); pg.click('[data-fxm="2027-03"]'); pg.wait_for_timeout(150); pg.click('[data-fm="0"]'); pg.wait_for_timeout(150)
+    assert 'marzo' in pg.inner_text('.calh').lower() and pg.evaluate('wz.cal.phase')=='dep', 'al volver de flexibles el calendario muestra la fecha nueva'
+    pg.click('#wBack'); pg.wait_for_timeout(120); pg.click('#wNext'); pg.wait_for_timeout(120); assert pg.query_selector('.cal')
+    st=pg.evaluate('wz.start'); n=pg.evaluate('wz.stops.map(x=>x.nights)')
+    for _ in range(4): pg.click('#wNext'); pg.wait_for_timeout(150)
+    pg.wait_for_selector('.thero', timeout=30000); pg.wait_for_timeout(400)
+    assert pg.evaluate('cur.start')==st and pg.evaluate('cur.stops.map(x=>x.nights)')==n and pg.evaluate('!cur.flex'), 'el viaje usa las fechas del calendario'
+    pg.evaluate("trips=trips.filter(x=>x.id!==cur.id); saveTrips(); cur=null; renderHome()"); pg.wait_for_timeout(200)
     print('ERRORS',errs)
     b.close()

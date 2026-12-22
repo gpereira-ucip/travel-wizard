@@ -715,6 +715,36 @@ html.agency .top .wrap{gap:7px}
 .spsheet .hint{font-size:12.5px;color:var(--muted);margin:6px 2px 0}
 .spsheet .flbl{display:block;font-size:12px;font-weight:700;text-transform:uppercase;letter-spacing:.8px;color:var(--muted);margin-bottom:6px}
 .chips.sm{gap:6px}.chips.sm .chip{padding:7px 11px;font-size:13px}
+.cal{padding:12px 10px 10px;margin-bottom:10px}
+.calh{display:flex;align-items:center;gap:8px;margin:0 2px 4px}
+.calh b{flex:1;text-align:center;font-family:var(--serif);font-size:22px;font-weight:700;text-transform:capitalize;line-height:1.2}
+.calnav{width:42px;height:42px;border-radius:50%;border:1.5px solid var(--line);background:var(--card);color:var(--ink);font-size:20px;line-height:1;display:grid;place-items:center;padding:0}
+.calnav:disabled{opacity:.3}
+.calhint{text-align:center;font-size:13px;font-weight:700;color:var(--gold-ink);margin:0 0 6px;letter-spacing:.2px}
+.calg{display:grid;grid-template-columns:repeat(7,1fr);row-gap:3px}
+.calg .dw{font-size:11px;font-weight:700;color:var(--muted);text-align:center;padding:4px 0 6px;letter-spacing:.6px;text-transform:uppercase}
+.cd{position:relative;height:44px;border:0;background:none;font:inherit;font-weight:600;font-size:15px;color:var(--ink);padding:0;display:grid;place-items:center;cursor:pointer;-webkit-tap-highlight-color:transparent}
+.cd i{font-style:normal;width:40px;height:40px;border-radius:50%;display:grid;place-items:center;position:relative;z-index:1;transition:background .15s,transform .1s}
+.cd:active i{transform:scale(.92)}
+.cd.td i{box-shadow:inset 0 0 0 1.5px var(--gold)}
+.cd:disabled{color:var(--muted);opacity:.45;cursor:default}
+.cd.in::before,.cd.s::before,.cd.e::before{content:'';position:absolute;top:2px;bottom:2px;left:0;right:0;background:color-mix(in srgb,var(--gold) 26%,transparent)}
+.cd.s::before{left:50%}.cd.e::before{right:50%}
+.cd.in.c0::before,.cd.e.c0::before{border-radius:22px 0 0 22px}.cd.in.c6::before,.cd.s.c6::before{border-radius:0 22px 22px 0}
+.cd.s.c6::before,.cd.e.c0::before{display:none}
+.cd.s i,.cd.e i{background:var(--night);color:#fff;font-weight:800}
+[data-theme=dark] .cd.s i,[data-theme=dark] .cd.e i{background:var(--gold);color:#14213d}
+.cd.chg::after{content:'';position:absolute;bottom:4px;left:50%;width:6px;height:6px;margin-left:-3px;border-radius:50%;background:var(--coral);z-index:2}
+.cd:focus-visible{outline:none}.cd:focus-visible i{box-shadow:0 0 0 2px var(--card),0 0 0 4px var(--gold)}
+.calsum{display:flex;align-items:stretch;gap:0;margin-top:10px;border-top:1px solid var(--line);padding-top:10px}
+.calsum>div{flex:1;text-align:center;padding:0 4px}.calsum>div+div{border-left:1px solid var(--line)}
+.calsum span{display:block;font-size:11px;font-weight:700;letter-spacing:.6px;text-transform:uppercase;color:var(--muted)}
+.calsum b{display:block;font-family:var(--serif);font-size:19px;line-height:1.25;white-space:nowrap}
+.calsum .on b{color:var(--gold-ink)}
+.callg{display:flex;flex-wrap:wrap;gap:4px 14px;justify-content:center;font-size:12px;color:var(--muted);margin-top:8px}
+.callg em{font-style:normal;display:inline-flex;align-items:center;gap:6px}.callg em::before{content:'';width:8px;height:8px;border-radius:50%;background:var(--coral)}
+.callg em.r::before{width:16px;height:10px;border-radius:5px;background:color-mix(in srgb,var(--gold) 40%,transparent)}
+.calwarn{color:var(--coral-ink);font-weight:600;text-align:center;margin:8px 0 0}
 .fxmode{margin-bottom:16px}.fxres{padding:14px 16px;margin:4px 0 10px;border-left:4px solid var(--gold)}.fxres .fxbig{display:block;font-family:var(--serif,Georgia,serif);font-size:20px;line-height:1.3;margin:2px 0 8px}.fxres .chips{margin-top:6px}.fxmiss{color:var(--coral);font-weight:600}
 .spsub{margin:12px 0 0;padding:12px;border-radius:14px;background:var(--bg2);border:1px solid var(--line)}.spsub[hidden]{display:none}.spsub .field:last-child{margin-bottom:0}
 .spsub .inp,.spsub .chip:not(.on){background:var(--card)}
@@ -1005,7 +1035,7 @@ body.touring{overflow:hidden}
    Un solo archivo. Funciona con conexión (fotos, clima y lugares en vivo),
    dentro de Claude (itinerario armado por Claude) o en modo básico.
    ========================================================= */
-const VERSION = '0.43';
+const VERSION = '0.44';
 const $ = (s, r=document) => r.querySelector(s);
 const $$ = (s, r=document) => [...r.querySelectorAll(s)];
 const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
@@ -1408,6 +1438,7 @@ function affTableHTML(){ const o=affLoad();
 
 /* Novedades por versión (mejora 1) */
 const NEWS = [
+  ['0.44','22 dic 2026',['En el paso «¿Cuándo salís?» ahora hay un calendario: tocá el día de salida y después el de vuelta, y listo.','El tramo del viaje queda pintado en el calendario, con un punto en cada día que cambiás de ciudad, y las noches se reparten solas entre tus destinos.','Si preferís escribir la fecha, el casillero de siempre sigue abajo.']],
   ['0.43','21 dic 2026',['¿Todavía no sabés el día? En el paso «¿Cuándo salís?» ahora podés elegir «Fechas flexibles»: escribilo como te salga («en marzo, 10 días», «finde largo de abril») o tocá el mes y la duración.','La app te propone una salida (viernes para los findes, sábado para los viajes más largos), te muestra otras opciones de ese mes y reparte las noches entre tus destinos.','El viaje queda marcado como «Fecha tentativa»: cuando tengas el día exacto lo cambiás en ✏️ Editar y queda confirmado.']],
   ['0.42','18 dic 2026',['Nuevo «Panel de sponsors» para el equipo (al pie de «Para marcas» o en el buscador): se carga cada marca con su tarjeta, logo, enlace, fechas de inicio y fin, dónde aparece y a quién le habla, con la vista previa al lado.','Cada sponsor muestra si está activo, programado, vencido, pausado o incompleto, y qué le falta para salir.','«Probar en este teléfono» lo muestra en la app como si estuviera publicado, con «· prueba» al lado de «Patrocinado» y sin contarlo en la medición.','Todo queda en un sponsors.json que se descarga, se copia o se edita a mano; al subirlo al sitio, la app lo lee al abrir sin tocar el código.']],
   ['0.41','17 dic 2026',['La bitácora que descargás ya puede llevar un patrocinador del viaje: un solo aviso debajo de la portada, «Este viaje te lo acerca…», siempre señalado como «Patrocinado». Lo ves en la vista previa antes de descargar y, si no lo querés, lo destildás y queda así para ese viaje.','Hoy no hay marcas patrocinando, así que tus bitácoras salen igual que siempre. En las de agencia el aviso no va nunca, salvo que la agencia lo tilde.','En «Para marcas», el nuevo «Ver ejemplo» muestra cómo quedaría una marca en la bitácora: escribís el nombre y la frase, y se puede descargar para mostrársela.']],
@@ -1470,7 +1501,7 @@ function applyAccent(k){
   document.documentElement.classList.toggle('acc', !!a); document.documentElement.dataset.acc = a?k:'clasico';
 }
 function accVars(t){ const a=accOf(t&&t.accent); if(!a) return ''; const [n,n2,g,g2]=a.v; return `--night:${n};--night2:${n2};--gold:${g};--gold2:${g2};--tacc:${g};`; }
-const ROADMAP = {total:200, done:[1,2,3,4,5,6,7,8,9,10,11,12,13,14,15,16,17,18,19,20,21,22,23,24,25,26,27,28,29,30,31,32,33,34,35,36,37,38,39,40,41,151,164]};
+const ROADMAP = {total:200, done:[1,2,3,4,5,6,7,8,9,10,11,12,13,14,15,16,17,18,19,20,21,22,23,24,25,26,27,28,29,30,31,32,33,34,35,36,37,38,39,40,41,42,151,164]};
 const BK = {
   vuelo:{e:'✈️',l:'Vuelo'}, tren:{e:'🚆',l:'Tren'}, bus:{e:'🚌',l:'Micro / bus'}, barco:{e:'⛴️',l:'Barco / ferry'},
   hotel:{e:'🏨',l:'Hotel'}, airbnb:{e:'🏠',l:'Airbnb / depto'}, auto:{e:'🚗',l:'Alquiler de auto'},
@@ -2328,6 +2359,49 @@ function fxApply(){
 }
 function fxLenLabel(f){ const n=f.nights; if(!n) return ''; if(f.kind==='largo') return 'finde largo'; if(f.kind==='finde') return 'finde'; return n%7===0?(n===7?'1 semana':n/7+' semanas'):`${n+1} días`; }
 function fxLabel(f){ if(!f||!f.month) return ''; const mo=FX_MON[+f.month.slice(5)-1]; return [mo+(f.month.slice(0,4)!==D.today().slice(0,4)?' '+f.month.slice(0,4):''), fxLenLabel(f)].filter(Boolean).join(' · '); }
+/* calendario visual para elegir salida y vuelta (mejora 42) */
+const CAL_DOW=['lu','ma','mi','ju','vi','sá','do'];
+function calLimits(){ const n=Math.max(1,wz.stops.length); return {min:n, max:30*n}; }
+function calHTML(){
+  const c=wz.cal=wz.cal||{phase:'dep'}, today=D.today(), minYm=today.slice(0,7), maxYm=D.add(today,730).slice(0,7);
+  if(!c.ym) c.ym=wz.start.slice(0,7); if(c.ym<minYm) c.ym=minYm; if(c.ym>maxYm) c.ym=maxYm;
+  const tot=wz.stops.reduce((a,x)=>a+x.nights,0), end=D.add(wz.start,tot), L=calLimits(), ret=c.phase==='ret', lastRet=D.add(wz.start,L.max);
+  const chg=new Set(); let acc=0; wz.stops.slice(0,-1).forEach(x=>{ acc+=x.nights; chg.add(D.add(wz.start,acc)); });
+  const first=c.ym+'-01', nextM=D.add(first,32).slice(0,7)+'-01', dim=D.diff(first,nextM), lead=(D.parse(first).getUTCDay()+6)%7;
+  const label=D.nice(first,{month:'long',year:'numeric'}).replace(' de ',' ');
+  let cells=CAL_DOW.map(d=>`<span class="dw" aria-hidden="true">${d}</span>`).join('')+'<span aria-hidden="true"></span>'.repeat(lead);
+  for(let i=0;i<dim;i++){ const d=D.add(first,i), col=(lead+i)%7, past=d<today, far=ret&&d>lastRet;
+    const k=[d===wz.start?'s':'', d===end?'e':'', d>wz.start&&d<end?'in':'', chg.has(d)?'chg':'', d===today?'td':'', col===0?'c0':'', col===6?'c6':''].filter(Boolean).join(' ');
+    const what=[d===wz.start?'salida':'', d===end?'vuelta':'', chg.has(d)?'cambio de ciudad':'', d===today?'hoy':''].filter(Boolean).join(', ');
+    cells+=`<button type="button" class="cd ${k}" data-cd="${d}" ${past||far?'disabled':''} tabindex="${d===(ret?end:wz.start)?0:-1}" aria-label="${D.nice(d,{weekday:'long',day:'numeric',month:'long'})}${what?' · '+what:''}" ${d===wz.start||d===end?'aria-current="date"':''}><i>${i+1}</i></button>`; }
+  const sum=(t,d,on)=>`<div class="${on?'on':''}"><span>${t}</span><b>${D.nice(d,{weekday:'short',day:'numeric',month:'short'}).replace(/[.,]/g,'').replace(/^./,x=>x.toUpperCase())}</b></div>`;
+  return `<div class="card cal" role="group" aria-label="Calendario de salida y vuelta">
+    <div class="calh"><button type="button" class="calnav" data-cm="-1" aria-label="Mes anterior" ${c.ym<=minYm?'disabled':''}>‹</button><b aria-live="polite">${label}</b><button type="button" class="calnav" data-cm="1" aria-label="Mes siguiente" ${c.ym>=maxYm?'disabled':''}>›</button></div>
+    <p class="calhint" role="status">${ret?'Ahora tocá el día de vuelta':'Tocá el día de salida'}</p>
+    <div class="calg">${cells}</div>
+    <div class="calsum">${sum('Salida',wz.start,!ret)}<div><span>Noches</span><b>${tot}</b></div>${sum('Vuelta',end,ret)}</div>
+    ${c.warn?`<p class="small calwarn" role="alert">${esc(c.warn)}</p>`:''}
+    <div class="callg"><em class="r">tu viaje</em>${wz.stops.length>1?'<em>cambio de ciudad</em>':''}</div></div>`;
+}
+function calPick(d){
+  const c=wz.cal, L=calLimits(); c.warn='';
+  if(c.phase!=='ret'||d<=wz.start){ wz.start=d; c.phase='ret'; }
+  else { let n=D.diff(wz.start,d);
+    if(n<L.min){ n=L.min; c.warn=`Con ${wz.stops.length} destinos el viaje necesita al menos ${L.min} noches (una por lugar): ajusté la vuelta.`; }
+    if(n>L.max){ n=L.max; c.warn=`Como mucho ${L.max} noches (30 por destino): ajusté la vuelta.`; }
+    fxSetNights(n); c.phase='dep'; }
+}
+function calRender(focus){
+  const box=$('#calDyn'); if(!box) return; box.innerHTML=calHTML()+datesCardHTML(); const inp=$('#start'); if(inp) inp.value=wz.start; wireCal();
+  if(focus){ const b=$(`[data-cd="${focus}"]`,box); if(b&&!b.disabled) b.focus({preventScroll:true}); }
+}
+function wireCal(){
+  const c=wz.cal;
+  $$('[data-cm]').forEach(b=>b.onclick=()=>{ const f=D.parse(c.ym+'-15'); f.setUTCMonth(f.getUTCMonth()+ +b.dataset.cm); c.ym=D.fmt(f).slice(0,7); calRender(); const nb=$(`[data-cm="${b.dataset.cm}"]`); if(nb&&!nb.disabled) nb.focus({preventScroll:true}); });
+  $$('#calDyn [data-cd]').forEach(b=>{ b.onclick=()=>{ calPick(b.dataset.cd); calRender(b.dataset.cd); };
+    b.onkeydown=e=>{ const mv={ArrowLeft:-1,ArrowRight:1,ArrowUp:-7,ArrowDown:7}[e.key]; if(!mv) return; e.preventDefault();
+      const t=D.add(b.dataset.cd,mv); if(t<D.today()) return; if(t.slice(0,7)!==c.ym){ c.ym=t.slice(0,7); calRender(t); } else { const n=$(`[data-cd="${t}"]`); if(n&&!n.disabled){ b.tabIndex=-1; n.tabIndex=0; n.focus(); } } }; });
+}
 function datesCardHTML(){
   const tot=wz.stops.reduce((a,s)=>a+s.nights,0);
   return `<div class="card" style="padding:14px">${wz.stops.map((s,i)=>{ const a=D.add(wz.start, wz.stops.slice(0,i).reduce((x,y)=>x+y.nights,0)); return `<div class="row" style="padding:5px 0"><b class="grow">${esc(s.name)}</b><span class="small muted">${D.nice(a)} → ${D.nice(D.add(a,s.nights))} · ${s.nights} ${s.nights===1?'noche':'noches'}</span></div>`; }).join('')}
@@ -2376,10 +2450,10 @@ function renderWizard(){
   if(st==='fechas'){
     const f = wz.flex = wz.flex||{on:false};
     if(f.on && f.sig && f.sig!==fxSig()){ f.nights=null; f.kind=null; f.base=wz.stops.map(x=>x.nights); f.sig=fxSig(); }
-    body = `<h2>¿Cuándo salís?</h2><p class="lead">Con la fecha calculo el clima y armo las alertas. ¿Todavía no sabés el día? Elegí «Fechas flexibles».</p>
+    body = `<h2>¿Cuándo salís?</h2><p class="lead">${f.on?'Con la fecha calculo el clima y armo las alertas.':'Tocá en el calendario el día de salida y después el de vuelta.'} ¿Todavía no sabés el día? Elegí «Fechas flexibles».</p>
     <div class="chips fxmode" role="group" aria-label="Tipo de fecha"><button class="chip lg ${f.on?'':'on'}" data-fm="0" aria-pressed="${!f.on}">📅 Ya sé la fecha</button><button class="chip lg ${f.on?'on':''}" data-fm="1" aria-pressed="${!!f.on}">🗓️ Fechas flexibles</button></div>
     ${f.on?`<div class="field"><label for="fxTxt">Contame cuándo, como te salga</label><input class="inp" id="fxTxt" maxlength="80" autocomplete="off" enterkeyhint="done" placeholder="Ej.: en marzo, 10 días · finde largo de abril" value="${esc(f.text||'')}"></div><div id="fxDyn">${fxDynHTML()}</div>`
-    :`<div class="field"><label>Fecha de salida</label><input type="date" class="inp" id="start" value="${wz.start}" min="${D.today()}"></div>${datesCardHTML()}`}`;
+    :`<div id="calDyn">${calHTML()}${datesCardHTML()}</div><div class="field"><label for="start">¿Preferís escribirla? Fecha de salida</label><input type="date" class="inp" id="start" value="${wz.start}" min="${D.today()}"></div>`}`;
   }
   if(st==='viajeros') body = `<h2>¿Con quiénes viajás?</h2><p class="lead">Así ajusto las actividades y armo la valija de cada uno.</p>
     <div class="chips" style="margin-bottom:14px">${[['solo','🧍 Solo/a'],['pareja','💑 En pareja'],['familia','👨‍👩‍👧 En familia'],['amigos','🧑‍🤝‍🧑 Con amigos']].map(([k,l])=>`<button class="chip lg ${wz.group===k?'on':''}" data-g="${k}">${l}</button>`).join('')}</div>
@@ -2442,14 +2516,14 @@ function wireStep(st){
   }
   if(st==='fechas'){
     $$('[data-fm]').forEach(b=>b.onclick=()=>{ const f=wz.flex, on=b.dataset.fm==='1'; if(on===!!f.on) return; f.on=on;
-      if(on){ if(!f.base||f.base.length!==wz.stops.length) f.base=wz.stops.map(x=>x.nights); fxApply(); } renderWizard(); });
+      if(on){ if(!f.base||f.base.length!==wz.stops.length) f.base=wz.stops.map(x=>x.nights); fxApply(); } else if(wz.cal){ wz.cal.ym=wz.start.slice(0,7); wz.cal.phase='dep'; wz.cal.warn=''; } renderWizard(); });
     if(wz.flex.on){ let tmr; const inp=$('#fxTxt');
       inp.addEventListener('input',()=>{ clearTimeout(tmr); tmr=setTimeout(()=>{ const f=wz.flex, v=inp.value; f.text=v; const r=fxParse(v);
         f.miss = v.trim().length>3 && !r.month && !r.nights; if(r.month) f.month=r.month; if(r.nights){ f.nights=r.nights; f.kind=r.kind; } if(r.month||r.nights) f.pick=null;
         fxApply(); $('#fxDyn').innerHTML=fxDynHTML(); wireFx(); }, 350); });
       inp.addEventListener('keydown',e=>{ if(e.key==='Enter'){ e.preventDefault(); inp.blur(); } });
       wireFx(); }
-    else $('#start').onchange=e=>{ if(e.target.value){ wz.start=e.target.value; renderWizard(); } };
+    else { wireCal(); $('#start').onchange=e=>{ const v=e.target.value; if(v&&v>=D.today()){ wz.start=v; const c=wz.cal||(wz.cal={}); c.ym=v.slice(0,7); c.phase='ret'; c.warn=''; calRender(); } }; }
   }
   if(st==='viajeros'){
     $$('[data-g]').forEach(b=>b.onclick=()=>{ const g=b.dataset.g; wz.group=g;
