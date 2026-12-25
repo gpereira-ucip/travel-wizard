@@ -1485,5 +1485,47 @@ with sync_playwright() as p:
     pg.wait_for_selector('.thero', timeout=30000); pg.wait_for_timeout(400)
     assert pg.evaluate('cur.start')==st and pg.evaluate('cur.stops.map(x=>x.nights)')==n and pg.evaluate('!cur.flex'), 'el viaje usa las fechas del calendario'
     pg.evaluate("trips=trips.filter(x=>x.id!==cur.id); saveTrips(); cur=null; renderHome()"); pg.wait_for_timeout(200)
+    # mejora 43: edad exacta de cada chico
+    assert pg.evaluate("yrsOf({age:'nino',years:8})")==8 and pg.evaluate("yrsOf({age:'nino',years:1})") is None and pg.evaluate("yrsOf({age:'adulto',years:8})") is None and pg.evaluate("yrsOf({age:'nino'})") is None
+    assert pg.evaluate("ageLabel({age:'nino',years:8})")=='Niño, 8 años' and pg.evaluate("ageLabel({age:'bebe',years:0})")=='Bebé, menos de 1 año' and pg.evaluate("ageLabel({age:'nino'})")=='Niño (3–12)'
+    assert pg.evaluate("youngestKid({travelers:[{age:'adulto'},{age:'nino',years:9},{age:'nino',years:4}]})")==4 and pg.evaluate("youngestKid({travelers:[{age:'nino'}]})") is None and pg.evaluate("youngestKid({travelers:[{age:'bebe'}]})")==1
+    assert pg.evaluate("kidAges({travelers:[{age:'adulto'},{age:'nino',years:9},{age:'bebe',years:1}]})")==[9,1] and pg.evaluate("kidAges({travelers:[{age:'nino',years:9},{age:'nino'}]})")==[]
+    u=pg.evaluate("affUrl('booking',{q:'Praga',a:'2027-03-10',b:'2027-03-14',adults:2,kids:2,ages:[9,4]})"); assert u.endswith('&age=9&age=4') or '&age=9&age=4' in u, u
+    assert '&age=' not in pg.evaluate("affUrl('booking',{q:'Praga',a:'2027-03-10',b:'2027-03-14',adults:2,kids:1,ages:[]})")
+    pg.evaluate("cur=null; startWizard(null,true); wz.mode='uno'; wz.stops=[{name:'Praga',country:'Chequia',cc:'CZ',admin:'',lat:50.0875,lon:14.4214,nights:4}]; wz.start='2027-03-10'; wz.step=2; renderWizard()")
+    pg.wait_for_timeout(200); assert pg.query_selector('.tyhint') and pg.query_selector('[data-ty="0"]').is_hidden(), 'adulto: sin selector de años'
+    assert not pg.evaluate("document.querySelector('[data-ty=\"0\"]').closest('.trav').classList.contains('kid')")
+    pg.click('[data-g=familia]'); pg.wait_for_timeout(200)
+    pg.fill('[data-tn="2"]','Joaco'); assert pg.query_selector('[data-ty="2"]').is_visible() and len(pg.query_selector_all('[data-ty="2"] option'))==11
+    pg.select_option('[data-ty="2"]','4'); assert pg.evaluate('wz.travelers[2].years')==4
+    pg.select_option('[data-ta="2"]','bebe'); pg.wait_for_timeout(100)
+    assert pg.evaluate("'years' in wz.travelers[2]")==False and len(pg.query_selector_all('[data-ty="2"] option'))==4 and pg.input_value('[data-tn="2"]')=='Joaco', 'cambiar de grupo borra la edad y conserva el nombre'
+    pg.select_option('[data-ta="2"]','adulto'); pg.wait_for_timeout(80); assert pg.query_selector('[data-ty="2"]').is_hidden() and not pg.evaluate("document.querySelector('[data-ty=\"2\"]').closest('.trav').classList.contains('kid')")
+    pg.select_option('[data-ta="2"]','nino'); pg.select_option('[data-ty="2"]','4'); pg.click('#addTrav'); pg.wait_for_timeout(150)
+    pg.select_option('[data-ta="3"]','nino'); pg.select_option('[data-ty="3"]','10'); pg.fill('[data-tn="3"]','Sofi')
+    assert pg.evaluate('document.documentElement.scrollWidth')==390; aa(pg,'viajeros con edad'); pg.screenshot(path=f'shots/{mode}_55edad.png', full_page=True)
+    pg.evaluate("setTheme('dark')"); pg.wait_for_timeout(350); pg.screenshot(path=f'shots/{mode}_55edadDark.png'); pg.evaluate("setTheme('light')")
+    for _ in range(3): pg.click('#wNext'); pg.wait_for_timeout(150)
+    pg.wait_for_selector('.thero', timeout=30000); pg.wait_for_timeout(500)
+    T=pg.evaluate('cur.travelers'); assert T[2]=={'name':'Joaco','age':'nino','years':4} and T[3]=={'name':'Sofi','age':'nino','years':10} and 'years' not in T[0], T
+    assert pg.evaluate("JSON.parse(localStorage.getItem('tw.trips')).find(x=>x.id===cur.id).travelers[3].years")==10
+    PK=pg.evaluate("Object.fromEntries(Object.entries(cur.packing).map(([k,v])=>[k,v.map(x=>x.item)]))")
+    assert 'Cochecito paraguas liviano' in PK['Joaco'] and 'Peluche o juguete de apego' in PK['Joaco'] and any('Pulsera' in x for x in PK['Joaco']), PK['Joaco']
+    assert 'Mochila chica propia' in PK['Sofi'] and 'Cochecito paraguas liviano' not in PK['Sofi'] and any('tablet' in x for x in PK['Sofi']), PK['Sofi']
+    sc=pg.evaluate("(()=>{ const it={cats:['ninos'],len:20000}, a=scoreItem(it,{...cur,interests:[]},cur.stops[0]), b=scoreItem(it,{...cur,interests:[],travelers:[{age:'adulto'},{age:'nino',years:11}]},cur.stops[0]); return [a,b]; })()")
+    assert sc[0]>sc[1], sc
+    pg.click('.tab[data-t=valijas]'); pg.wait_for_timeout(500)
+    assert '4 años' in pg.inner_text('#tabBody') and '10 años' in pg.inner_text('#tabBody'); pg.screenshot(path=f'shots/{mode}_55edadValija.png')
+    pg.click('.tab[data-t=reservas]'); pg.wait_for_timeout(500)
+    hb=pg.get_attribute('a[data-aff=booking]','href'); assert '&age=4&age=10' in hb or 'age=4&age=10' in hb, hb
+    # Editar: cambiar la edad rearma el itinerario y la valija; un viaje viejo sin edades sigue igual
+    pg.click('#editTrip'); pg.wait_for_timeout(300); assert pg.query_selector('[data-ety="3"]').is_visible() and pg.input_value('[data-ety="3"]')=='10' and pg.query_selector('[data-ety="0"]').is_hidden()
+    pg.select_option('[data-ety="2"]','8'); pg.click('#e_save'); pg.wait_for_timeout(700)
+    assert pg.evaluate('cur.travelers[2].years')==8 and 'Cochecito paraguas liviano' not in pg.evaluate("cur.packing['Joaco'].map(x=>x.item)")
+    pg.click('#editTrip'); pg.wait_for_timeout(300); pg.select_option('[data-ety="2"]',''); pg.click('#e_save'); pg.wait_for_timeout(500); assert pg.evaluate("'years' in cur.travelers[2]")==False
+    C2=pg.evaluate("shClean({...cur, travelers:[{name:'A',age:'nino',years:7},{name:'B',age:'nino',years:40},{name:'C',age:'adulto',years:5}]},{names:true}).travelers")
+    assert C2[0].get('years')==7 and 'years' not in C2[1] and 'years' not in C2[2], C2
+    pg.click('.tab[data-t=plan]'); pg.wait_for_timeout(300)
+    pg.evaluate("trips=trips.filter(x=>x.id!==cur.id); saveTrips(); cur=null; renderHome()"); pg.wait_for_timeout(200)
     print('ERRORS',errs)
     b.close()
