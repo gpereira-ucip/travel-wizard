@@ -1527,5 +1527,40 @@ with sync_playwright() as p:
     assert C2[0].get('years')==7 and 'years' not in C2[1] and 'years' not in C2[2], C2
     pg.click('.tab[data-t=plan]'); pg.wait_for_timeout(300)
     pg.evaluate("trips=trips.filter(x=>x.id!==cur.id); saveTrips(); cur=null; renderHome()"); pg.wait_for_timeout(200)
+    # mejora 44: necesidades especiales
+    assert pg.evaluate("needsOf({needs:['celiaco','x','celiaco',3,'volar']})")==['celiaco','volar'] and pg.evaluate("needsOf({})")==[] and pg.evaluate("needsOf(null)")==[]
+    assert pg.evaluate("legMode(1200,true)[0]")=='🚆' and pg.evaluate("legMode(1200,false)[0]")=='✈️' and pg.evaluate("legMode(300,true)[0]")=='🚆' and 'escalas' in pg.evaluate("legMode(3000,true)[1]")
+    sc=pg.evaluate("""(()=>{ const T={interests:['aventura'],travelers:[{age:'adulto'}]}, it={cats:['aventura'],len:20000}, mu={cats:['cultura'],len:20000}, pk={cats:['naturaleza'],len:20000};
+       return [scoreItem(it,T,{}), scoreItem(it,{...T,needs:['movilidad']},{}), scoreItem(mu,T,{}), scoreItem(mu,{...T,needs:['mascota']},{}), scoreItem(pk,T,{}), scoreItem(pk,{...T,needs:['mascota']},{}), scoreItem(it,{...T,needs:['cochecito']},{})]; })()""")
+    assert sc[1]<sc[0]-3 and sc[3]<sc[2] and sc[5]>sc[4] and sc[1]<sc[6]<sc[0], sc
+    pg.evaluate("cur=null; startWizard(null,true); wz.mode='varios'; wz.origin={name:'Buenos Aires',cc:'AR',lat:-34.6,lon:-58.4}; wz.originText='Buenos Aires'; wz.stops=[{name:'Roma',country:'Italia',cc:'IT',admin:'',lat:41.9,lon:12.5,nights:3},{name:'París',country:'Francia',cc:'FR',admin:'',lat:48.85,lon:2.35,nights:3}]; wz.start='2027-05-10'; wz.step=2; renderWizard()")
+    pg.wait_for_timeout(200); assert len(pg.query_selector_all('[data-nd]'))==6 and not pg.query_selector('[data-nd].on')
+    for k in ['movilidad','mascota','celiaco','volar','vegetariano','vegetariano']: pg.click(f'[data-nd={k}]')
+    assert sorted(pg.evaluate('wz.needs'))==['celiaco','mascota','movilidad','volar'] and pg.get_attribute('[data-nd=celiaco]','aria-pressed')=='true' and pg.get_attribute('[data-nd=vegetariano]','aria-pressed')=='false'
+    assert pg.evaluate('document.documentElement.scrollWidth')==390; aa(pg,'necesidades'); pg.screenshot(path=f'shots/{mode}_56necesidades.png', full_page=True)
+    pg.evaluate("setTheme('dark')"); pg.wait_for_timeout(350); pg.screenshot(path=f'shots/{mode}_56necesidadesDark.png', full_page=True); pg.evaluate("setTheme('light')")
+    for _ in range(3): pg.click('#wNext'); pg.wait_for_timeout(150)
+    pg.wait_for_selector('.thero', timeout=30000); pg.wait_for_timeout(600)
+    assert sorted(pg.evaluate('cur.needs'))==['celiaco','mascota','movilidad','volar'] and sorted(pg.evaluate("JSON.parse(localStorage.getItem('tw.trips')).find(x=>x.id===cur.id).needs"))==['celiaco','mascota','movilidad','volar']
+    G=pg.evaluate("cur.packing['Para todo el grupo'].map(x=>x.item)")
+    assert 'Carnet de vacunas de la mascota' in G and any('sin TACC' in x for x in G) and any('Auriculares' in x for x in G) and any('Certificado de discapacidad' in x for x in G) and any('Soy celíaco' in x for x in G) and not any('vegetarianos' in x for x in G), G
+    assert pg.evaluate("Math.max(...cur.days.filter(d=>d.kind==='normal').map(d=>d.items.length))")<=pg.evaluate("PACE[cur.pace].n-1"), 'movilidad: un día más tranquilo'
+    assert pg.query_selector('.ndcard'); txt=pg.inner_text('#tabBody')
+    assert 'Para tener en cuenta' in txt and 'Wheelmap' in txt and 'SENASA' in txt and 'Find Me Gluten Free' in txt and 'HappyCow' not in txt and 'sin volar' in txt and 'Por tierra' in txt, 'tarjeta, traslado y recorrido'
+    assert pg.evaluate("[...document.querySelectorAll('.ndcard a')].every(a=>a.target==='_blank'&&a.rel.includes('noopener')&&a.href.startsWith('https://'))")
+    html=pg.inner_html('#tabBody'); assert 'senza glutine' in html and 'sans gluten' in html and 'data-say="it:dcel"' in html and 'niente carne' not in html, 'frases para pedir la comida'
+    pg.evaluate("document.querySelectorAll('details.lng').forEach(d=>d.open=true)"); pg.evaluate("sayPhrase('it:dcel'); sayPhrase('xx:dcel'); sayPhrase('it:dzzz')")
+    assert pg.evaluate('document.documentElement.scrollWidth')==390; aa(pg,'tarjeta necesidades'); pg.screenshot(path=f'shots/{mode}_56plan.png', full_page=True)
+    assert pg.evaluate("'needs' in shClean({...cur},{names:true})")==False and 'celiaco' not in pg.evaluate("JSON.stringify(tripSeg(cur))"), 'privado: ni en el enlace ni en avisos'
+    pg.click('#editTrip'); pg.wait_for_timeout(300); assert len(pg.query_selector_all('[data-end]'))==6 and pg.get_attribute('[data-end=celiaco]','aria-pressed')=='true'
+    pg.click('[data-end=volar]'); pg.click('[data-end=vegetariano]'); pg.click('#e_save'); pg.wait_for_timeout(700)
+    assert sorted(pg.evaluate('cur.needs'))==['celiaco','mascota','movilidad','vegetariano']
+    G=pg.evaluate("cur.packing['Para todo el grupo'].map(x=>x.item)"); assert any('vegetarianos' in x for x in G) and not any('Auriculares' in x for x in G), G
+    html=pg.inner_html('#tabBody'); assert 'niente carne' in html and 'HappyCow' in html and 'sin volar' not in html
+    pg.click('#editTrip'); pg.wait_for_timeout(300)
+    for k in ['celiaco','mascota','movilidad','vegetariano']: pg.click(f'[data-end={k}]')
+    pg.click('#e_save'); pg.wait_for_timeout(600)
+    assert pg.evaluate("'needs' in cur")==False and not pg.query_selector('.ndcard') and 'Carnet de vacunas de la mascota' not in pg.evaluate("cur.packing['Para todo el grupo'].map(x=>x.item)")
+    pg.evaluate("trips=trips.filter(x=>x.id!==cur.id); saveTrips(); cur=null; renderHome()"); pg.wait_for_timeout(200)
     print('ERRORS',errs)
     b.close()
