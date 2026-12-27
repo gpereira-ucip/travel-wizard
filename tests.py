@@ -1562,5 +1562,35 @@ with sync_playwright() as p:
     pg.click('#e_save'); pg.wait_for_timeout(600)
     assert pg.evaluate("'needs' in cur")==False and not pg.query_selector('.ndcard') and 'Carnet de vacunas de la mascota' not in pg.evaluate("cur.packing['Para todo el grupo'].map(x=>x.item)")
     pg.evaluate("trips=trips.filter(x=>x.id!==cur.id); saveTrips(); cur=null; renderHome()"); pg.wait_for_timeout(200)
+    # mejora 45: alojamiento preferido y zona
+    assert pg.evaluate("stayOf({stay:{type:'camping',zone:'x'}})")=={'type':'camping','zone':''} and pg.evaluate("stayOf({})")=={'type':'','zone':''} and pg.evaluate("stayOf(null)")=={'type':'','zone':''} and pg.evaluate("stayKeep({type:'',zone:''})") is None and pg.evaluate("stayKeep({type:'hotel',zone:'centro'})")=={'type':'hotel','zone':'centro'}
+    assert 'centro de Roma' in pg.evaluate("stayQuery({type:'hotel',zone:'centro'},'Roma')") and 'campings' in pg.evaluate("stayQuery({type:'camping',zone:''},'Bariloche')")
+    pg.evaluate("cur=null; startWizard(null,true); wz.mode='uno'; wz.stops=[{name:'Bariloche',country:'Argentina',cc:'AR',admin:'Río Negro',lat:-41.13,lon:-71.3,nights:4}]; wz.start='2027-02-10'; wz.step=4; renderWizard()")
+    pg.wait_for_timeout(200); assert len(pg.query_selector_all('[data-wst]'))==5 and len(pg.query_selector_all('[data-wsz]'))==2 and not pg.query_selector('.stays .on')
+    pg.click('[data-wst=hotel]'); pg.click('[data-wst=camping]'); pg.click('[data-wsz=tranquila]'); pg.click('[data-wsz=centro]'); pg.click('[data-wsz=centro]')
+    assert pg.evaluate('wz.stay')=={'type':'camping','zone':''} and pg.get_attribute('[data-wst=camping]','aria-checked')=='true' and pg.get_attribute('[data-wst=hotel]','aria-checked')=='false'
+    pg.click('[data-wsz=tranquila]'); assert pg.evaluate('wz.stay.zone')=='tranquila'
+    assert pg.evaluate('document.documentElement.scrollWidth')==390; aa(pg,'alojamiento'); pg.screenshot(path=f'shots/{mode}_57alojamiento.png', full_page=True)
+    pg.click('#wNext'); pg.wait_for_selector('.thero', timeout=30000); pg.wait_for_timeout(600)
+    assert pg.evaluate('cur.stay')=={'type':'camping','zone':'tranquila'} and pg.evaluate("JSON.parse(localStorage.getItem('tw.trips')).find(x=>x.id===cur.id).stay")=={'type':'camping','zone':'tranquila'}
+    G=pg.evaluate("cur.packing['Para todo el grupo'].map(x=>x.item)"); assert any('Linterna frontal' in x for x in G) and any('Bolsa de dormir' in x for x in G) and not any('Candado' in x for x in G), G
+    pg.click('.tab[data-t=reservas]'); pg.wait_for_timeout(300); assert pg.query_selector('.staycard'); txt=pg.inner_text('#tabBody')
+    assert 'Dónde preferís dormir' in txt and 'alquilan carpa' in txt and 'cuadras de la zona de bares' in txt and 'Camping o cabaña en el mapa' in txt
+    assert 'campings' in pg.get_attribute('a.stmap','href') and pg.get_attribute('a.stmap','target')=='_blank'
+    assert pg.evaluate('document.documentElement.scrollWidth')==390; aa(pg,'reservas alojamiento'); pg.screenshot(path=f'shots/{mode}_57reservas.png', full_page=True)
+    pg.evaluate("setTheme('dark')"); pg.wait_for_timeout(350); pg.screenshot(path=f'shots/{mode}_57reservasDark.png', full_page=True); pg.evaluate("setTheme('light')")
+    assert pg.evaluate("shClean({...cur},{names:true}).stay")=={'type':'camping','zone':'tranquila'}
+    # cambiar desde la tarjeta: depto -> Airbnb primero
+    pg.click('#stEdit'); pg.wait_for_timeout(200); pg.click('[data-mst=depto]'); pg.click('[data-msz=tranquila]'); pg.click('#msSave'); pg.wait_for_timeout(400)
+    assert pg.evaluate('cur.stay')=={'type':'depto'}; G=pg.evaluate("cur.packing['Para todo el grupo'].map(x=>x.item)"); assert not any('Linterna frontal' in x for x in G), G
+    assert pg.evaluate("(()=>{ const c=[...document.querySelectorAll('#tabBody .links')][0]; const hs=[...c.querySelectorAll('a')].map(a=>a.href); return hs.findIndex(h=>h.includes('airbnb')) < hs.findIndex(h=>h.includes('booking')); })()"), 'depto: Airbnb primero'
+    # editar: all inclusive -> días más livianos; sacar todo
+    n0=pg.evaluate("Math.max(...cur.days.filter(d=>d.kind==='normal').map(d=>d.items.length))")
+    pg.click('#editTrip'); pg.wait_for_timeout(300); assert pg.get_attribute('[data-est=depto]','aria-checked')=='true'
+    pg.click('[data-est=allinc]'); pg.click('#e_save'); pg.wait_for_timeout(700)
+    assert pg.evaluate('cur.stay')=={'type':'allinc'} and pg.evaluate("Math.max(...cur.days.filter(d=>d.kind==='normal').map(d=>d.items.length))")<=pg.evaluate("Math.max(2,PACE[cur.pace].n-1)")
+    pg.click('#editTrip'); pg.wait_for_timeout(300); pg.click('[data-est=allinc]'); pg.click('#e_save'); pg.wait_for_timeout(600)
+    assert pg.evaluate("'stay' in cur")==False; pg.click('.tab[data-t=reservas]'); pg.wait_for_timeout(300); assert not pg.query_selector('.staycard') and pg.query_selector('.stadd')
+    pg.evaluate("trips=trips.filter(x=>x.id!==cur.id); saveTrips(); cur=null; renderHome()"); pg.wait_for_timeout(200)
     print('ERRORS',errs)
     b.close()

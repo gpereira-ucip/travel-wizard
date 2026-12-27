@@ -52,7 +52,7 @@ Pedido de Gonzalo (9 nov 2026): «la mejor de todas» las apps de este tipo, par
 - [x] 42. Calendario visual para elegir salida y vuelta. **(v0.44)**
 - [x] 43. Edad exacta de cada chico (no solo grupo) para afinar actividades y valija. **(v0.45)**
 - [x] 44. Necesidades especiales: cochecito, movilidad reducida, mascotas, dieta (vegetariano, celíaco), miedo a volar. **(v0.46)**
-- [ ] 45. Tipo de alojamiento preferido (hotel, depto, camping, all inclusive) y zona (centro, tranquila).
+- [x] 45. Tipo de alojamiento preferido (hotel, depto, camping, all inclusive) y zona (centro, tranquila). **(v0.47)**
 - [ ] 46. Medio de transporte preferido entre ciudades (avión, tren, auto propio, auto alquilado, micro).
 - [ ] 47. Peso de cada interés (un poco / mucho) con deslizadores.
 - [ ] 48. «Sorprendeme»: el asistente propone destinos según presupuesto, fechas e intereses.
