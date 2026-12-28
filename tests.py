@@ -1592,5 +1592,39 @@ with sync_playwright() as p:
     pg.click('#editTrip'); pg.wait_for_timeout(300); pg.click('[data-est=allinc]'); pg.click('#e_save'); pg.wait_for_timeout(600)
     assert pg.evaluate("'stay' in cur")==False; pg.click('.tab[data-t=reservas]'); pg.wait_for_timeout(300); assert not pg.query_selector('.staycard') and pg.query_selector('.stadd')
     pg.evaluate("trips=trips.filter(x=>x.id!==cur.id); saveTrips(); cur=null; renderHome()"); pg.wait_for_timeout(200)
+    # mejora 46: medio de transporte preferido entre ciudades
+    assert pg.evaluate("moveOf({move:'tren'})")=='tren' and pg.evaluate("moveOf({move:'cohete'})")=='' and pg.evaluate("moveOf(null)")=='' and pg.evaluate("moveOf({move:3})")==''
+    assert 'salí temprano' in pg.evaluate("legMode(500,false,'auto')[1]") and pg.evaluate("legMode(1500,false,'micro')[0]")=='✈️' and pg.evaluate("legMode(1500,true,'micro')[0]")=='🚌'
+    assert 'no conviene' in pg.evaluate("legMode(200,false,'avion')[1]") and pg.evaluate("legMode(900,true,'avion')")==pg.evaluate("legMode(900,true)") and pg.evaluate("legMode(20,false,'auto')[0]")=='🚶' and pg.evaluate("legMode(900,false,'')")==pg.evaluate("legMode(900,false)")
+    assert 'etapas' in pg.evaluate("legMode(1100,false,'alquiler')[1]")
+    pg.evaluate("cur=null; startWizard(null,true); wz.mode='varios'; wz.stops=[{name:'Lisboa',country:'Portugal',cc:'PT',admin:'',lat:38.72,lon:-9.14,nights:2},{name:'Madrid',country:'España',cc:'ES',admin:'',lat:40.42,lon:-3.70,nights:2},{name:'Barcelona',country:'España',cc:'ES',admin:'',lat:41.39,lon:2.17,nights:2}]; wz.start='2027-04-10'; wz.step=0; renderWizard()")
+    pg.wait_for_timeout(250); assert len(pg.query_selector_all('[data-wmv]'))==5 and not pg.query_selector('.moves .on')
+    pg.click('[data-wmv=tren]'); assert pg.evaluate('wz.move')=='tren' and pg.get_attribute('[data-wmv=tren]','aria-checked')=='true' and 'Tren' in pg.inner_text('#wzLegs')
+    pg.click('[data-wmv=alquiler]'); assert pg.get_attribute('[data-wmv=tren]','aria-checked')=='false' and 'Auto alquilado' in pg.inner_text('#wzLegs')
+    pg.click('[data-wmv=alquiler]'); assert pg.evaluate('wz.move')=='' and 'Auto alquilado' not in pg.inner_text('#wzLegs')
+    pg.click('[data-wmv=alquiler]')
+    assert pg.evaluate('document.documentElement.scrollWidth')==390; aa(pg,'transporte'); pg.screenshot(path=f'shots/{mode}_58transporte.png', full_page=True)
+    pg.evaluate("wz.step=4; renderWizard()"); pg.wait_for_timeout(150); pg.click('#wNext'); pg.wait_for_selector('.thero', timeout=30000); pg.wait_for_timeout(600)
+    assert pg.evaluate('cur.move')=='alquiler' and pg.evaluate("JSON.parse(localStorage.getItem('tw.trips')).find(x=>x.id===cur.id).move")=='alquiler'
+    G=pg.evaluate("cur.packing['Para todo el grupo'].map(x=>x.item)"); assert any('Licencia de conducir' in x for x in G) and any('Tarjeta de crédito a nombre' in x for x in G) and not any('Almohadita' in x for x in G), G
+    txt=pg.inner_text('#tabBody'); assert 'Con tu preferencia: auto alquilado' in txt, 'texto del día de traslado'
+    hs=pg.evaluate("[...document.querySelectorAll('#days .travel a')].map(a=>a.href)"); assert any('google.com/maps/dir/' in h and 'travelmode=driving' in h for h in hs) and any('rome2rio' in h for h in hs), hs
+    assert pg.evaluate('document.documentElement.scrollWidth')==390; pg.screenshot(path=f'shots/{mode}_58plan.png', full_page=True)
+    pg.click('.tab[data-t=reservas]'); pg.wait_for_timeout(300); assert pg.query_selector('.mvcard'); txt=pg.inner_text('#tabBody')
+    assert 'Cómo te movés' in txt and 'franquicia' in txt and 'Ruta en auto' in txt
+    assert pg.evaluate("(()=>{ const c=[...document.querySelectorAll('#tabBody .card')].find(x=>x.innerText.includes('Traslados')); const a=c.querySelector('.links a'); return a.classList.contains('mvroute') && a.target==='_blank' && a.rel.includes('noopener'); })()"), 'auto: ruta primero'
+    assert pg.evaluate("!!document.querySelector('#bkMore') && document.querySelector('#bkMore').innerHTML.includes('rentalcars')"), 'alquiler: rentalcars a mano'
+    assert pg.evaluate('document.documentElement.scrollWidth')==390; aa(pg,'reservas transporte'); pg.screenshot(path=f'shots/{mode}_58reservas.png', full_page=True)
+    pg.evaluate("setTheme('dark')"); pg.wait_for_timeout(350); pg.screenshot(path=f'shots/{mode}_58reservasDark.png', full_page=True); pg.evaluate("setTheme('light')")
+    assert pg.evaluate("shClean({...cur},{names:true}).move")=='alquiler' and pg.evaluate("'move' in shClean({...cur,move:'x'},{names:true})")==False
+    pg.click('#mvEdit'); pg.wait_for_timeout(200); assert pg.get_attribute('[data-mmv=alquiler]','aria-checked')=='true'
+    pg.click('[data-mmv=micro]'); pg.click('#mvSave'); pg.wait_for_timeout(400)
+    assert pg.evaluate('cur.move')=='micro'; G=pg.evaluate("cur.packing['Para todo el grupo'].map(x=>x.item)"); assert any('Almohadita' in x for x in G) and not any('Licencia de conducir' in x for x in G), G
+    assert not pg.query_selector('.mvroute') and 'semicama' in pg.inner_text('#tabBody')
+    pg.click('#editTrip'); pg.wait_for_timeout(300); assert pg.get_attribute('[data-emv=micro]','aria-checked')=='true' and len(pg.query_selector_all('[data-emv]'))==5
+    pg.click('[data-emv=micro]'); pg.click('#e_save'); pg.wait_for_timeout(600)
+    assert pg.evaluate("'move' in cur")==False and not any('Almohadita' in x for x in pg.evaluate("cur.packing['Para todo el grupo'].map(x=>x.item)"))
+    pg.click('.tab[data-t=reservas]'); pg.wait_for_timeout(300); assert not pg.query_selector('.mvcard') and pg.query_selector('.mvadd')
+    pg.evaluate("trips=trips.filter(x=>x.id!==cur.id); saveTrips(); cur=null; renderHome()"); pg.wait_for_timeout(200)
     print('ERRORS',errs)
     b.close()
