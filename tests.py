@@ -1626,5 +1626,34 @@ with sync_playwright() as p:
     assert pg.evaluate("'move' in cur")==False and not any('Almohadita' in x for x in pg.evaluate("cur.packing['Para todo el grupo'].map(x=>x.item)"))
     pg.click('.tab[data-t=reservas]'); pg.wait_for_timeout(300); assert not pg.query_selector('.mvcard') and pg.query_selector('.mvadd')
     pg.evaluate("trips=trips.filter(x=>x.id!==cur.id); saveTrips(); cur=null; renderHome()"); pg.wait_for_timeout(200)
+    # mejora 47: peso de cada interés (un poco / normal / mucho)
+    assert pg.evaluate("JSON.stringify(iwOf({interests:['cultura','gastronomia','nocturna'],iw:{cultura:3,gastronomia:1,nocturna:2,playa:3,x:3}}))")=='{"cultura":3,"gastronomia":1}'
+    assert pg.evaluate("iwKeep({interests:['cultura'],iw:[3]})") is None and pg.evaluate("iwKeep(null)") is None and pg.evaluate("iwGet({interests:['cultura'],iw:{cultura:'3'}},'cultura')")==3 and pg.evaluate("iwGet({interests:['cultura']},'cultura')")==2
+    assert pg.evaluate("(()=>{const it={cats:['gastronomia'],len:20000}; const t={interests:['gastronomia','cultura'],travelers:[{age:'adulto'}]}; const a=scoreItem(it,t), m=scoreItem(it,{...t,iw:{gastronomia:3}}), p=scoreItem(it,{...t,iw:{gastronomia:1}}), o=scoreItem({cats:['shopping'],len:20000},t); return m>a && a>p && p>o; })()")
+    CNT="""((iw)=>{ const mk=(id,c,i)=>({id,title:id,desc:'',cats:[c],cost:0,slot:'',lat:50+i*.001,lon:14,len:30000-i*100});
+      const pool=[]; for(let i=0;i<14;i++){ pool.push(mk('g'+i,'gastronomia',i)); pool.push(mk('c'+i,'cultura',i)); pool.push(mk('h'+i,'historia',i)); }
+      const t={id:'x',start:'2027-03-01',stops:[{name:'Praga',nights:6,lat:50,lon:14}],travelers:[{name:'A',age:'adulto'}],interests:['gastronomia','cultura'],pace:'intenso',budget:{level:'lujo'},pool:{0:pool},iw};
+      const d=schedule(t), ids=d.flatMap(x=>x.items.map(i=>i.ref)), by=id=>pool.find(p=>p.id===id)||(t.pool[0].find(p=>p.id===id));
+      const n=c=>ids.filter(id=>{const p=by(id);return p&&p.cats.includes(c)}).length; return [n('gastronomia'),n('cultura')]; })"""
+    base=pg.evaluate(CNT+"(null)"); gm=pg.evaluate(CNT+"({gastronomia:3,cultura:1})"); cm=pg.evaluate(CNT+"({gastronomia:1,cultura:3})")
+    print('pesos', base, gm, cm); assert gm[0]>gm[1] and cm[1]>cm[0] and gm[0]>base[0] and cm[1]>base[1] and gm[1]>0 and cm[0]>0, (base,gm,cm)
+    pg.evaluate("cur=null; startWizard(null,true); wz.mode='uno'; wz.stops=[{name:'Praga',country:'Chequia',cc:'CZ',admin:'',lat:50.0875,lon:14.4214,nights:3}]; wz.start='2027-03-10'; wz.interests=[]; wz.step=3; renderWizard()")
+    pg.wait_for_timeout(200); assert not pg.query_selector('[data-wiw]') and 'Cuando elijas intereses' in pg.inner_text('#wzIw')
+    pg.click('[data-i=gastronomia]'); pg.click('[data-i=cultura]'); pg.click('[data-i=nocturna]'); assert len(pg.query_selector_all('[data-wiw]'))==3
+    pg.fill('[data-wiw=gastronomia]','3'); pg.fill('[data-wiw=nocturna]','1')
+    assert pg.evaluate("JSON.stringify(wz.iw)")=='{"gastronomia":3,"nocturna":1}' and pg.get_attribute('[data-wiw=gastronomia]','aria-valuetext')=='Mucho' and pg.inner_text('#wzIw .iw:first-child output')=='Mucho'
+    pg.click('[data-i=nocturna]'); assert len(pg.query_selector_all('[data-wiw]'))==2
+    assert pg.evaluate('document.documentElement.scrollWidth')==390; aa(pg,'pesos'); pg.screenshot(path=f'shots/{mode}_59pesos.png', full_page=True)
+    pg.evaluate("setTheme('dark')"); pg.wait_for_timeout(350); pg.screenshot(path=f'shots/{mode}_59pesosDark.png', full_page=True); pg.evaluate("setTheme('light')")
+    pg.evaluate("wz.step=4; renderWizard()"); pg.wait_for_timeout(150); pg.click('#wNext'); pg.wait_for_selector('.thero', timeout=30000); pg.wait_for_timeout(600)
+    assert pg.evaluate("JSON.stringify(cur.iw)")=='{"gastronomia":3}' and pg.evaluate("JSON.parse(localStorage.getItem('tw.trips')).find(x=>x.id===cur.id).iw.gastronomia")==3
+    assert pg.evaluate("shClean({...cur},{names:true}).iw.gastronomia")==3 and pg.evaluate("'iw' in shClean({...cur,iw:{x:3}},{names:true})")==False
+    pg.click('#editTrip'); pg.wait_for_timeout(300); assert pg.input_value('[data-eiw=gastronomia]')=='3' and pg.input_value('[data-eiw=cultura]')=='2'
+    pg.click('[data-ei=aventura]'); assert pg.query_selector('[data-eiw=aventura]')
+    assert pg.evaluate('document.documentElement.scrollWidth')==390; pg.screenshot(path=f'shots/{mode}_59editar.png', full_page=True)
+    pg.fill('[data-eiw=gastronomia]','2'); pg.fill('[data-eiw=aventura]','1'); pg.click('#e_save'); pg.wait_for_timeout(800)
+    assert pg.evaluate("JSON.stringify(cur.iw)")=='{"aventura":1}', pg.evaluate("JSON.stringify(cur.iw)")
+    pg.click('#editTrip'); pg.wait_for_timeout(300); pg.fill('[data-eiw=aventura]','2'); pg.click('#e_save'); pg.wait_for_timeout(800); assert pg.evaluate("'iw' in cur")==False
+    pg.evaluate("trips=trips.filter(x=>x.id!==cur.id); saveTrips(); cur=null; renderHome()"); pg.wait_for_timeout(200)
     print('ERRORS',errs)
     b.close()
