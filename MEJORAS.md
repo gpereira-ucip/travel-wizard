@@ -55,7 +55,7 @@ Pedido de Gonzalo (9 nov 2026): «la mejor de todas» las apps de este tipo, par
 - [x] 45. Tipo de alojamiento preferido (hotel, depto, camping, all inclusive) y zona (centro, tranquila). **(v0.47)**
 - [x] 46. Medio de transporte preferido entre ciudades (avión, tren, auto propio, auto alquilado, micro). **(v0.48)**
 - [x] 47. Peso de cada interés (un poco / mucho) con deslizadores. **(v0.49)**
-- [ ] 48. «Sorprendeme»: el asistente propone destinos según presupuesto, fechas e intereses.
+- [x] 48. «Sorprendeme»: el asistente propone destinos según presupuesto, fechas e intereses. **(v0.50)**
 - [ ] 49. Orden de ciudades arrastrable y sugerencia del orden más lógico por distancia.
 - [ ] 50. Sugerir cuántas noches por ciudad según tamaño e intereses.
 - [ ] 51. Viaje en ruta (road trip) con paradas intermedias sugeridas.

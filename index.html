@@ -448,6 +448,19 @@ kbd{display:inline-block;font-family:var(--sans);font-size:12px;font-weight:800;
 .foot a,.linkbtn{color:var(--muted);font-weight:700;background:none;border:0;padding:0;text-decoration:underline;cursor:pointer;font-size:12px}
 .ideas{display:flex;gap:10px;overflow-x:auto;padding:4px 2px 12px;margin:0 -2px;scroll-snap-type:x mandatory;scrollbar-width:none}
 .ideas::-webkit-scrollbar{display:none}
+.sptrig{display:flex;align-items:center;gap:12px;width:100%;margin:0 0 16px;padding:12px 14px;border-radius:var(--r2);border:1.5px dashed var(--gold);background:var(--card);text-align:left;color:var(--ink);font:inherit;cursor:pointer}
+.sptrig b{display:block;font-size:15px}.sptrig .small{display:block;margin-top:2px}.sptrig>span:last-child{font-size:22px;color:var(--gold-ink)}
+.spdice{flex:none;width:42px;height:42px;border-radius:14px;display:grid;place-items:center;font-size:24px;background:linear-gradient(160deg,var(--night),var(--coral))}
+.spsheet .field{margin-bottom:12px}
+.spres{margin-top:14px;border-top:1px solid var(--line);padding-top:12px}
+.sphead{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-bottom:8px}.sphead b{font-family:var(--serif);font-size:20px}
+.spr{padding:0;overflow:hidden;margin:0 0 12px}
+.sprh{position:relative;color:#fff;padding:40px 14px 12px;display:flex;flex-direction:column;gap:2px}
+.sprh::before{content:"";position:absolute;inset:0;background:linear-gradient(180deg,rgba(10,16,35,0) 10%,rgba(10,16,35,.6))}
+.sprh>*{position:relative;text-shadow:0 1px 3px rgba(0,0,0,.35)}.sprh .ie{position:absolute;top:8px;right:12px;font-size:34px}
+.sprh i{font-style:normal;font-size:10.5px;font-weight:800;letter-spacing:1px;text-transform:uppercase}.sprh b{font-family:var(--serif);font-size:21px;line-height:1.15}.sprh span{font-size:12.5px}
+.sprb{padding:10px 14px 14px}.sprw{list-style:none;margin:0;padding:0;font-size:13.5px}.sprw li{padding:2px 0;color:var(--teal-ink)}.sprw li.w{color:var(--coral-ink)}
+.sprc{letter-spacing:1px;color:var(--gold-ink)}.sprc span{opacity:.3}
 .idea{flex:none;width:150px;scroll-snap-align:start;border:0;border-radius:18px;padding:14px 12px;text-align:left;color:#fff;min-height:150px;display:flex;flex-direction:column;justify-content:flex-end;gap:2px;box-shadow:var(--sh1);position:relative;overflow:hidden}
 .idea::before{content:"";position:absolute;inset:0;background:linear-gradient(180deg,rgba(10,16,35,0) 25%,rgba(10,16,35,.62))}
 .idea>*{position:relative}.idea b,.idea span,.idea i{text-shadow:0 1px 3px rgba(0,0,0,.35)}
@@ -1069,7 +1082,7 @@ body.touring{overflow:hidden}
    Un solo archivo. Funciona con conexión (fotos, clima y lugares en vivo),
    dentro de Claude (itinerario armado por Claude) o en modo básico.
    ========================================================= */
-const VERSION = '0.49';
+const VERSION = '0.50';
 const $ = (s, r=document) => r.querySelector(s);
 const $$ = (s, r=document) => [...r.querySelectorAll(s)];
 const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
@@ -1556,6 +1569,7 @@ function affTableHTML(){ const o=affLoad();
 
 /* Novedades por versión (mejora 1) */
 const NEWS = [
+  ['0.50','30 dic 2026',['¿No sabés a dónde ir? Tocá «🎲 Sorprendeme» en el primer paso del asistente (o en las ideas del inicio): elegís el mes, cuánto tiempo, el presupuesto, lo que les gusta y qué tan lejos, y te propongo tres destinos con el porqué de cada uno.','Cada idea dice si es buena época, si encaja con tu presupuesto y si rinde con los días que tenés; con «Otras ideas» ves más. Al elegir una, el asistente queda cargado con los destinos, las noches, la fecha tentativa, los intereses y el presupuesto, y lo ajustás como quieras.','Son ideas orientativas: la época y los costos son aproximados, así que antes de reservar conviene mirar el clima, los requisitos de entrada y los precios.']],
   ['0.49','29 dic 2026',['Nuevo en el asistente (paso «¿Qué les gusta?») y en ✏️ Editar: «¿Cuánto pesa cada uno?», un deslizador por interés con «Un poco», «Normal» o «Mucho». Es opcional.','Lo que pesa «mucho» aparece más seguido en el itinerario (incluso dos veces el mismo día) y lo que pesa «un poco» queda para de vez en cuando, sin desaparecer.','Si cambiás los pesos en ✏️ Editar, se rearma el itinerario; las reservas y la valija se conservan.']],
   ['0.48','28 dic 2026',['Nuevo en el asistente (paso del destino) y en ✏️ Editar: «¿Cómo preferís moverte?» — avión, tren, micro, auto propio o auto alquilado. Es opcional.','Los tramos entre ciudades se sugieren con tu medio preferido mientras tenga sentido (si es muy lejos para manejar o ir en micro, te lo aviso) y el día de traslado trae el enlace que más te sirve: la ruta en el mapa si vas en auto, pasajes si vas en tren o micro.','En Reservas aparece una tarjeta «Cómo te movés» con consejos, los traslados ordenados según lo que elegiste y, con auto alquilado, la búsqueda de alquiler a mano. La valija suma la licencia, los papeles del auto o el abrigo para el micro.']],
   ['0.47','27 dic 2026',['Nuevo en el asistente (paso del presupuesto) y en ✏️ Editar: «¿Dónde preferís dormir?» — hotel, depto o casa, hostel, camping o cabaña, o all inclusive, y si lo querés en el centro o en una zona tranquila. Es opcional.','En Reservas aparece una tarjeta con consejos para ese tipo de alojamiento y zona, un enlace para verlo en el mapa de cada ciudad y, si elegiste depto, Airbnb primero. Se cambia ahí mismo con «Cambiar».','La valija suma lo que hace falta: linterna frontal, bolsa de dormir y repelente para el camping; candado y ojotas para el hostel. Con all inclusive dejo los días más livianos para disfrutar del hotel.']],
@@ -1624,7 +1638,7 @@ function applyAccent(k){
   document.documentElement.classList.toggle('acc', !!a); document.documentElement.dataset.acc = a?k:'clasico';
 }
 function accVars(t){ const a=accOf(t&&t.accent); if(!a) return ''; const [n,n2,g,g2]=a.v; return `--night:${n};--night2:${n2};--gold:${g};--gold2:${g2};--tacc:${g};`; }
-const ROADMAP = {total:200, done:[1,2,3,4,5,6,7,8,9,10,11,12,13,14,15,16,17,18,19,20,21,22,23,24,25,26,27,28,29,30,31,32,33,34,35,36,37,38,39,40,41,42,43,44,45,46,47,151,164]};
+const ROADMAP = {total:200, done:[1,2,3,4,5,6,7,8,9,10,11,12,13,14,15,16,17,18,19,20,21,22,23,24,25,26,27,28,29,30,31,32,33,34,35,36,37,38,39,40,41,42,43,44,45,46,47,48,151,164]};
 const BK = {
   vuelo:{e:'✈️',l:'Vuelo'}, tren:{e:'🚆',l:'Tren'}, bus:{e:'🚌',l:'Micro / bus'}, barco:{e:'⛴️',l:'Barco / ferry'},
   hotel:{e:'🏨',l:'Hotel'}, airbnb:{e:'🏠',l:'Airbnb / depto'}, auto:{e:'🚗',l:'Alquiler de auto'},
@@ -1699,6 +1713,7 @@ async function _wikiSummary(title, lang='es'){
   }catch(e){ return null; }
 }
 async function wikiNearby(lat, lon, lang='es'){
+  if(lat==null||lon==null) return [];
   const u = `https://${lang}.wikipedia.org/w/api.php?action=query&format=json&origin=*&generator=geosearch&ggscoord=${lat}%7C${lon}&ggsradius=10000&ggslimit=100&prop=pageimages%7Cdescription%7Ccoordinates%7Cinfo&piprop=thumbnail&pithumbsize=400&pilimit=100&colimit=100&inprop=url`;
   const j = await fetchJSON(u, 12000);
   return Object.values((j.query||{}).pages||{}).map(p=>({
@@ -2394,7 +2409,7 @@ function renderHome(){
     ${planMeterHTML()}
     <div id="tripList">${trips.length ? tripGroups() : emptyState({art:'trips', cls:'tripsempty', title:'Tu primer viaje empieza acá', text:'Decime a dónde vas y en un minuto tenés el itinerario día por día, la valija de cada uno y las alertas.', steps:['Destino y fechas','Quiénes viajan','Qué les gusta'], actions:`<button class="btn" id="esNew">✨ Armar mi primer viaje</button><button class="btn ghost" id="esIdeas">💡 Ver ideas</button>`})}</div>
     <h2 class="sec">Ideas para tu próximo viaje</h2>
-    <div class="ideas">${IDEAS.map((x,i)=>`<button class="idea" data-idea="${i}" style="background:${x.bg}"><span class="ie">${x.e}</span><i>${esc(x.tag)}</i><b>${esc(x.t)}</b><span>${esc(x.sub)}</span></button>`).join('')}</div>
+    <div class="ideas">${IDEAS.map((x,i)=>`<button class="idea" data-idea="${i}" style="background:${x.bg}"><span class="ie">${x.e}</span><i>${esc(x.tag)}</i><b>${esc(x.t)}</b><span>${esc(x.sub)}</span></button>`).join('')}<button class="idea surp" id="ideaSurp" style="background:linear-gradient(160deg,#14213d,#c85a32)"><span class="ie" aria-hidden="true">🎲</span><i>No sé a dónde</i><b>Sorprendeme</b><span>Te propongo destinos</span></button></div>
     ${adsAskHTML()}
     ${sponsorSlot('home')}
     ${rfPromoHTML()}
@@ -2410,6 +2425,7 @@ function renderHome(){
   if($('#esNew')){ $('#esNew').onclick = ()=>startWizard(); $('#esIdeas').onclick = ()=>{ const el=$('.ideas'); el.scrollIntoView({behavior:motionOK()?'smooth':'auto', block:'center'}); el.classList.remove('pulse'); void el.offsetWidth; el.classList.add('pulse'); }; }
   if($('#nextFeat')) $('#nextFeat').onclick = ()=>openTrip($('#nextFeat').dataset.id);
   $$('[data-idea]').forEach(b=>b.onclick=()=>startWizard(IDEAS[+b.dataset.idea]));
+  if($('#ideaSurp')) $('#ideaSurp').onclick=()=>{ const go=()=>{ startWizard(null,true); openSurprise(); }; if(atTripLimit()) gateNewTrip(go,'crear'); else go(); };
   $('#goNews').onclick = renderNews; $('#goBrands').onclick = renderBrands; $('#goPress').onclick = ()=>renderPress(); $('#goPlans').onclick = renderPlans;
   $('#goInvite').onclick = ()=>renderInvite(); wireRfHome(); $('#goAgency').onclick = ()=>renderAgency();
   wireSponsors();
@@ -2464,6 +2480,121 @@ const ROUTES = {
     {e:'🗾',t:'Japón clásico',stops:[['Tokio',4],['Kioto',3],['Osaka',2],['Hiroshima',1]],how:'Tren bala entre ciudades',ints:['cultura','gastronomia','historia']},
     {e:'🏝️',t:'Tailandia',stops:[['Bangkok',3],['Chiang Mai',3],['Phuket',4]],how:'Vuelos internos cortos',ints:['playa','gastronomia','cultura']}]
 };
+/* «Sorprendeme» (mejora 48): propone destinos según cuándo, cuánto tiempo, presupuesto, intereses y distancia.
+   Catálogo propio y orientativo: cost = costo relativo en destino (1 barato … 4 caro), good/bad = meses buenos y no tan buenos
+   (aproximado, por clima típico), min = noches mínimas saliendo desde otro continente. No son precios ni datos firmes. */
+const SP_CONT={AR:'sa',BR:'sa',CL:'sa',UY:'sa',PY:'sa',BO:'sa',PE:'sa',CO:'sa',EC:'sa',VE:'sa',MX:'na',US:'na',CA:'na',CU:'na',DO:'na',CR:'na',PA:'na',PR:'na',
+  ES:'eu',IT:'eu',FR:'eu',PT:'eu',GR:'eu',CH:'eu',DE:'eu',GB:'eu',NL:'eu',AT:'eu',CZ:'eu',HU:'eu',HR:'eu',BE:'eu',IE:'eu',PL:'eu',JP:'as',TH:'as',ID:'as',CN:'as',KR:'as',VN:'as',IN:'as',SG:'as'};
+const SURP = [
+  {id:'iguazu',e:'💦',t:'Cataratas del Iguazú',country:'Argentina',cc:'AR',stops:[['Puerto Iguazú',3]],ints:['naturaleza','aventura','foto','ninos'],cost:2,good:[3,4,5,6,7,8,9,10,11],bad:[],min:3,kids:true,bg:'linear-gradient(160deg,#1b4d3e,#38a3a5)'},
+  {id:'bariloche',e:'🏔️',t:'Bariloche',country:'Argentina',cc:'AR',stops:[['San Carlos de Bariloche',5]],ints:['naturaleza','aventura','gastronomia','ninos','foto'],cost:2,good:[1,2,3,7,8,12],bad:[5],min:4,kids:true,bg:'linear-gradient(160deg,#14213d,#4f7cac)'},
+  {id:'mendoza',e:'🍷',t:'Mendoza',country:'Argentina',cc:'AR',stops:[['Mendoza',4]],ints:['gastronomia','naturaleza','relax','aventura'],cost:2,good:[3,4,10,11,12],bad:[],min:3,kids:false,bg:'linear-gradient(160deg,#5e1f3d,#b5838d)'},
+  {id:'norte',e:'🌵',t:'Salta y Jujuy',country:'Argentina',cc:'AR',stops:[['Salta',3],['Purmamarca',3]],ints:['naturaleza','historia','foto','gastronomia'],cost:1,good:[4,5,6,7,8,9,10],bad:[1,2],min:4,kids:true,bg:'linear-gradient(160deg,#9c4221,#e0a84f)'},
+  {id:'calafate',e:'🧊',t:'El Calafate y El Chaltén',country:'Argentina',cc:'AR',stops:[['El Calafate',3],['El Chaltén',3]],ints:['naturaleza','aventura','foto'],cost:3,good:[11,12,1,2,3],bad:[6,7,8],min:5,kids:true,bg:'linear-gradient(160deg,#1d3557,#a8dadc)'},
+  {id:'ushuaia',e:'🐧',t:'Ushuaia',country:'Argentina',cc:'AR',stops:[['Ushuaia',4]],ints:['naturaleza','aventura','foto'],cost:3,good:[12,1,2,3,7,8],bad:[5],min:4,kids:true,bg:'linear-gradient(160deg,#22333b,#5e8b9e)'},
+  {id:'madryn',e:'🐋',t:'Puerto Madryn',country:'Argentina',cc:'AR',stops:[['Puerto Madryn',4]],ints:['naturaleza','foto','ninos','playa'],cost:2,good:[6,7,8,9,10,11,12],bad:[],min:3,kids:true,bg:'linear-gradient(160deg,#03396c,#6497b1)'},
+  {id:'cordoba',e:'🌄',t:'Sierras de Córdoba',country:'Argentina',cc:'AR',stops:[['Córdoba',2],['Villa General Belgrano',2]],ints:['naturaleza','relax','ninos','historia'],cost:1,good:[3,4,5,9,10,11],bad:[],min:2,kids:true,bg:'linear-gradient(160deg,#606c38,#dda15e)'},
+  {id:'baires',e:'💃',t:'Buenos Aires',country:'Argentina',cc:'AR',stops:[['Buenos Aires',4]],ints:['cultura','historia','gastronomia','nocturna','shopping'],cost:2,good:[3,4,5,9,10,11],bad:[1],min:3,kids:true,bg:'linear-gradient(160deg,#2b2d42,#8d99ae)'},
+  {id:'mdp',e:'🌊',t:'Mar del Plata',country:'Argentina',cc:'AR',stops:[['Mar del Plata',4]],ints:['playa','ninos','nocturna','gastronomia'],cost:2,good:[12,1,2,3],bad:[6,7,8],min:2,kids:true,bg:'linear-gradient(160deg,#0f4c75,#e9b44c)'},
+  {id:'rio',e:'🏖️',t:'Río de Janeiro',country:'Brasil',cc:'BR',stops:[['Río de Janeiro',6]],ints:['playa','foto','nocturna','naturaleza'],cost:2,good:[3,4,5,9,10,11],bad:[],min:5,kids:true,bg:'linear-gradient(160deg,#0f6e8c,#e9b44c)'},
+  {id:'floripa',e:'🐚',t:'Florianópolis',country:'Brasil',cc:'BR',stops:[['Florianópolis',6]],ints:['playa','relax','nocturna','ninos'],cost:2,good:[12,1,2,3],bad:[6,7,8],min:5,kids:true,bg:'linear-gradient(160deg,#0a9396,#ee9b00)'},
+  {id:'cusco',e:'🦙',t:'Cusco y Machu Picchu',country:'Perú',cc:'PE',stops:[['Cusco',4],['Aguas Calientes',1]],ints:['historia','aventura','gastronomia','foto','cultura'],cost:2,good:[4,5,6,7,8,9,10],bad:[1,2],min:5,kids:false,bg:'linear-gradient(160deg,#6a040f,#f48c06)'},
+  {id:'santiago',e:'🍇',t:'Santiago y Valparaíso',country:'Chile',cc:'CL',stops:[['Santiago',3],['Valparaíso',2]],ints:['gastronomia','cultura','shopping','foto'],cost:2,good:[3,4,9,10,11,12],bad:[],min:4,kids:true,bg:'linear-gradient(160deg,#3d405b,#e07a5f)'},
+  {id:'atacama',e:'🌋',t:'San Pedro de Atacama',country:'Chile',cc:'CL',stops:[['San Pedro de Atacama',4]],ints:['naturaleza','aventura','foto'],cost:3,good:[3,4,5,9,10,11],bad:[],min:4,kids:false,bg:'linear-gradient(160deg,#7f5539,#ddb892)'},
+  {id:'uruguay',e:'⛵',t:'Montevideo y Colonia',country:'Uruguay',cc:'UY',stops:[['Montevideo',2],['Colonia del Sacramento',2]],ints:['historia','gastronomia','relax','foto'],cost:2,good:[11,12,1,2,3,4],bad:[],min:2,kids:true,bg:'linear-gradient(160deg,#264653,#2a9d8f)'},
+  {id:'punta',e:'🌅',t:'Punta del Este',country:'Uruguay',cc:'UY',stops:[['Punta del Este',4]],ints:['playa','nocturna','relax','gastronomia'],cost:3,good:[12,1,2],bad:[6,7,8],min:3,kids:true,bg:'linear-gradient(160deg,#023e8a,#f4a261)'},
+  {id:'cartagena',e:'🌴',t:'Cartagena de Indias',country:'Colombia',cc:'CO',stops:[['Cartagena de Indias',5]],ints:['playa','historia','nocturna','foto'],cost:2,good:[12,1,2,3,4],bad:[10],min:5,kids:true,bg:'linear-gradient(160deg,#9d4edd,#ffb703)'},
+  {id:'cancun',e:'🐠',t:'Cancún y Tulum',country:'México',cc:'MX',stops:[['Cancún',4],['Tulum',3]],ints:['playa','relax','nocturna','historia','ninos'],cost:3,good:[12,1,2,3,4],bad:[9,10],min:6,kids:true,bg:'linear-gradient(160deg,#0077b6,#90e0ef)'},
+  {id:'cdmx',e:'🌮',t:'Ciudad de México',country:'México',cc:'MX',stops:[['Ciudad de México',5]],ints:['cultura','gastronomia','historia','nocturna'],cost:2,good:[10,11,12,1,2,3,4],bad:[],min:5,kids:true,bg:'linear-gradient(160deg,#9b2226,#ee9b00)'},
+  {id:'nyc',e:'🗽',t:'Nueva York',country:'Estados Unidos',cc:'US',stops:[['Nueva York',6]],ints:['cultura','shopping','gastronomia','nocturna','foto'],cost:4,good:[4,5,6,9,10,11,12],bad:[1,2],min:5,kids:true,bg:'linear-gradient(160deg,#1b263b,#778da9)'},
+  {id:'orlando',e:'🎢',t:'Orlando',country:'Estados Unidos',cc:'US',stops:[['Orlando',7]],ints:['ninos','shopping','aventura'],cost:3,good:[1,2,3,4,5,10,11,12],bad:[8,9],min:6,kids:true,bg:'linear-gradient(160deg,#3a0ca3,#f72585)'},
+  {id:'espana',e:'🥘',t:'Madrid y Barcelona',country:'España',cc:'ES',stops:[['Madrid',4],['Barcelona',4]],ints:['cultura','gastronomia','nocturna','playa','shopping','historia'],cost:3,good:[4,5,6,9,10],bad:[8],min:7,kids:true,bg:'linear-gradient(160deg,#9d0208,#f48c06)'},
+  {id:'italia',e:'🍝',t:'Roma y Florencia',country:'Italia',cc:'IT',stops:[['Roma',4],['Florencia',3]],ints:['historia','cultura','gastronomia','foto'],cost:3,good:[4,5,6,9,10],bad:[8],min:7,kids:true,bg:'linear-gradient(160deg,#606c38,#bc6c25)'},
+  {id:'portugal',e:'🚋',t:'Lisboa y Oporto',country:'Portugal',cc:'PT',stops:[['Lisboa',4],['Oporto',3]],ints:['historia','gastronomia','foto','cultura'],cost:2,good:[4,5,6,9,10],bad:[],min:7,kids:true,bg:'linear-gradient(160deg,#005f73,#e9d8a6)'},
+  {id:'paris',e:'🥐',t:'París',country:'Francia',cc:'FR',stops:[['París',6]],ints:['cultura','historia','gastronomia','shopping','foto'],cost:4,good:[4,5,6,9,10],bad:[],min:7,kids:true,bg:'linear-gradient(160deg,#22223b,#c9ada7)'},
+  {id:'grecia',e:'🏛️',t:'Atenas y Santorini',country:'Grecia',cc:'GR',stops:[['Atenas',3],['Santorini',4]],ints:['playa','historia','relax','foto'],cost:3,good:[5,6,9,10],bad:[12,1,2],min:8,kids:true,bg:'linear-gradient(160deg,#003566,#48cae4)'},
+  {id:'suiza',e:'🚠',t:'Interlaken y Lucerna',country:'Suiza',cc:'CH',stops:[['Interlaken',4],['Lucerna',3]],ints:['naturaleza','aventura','foto'],cost:4,good:[6,7,8,9],bad:[11],min:7,kids:true,bg:'linear-gradient(160deg,#1b4332,#95d5b2)'},
+  {id:'japon',e:'🗾',t:'Tokio y Kioto',country:'Japón',cc:'JP',stops:[['Tokio',5],['Kioto',4]],ints:['cultura','gastronomia','historia','shopping','foto'],cost:4,good:[3,4,10,11],bad:[6,8],min:10,kids:true,bg:'linear-gradient(160deg,#370617,#e85d04)'},
+  {id:'tailandia',e:'🏝️',t:'Bangkok y Phuket',country:'Tailandia',cc:'TH',stops:[['Bangkok',4],['Phuket',6]],ints:['playa','gastronomia','cultura','nocturna','relax'],cost:2,good:[11,12,1,2,3],bad:[9,10],min:10,kids:true,bg:'linear-gradient(160deg,#006d77,#ffb4a2)'},
+  {id:'bali',e:'🌺',t:'Bali',country:'Indonesia',cc:'ID',stops:[['Ubud',4],['Seminyak',5]],ints:['relax','playa','naturaleza','cultura'],cost:2,good:[5,6,7,8,9],bad:[1,2],min:10,kids:true,bg:'linear-gradient(160deg,#2d6a4f,#f4a261)'}
+];
+/* coordenadas aproximadas de cada parada (así sin internet ya hay distancias y mapa; con red se afinan) */
+const SP_LL={'Puerto Iguazú':[-25.60,-54.57],'San Carlos de Bariloche':[-41.13,-71.31],'Mendoza':[-32.89,-68.84],'Salta':[-24.79,-65.41],'Purmamarca':[-23.75,-65.50],
+  'El Calafate':[-50.34,-72.27],'El Chaltén':[-49.33,-72.89],'Ushuaia':[-54.80,-68.30],'Puerto Madryn':[-42.77,-65.04],'Córdoba':[-31.42,-64.18],'Villa General Belgrano':[-31.98,-64.56],
+  'Buenos Aires':[-34.61,-58.38],'Mar del Plata':[-38.00,-57.56],'Río de Janeiro':[-22.91,-43.17],'Florianópolis':[-27.60,-48.55],'Cusco':[-13.53,-71.97],'Aguas Calientes':[-13.15,-72.53],
+  'Santiago':[-33.45,-70.67],'Valparaíso':[-33.05,-71.62],'San Pedro de Atacama':[-22.91,-68.20],'Montevideo':[-34.90,-56.16],'Colonia del Sacramento':[-34.47,-57.84],'Punta del Este':[-34.96,-54.95],
+  'Cartagena de Indias':[10.39,-75.48],'Cancún':[21.16,-86.85],'Tulum':[20.21,-87.47],'Ciudad de México':[19.43,-99.13],'Nueva York':[40.71,-74.01],'Orlando':[28.54,-81.38],
+  'Madrid':[40.42,-3.70],'Barcelona':[41.39,2.17],'Roma':[41.90,12.50],'Florencia':[43.77,11.26],'Lisboa':[38.72,-9.14],'Oporto':[41.15,-8.61],'París':[48.86,2.35],
+  'Atenas':[37.98,23.73],'Santorini':[36.39,25.46],'Interlaken':[46.69,7.86],'Lucerna':[47.05,8.31],'Tokio':[35.68,139.69],'Kioto':[35.01,135.77],'Bangkok':[13.76,100.50],
+  'Phuket':[7.88,98.39],'Ubud':[-8.51,115.26],'Seminyak':[-8.69,115.16]};
+const SP_SCOPE=[['any','🌎','Cualquier lugar'],['near','🏡','En mi país'],['reg','🧭','Mi región'],['far','✈️','Lejos']];
+function spOrigin(){ const cc=(wz&&wz.origin&&wz.origin.cc)||''; return {cc:cc||'AR', guess:!cc}; }
+function spMonths(list){ if(!list||!list.length) return ''; if(list.length===12) return 'todo el año';
+  const has=m=>list.includes(m), ab=m=>FX_MON[m-1].slice(0,3); let st=1; while(has(st)&&has(st===1?12:st-1)&&st<12) st++;
+  const runs=[]; for(let i=0;i<12;i++){ const m=(st-1+i)%12+1; if(!has(m)) continue; const r=runs[runs.length-1]; const prev=m===1?12:m-1; if(r&&r[1]===prev) r[1]=m; else runs.push([m,m]); }
+  return runs.map(([a,b])=>a===b?ab(a):`${ab(a)} a ${ab(b)}`).join(' y '); }
+function spRank(o){
+  const L=Math.max(0,Object.keys(LEVELS).indexOf(o.level)), mo=o.month?+o.month.slice(5):0, oc=SP_CONT[o.cc]||'sa', iw=o.iw||{};
+  return SURP.map(d=>{ const dc=SP_CONT[d.cc], why=[], warn=[]; let s=0;
+    if(o.scope==='near'&&d.cc!==o.cc) return null; if(o.scope==='reg'&&dc!==oc) return null; if(o.scope==='far'&&dc===oc) return null;
+    if(o.ints.length){ const hit=o.ints.filter(k=>d.ints.includes(k)); s+=hit.reduce((a,k)=>a+2*({1:.6,3:1.6}[iw[k]]||1),0); if(hit.length) why.push('Para '+hit.slice(0,3).map(k=>CAT[k].l.toLowerCase()).join(', ')); else s-=1; }
+    else s+=d.ints.length*.2;
+    const c=d.cost-1; if(c<=L){ s+=1; why.push('Encaja con un viaje '+LEVELS[o.level].l.toLowerCase()); } else if(c===L+1){ s-=1.2; warn.push('Puede quedar justo para un viaje '+LEVELS[o.level].l.toLowerCase()); } else { s-=4; warn.push('Suele ser caro para un viaje '+LEVELS[o.level].l.toLowerCase()); }
+    if(mo){ if(d.good.includes(mo)){ s+=2; why.push('Buena época en '+FX_MON[mo-1]); } else if(d.bad.includes(mo)){ s-=2.5; warn.push(FX_MON[mo-1][0].toUpperCase()+FX_MON[mo-1].slice(1)+' no es la mejor época'); } }
+    const min=dc===oc?Math.min(d.min,3):d.min; if(o.nights<min){ s-=2; warn.push(`Rinde más con ${min} noches o más`); }
+    if(o.kids){ if(d.kids) s+=.4; else { s-=1.5; warn.push('Más pensado para grandes'); } }
+    return {d,s,why,warn};
+  }).filter(Boolean).sort((a,b)=>b.s-a.s||a.d.id.localeCompare(b.d.id));
+}
+function spOpts(){ const sp=wz.sp, Ln=FX_LEN.find(x=>x[0]===sp.len); return {month:sp.month, nights:Ln?Ln[2]:7, kind:Ln?Ln[3]:null, level:sp.level, ints:sp.ints, iw:iwOf({interests:sp.ints,iw:wz.iw}), scope:sp.scope, cc:spOrigin().cc,
+  kids:wz.group==='familia'||wz.travelers.some(t=>t.age==='nino'||t.age==='bebe')}; }
+function spHTML(){
+  const sp=wz.sp, [ty,tm]=D.today().split('-').map(Number), months=[], og=spOrigin();
+  for(let i=0;i<12;i++){ const m=(tm-1+i)%12, y=ty+Math.floor((tm-1+i)/12); months.push(`${y}-${String(m+1).padStart(2,'0')}`); }
+  const ch=(attr,v,on,l)=>`<button type="button" class="chip ${on?'on':''}" data-${attr}="${v}" aria-pressed="${on}">${l}</button>`;
+  const all=spRank(spOpts()), per=3, pages=Math.max(1,Math.ceil(all.length/per)); sp.page=sp.page%pages; const res=all.slice(sp.page*per,sp.page*per+per);
+  return `<div class="field"><label>¿Cuándo?</label><div class="chips sm" role="group" aria-label="Mes">${ch('spm','',!sp.month,'Cualquier mes')}${months.map(ym=>ch('spm',ym,sp.month===ym,FX_MON[+ym.slice(5)-1].slice(0,3)+(ym.slice(0,4)!==String(ty)?' '+ym.slice(0,4):''))).join('')}</div></div>
+    <div class="field"><label>¿Cuánto tiempo?</label><div class="chips sm" role="group" aria-label="Duración">${FX_LEN.map(([k,l,n])=>ch('spl',k,sp.len===k,`${l} · ${n} noches`)).join('')}</div></div>
+    <div class="field"><label>¿Cuánto querés gastar?</label><div class="chips sm" role="group" aria-label="Presupuesto">${Object.entries(LEVELS).map(([k,l])=>ch('spb',k,sp.level===k,l.e+' '+l.l)).join('')}</div></div>
+    <div class="field"><label>¿Qué les gusta? <span class="muted small">(opcional)</span></label><div class="chips sm" role="group" aria-label="Intereses">${INTERESTS.map(([k,e,l])=>ch('spi',k,sp.ints.includes(k),e+' '+l)).join('')}</div></div>
+    <div class="field"><label>¿Qué tan lejos?</label><div class="chips sm" role="group" aria-label="Distancia">${SP_SCOPE.map(([k,e,l])=>ch('sps',k,sp.scope===k,e+' '+l)).join('')}</div>
+      ${og.guess&&sp.scope!=='any'?'<p class="small muted" style="margin:6px 2px 0">Todavía no me dijiste desde dónde salís: tomo la Argentina. Lo cambiás en «Salgo desde».</p>':''}</div>
+    <div class="spres" id="spRes" role="status" aria-live="polite">
+      <div class="sphead"><b>${res.length?'Te propongo':'Sin ideas con todo eso junto'}</b>${all.length>per?`<button type="button" class="btn ghost sm" id="spMore">🔀 Otras ideas <span class="muted">${sp.page+1}/${pages}</span></button>`:''}</div>
+      ${res.length?res.map(({d,why,warn})=>`<article class="card spr"><div class="sprh" style="background:${d.bg}"><span class="ie" aria-hidden="true">${d.e}</span><i>${esc(d.country)}</i><b>${esc(d.t)}</b><span>${d.stops.length>1?d.stops.map(x=>esc(x[0])).join(' → '):`<span aria-hidden="true">${d.ints.slice(0,4).map(k=>CAT[k].e).join(' ')}</span> ${esc(d.ints.slice(0,2).map(k=>CAT[k].l).join(' y '))}`}</span></div>
+        <div class="sprb"><ul class="sprw">${why.map(x=>`<li>✓ ${esc(x)}</li>`).join('')}${warn.map(x=>`<li class="w">⚠️ ${esc(x)}</li>`).join('')}</ul>
+        <p class="small muted" style="margin:6px 0 10px">Costo en destino <b class="sprc" aria-label="${d.cost} de 4">${'$'.repeat(d.cost)}<span aria-hidden="true">${'$'.repeat(4-d.cost)}</span></b> · Buena época: ${spMonths(d.good)}</p>
+        <button type="button" class="btn sm" data-spgo="${d.id}">Armar viaje a ${esc(d.t)} →</button></div></article>`).join('')
+      :`<p class="small muted">No encontré destinos que cumplan todo. Probá con «Cualquier lugar», otro mes o un poco más de presupuesto.</p>`}
+      <p class="hint">Son ideas orientativas: la época y los costos son aproximados. Antes de reservar mirá el clima, los requisitos de entrada y los precios.</p></div>`;
+}
+function spRender(focusSel){ const box=$('#spDyn'); if(!box) return; box.innerHTML=spHTML(); spWire(); if(focusSel){ const b=$(focusSel,box); if(b) b.focus({preventScroll:true}); } }
+function spWire(){
+  const sp=wz.sp, tog=(attr,fn)=>$$(`#spDyn [data-${attr}]`).forEach(b=>b.onclick=()=>{ fn(b.getAttribute('data-'+attr)); sp.page=0; spRender(`[data-${attr}="${b.getAttribute('data-'+attr)}"]`); });
+  tog('spm',v=>sp.month=v); tog('spl',v=>sp.len=v); tog('spb',v=>sp.level=v); tog('sps',v=>sp.scope=v);
+  tog('spi',v=>sp.ints=sp.ints.includes(v)?sp.ints.filter(x=>x!==v):[...sp.ints,v]);
+  if($('#spMore')) $('#spMore').onclick=()=>{ sp.page++; spRender('#spMore'); };
+  $$('#spDyn [data-spgo]').forEach(b=>b.onclick=()=>spGo(b.dataset.spgo));
+}
+function openSurprise(){
+  if(!wz) return;
+  const n=wz.stops.reduce((a,x)=>a+x.nights,0), len=(FX_LEN.find(x=>x[2]===n)||FX_LEN[2])[0];
+  wz.sp=wz.sp||{month:(wz.flex&&wz.flex.on&&wz.flex.month)||'', len, level:wz.budget.level, ints:[...wz.interests], scope:'any', page:0};
+  openModal(`<h3>🎲 Sorprendeme</h3><p class="muted small" style="margin-top:-4px">Contame cuándo, cuánto tiempo y qué buscás: te propongo destinos y después ajustás todo.</p><div id="spDyn">${spHTML()}</div><button class="btn ghost block" data-close style="margin-top:10px">Cerrar</button>`);
+  const sh=$('.modal .sheet'); if(sh) sh.classList.add('spsheet'); spWire();
+}
+function wzGeo(){ detectLive().then(async live=>{ if(!live||!wz) return; const list=wz.stops; for(const s of list){ try{ const g=(await geocode(s.name))[0]; if(g) Object.assign(s,{name:g.name,country:g.country,cc:g.cc,admin:g.admin,lat:g.lat,lon:g.lon,manual:false}); }catch(e){} } if(wz&&wz.stops===list&&WSTEPS[wz.step]==='destino'&&$('#stops')) renderWizard(); }); }
+function spGo(id){
+  const d=SURP.find(x=>x.id===id); if(!d||!wz) return; const sp=wz.sp, Ln=FX_LEN.find(x=>x[0]===sp.len)||FX_LEN[2], N=Ln[2];
+  let st=d.stops; if(st.length>1&&N<2*st.length) st=st.slice(0,Math.max(1,Math.floor(N/2)));
+  wz.stops=st.map(([name,nights])=>{ const ll=SP_LL[name]||[null,null]; return {name,country:d.country,cc:d.cc,admin:'',lat:ll[0],lon:ll[1],manual:true,nights}; });
+  fxSetNights(N); wz.mode=wz.stops.length>1?'varios':'uno'; wz.region=null;
+  wz.interests=sp.ints.length?[...sp.ints]:[...d.ints.slice(0,3)]; wz.budget.level=sp.level;
+  if(sp.month){ wz.flex={on:true, text:'', month:sp.month, nights:wz.stops.reduce((a,x)=>a+x.nights,0), kind:Ln[3], base:wz.stops.map(x=>x.nights), pick:null, miss:false}; fxApply(); }
+  else if(wz.flex) wz.flex.on=false;
+  if(wz.cal){ wz.cal.ym=wz.start.slice(0,7); wz.cal.phase='dep'; wz.cal.warn=''; }
+  closeModal(); wz.step=0; renderWizard(); toast(`Idea cargada: ${d.t}. Ajustá lo que quieras.`); wzGeo();
+}
 function routeKm(st){ let t=0; for(let i=1;i<st.length;i++){ if(st[i-1].lat==null||st[i].lat==null) return Infinity; t+=km(st[i-1],st[i]); } return t; }
 function orderRoute(st, origin){
   if(st.some(x=>x.lat==null)){ toast('Primero elegí cada destino de la lista para saber dónde queda'); return st; }
@@ -2597,6 +2728,7 @@ function renderWizard(){
   if(st==='destino') body = `
     <h2>¿A dónde querés ir?</h2><p class="lead">¿Vas a conocer un solo lugar o varios?</p>
     <div class="chips" style="margin-bottom:14px"><button class="chip lg ${wz.mode==='uno'?'on':''}" data-mode="uno">📍 Un solo lugar</button><button class="chip lg ${wz.mode==='varios'?'on':''}" data-mode="varios">🗺️ Varios lugares (recorrido)</button></div>
+    <button type="button" class="sptrig" id="wzSurp"><span class="spdice" aria-hidden="true">🎲</span><span class="grow"><b>¿No sabés a dónde? Sorprendeme</b><span class="small muted">Te propongo destinos según la fecha, el presupuesto y lo que les gusta.</span></span><span aria-hidden="true">›</span></button>
     ${wz.mode?`
     <div class="field"><label>Salgo desde</label><div class="sugg"><input class="inp" id="orig" placeholder="Ej.: Buenos Aires" value="${esc(wz.originText)}" autocomplete="off"><ul class="hidden" id="origS"></ul></div></div>
     ${wz.mode==='varios'?`<div class="field"><label>¿Querés ideas de recorrido? Elegí una zona</label><div class="chips">${Object.keys(ROUTES).map(r=>`<button class="chip ${wz.region===r?'on':''}" data-reg="${esc(r)}">${esc(r)}</button>`).join('')}</div>
@@ -2665,6 +2797,7 @@ function wireSuggest(inp, ul, onPick){
 function wireStep(st){
   if(st==='destino'){
     $$('[data-mode]').forEach(b=>b.onclick=()=>{ wz.mode=b.dataset.mode; if(wz.mode==='uno'&&wz.stops.length>1) wz.stops=wz.stops.slice(0,1); renderWizard(); });
+    if($('#wzSurp')) $('#wzSurp').onclick=()=>openSurprise();
     if(!wz.mode) return;
     $$('[data-reg]').forEach(b=>b.onclick=()=>{ wz.region = wz.region===b.dataset.reg?null:b.dataset.reg; renderWizard(); });
     $$('[data-route]').forEach(b=>b.onclick=()=>{ const r=ROUTES[wz.region][+b.dataset.route];

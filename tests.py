@@ -15,6 +15,7 @@ def handle(route, req):
             if k.startswith(n[:4]): res.append(dict(name=a,country=b,country_code=c,admin1='',latitude=la,longitude=lo))
         return route.fulfill(json={'results':res})
     if 'api.php' in u and 'geosearch' in u:
+        if 'null' in q.get('ggscoord',''): return route.fulfill(json={'query':{'pages':{}}})
         lat,lon=map(float,q['ggscoord'].split('|')); pages={}
         for i,(t,d,l) in enumerate(RIO if lat<-20 else PLACES):
             pages[str(i)]=dict(pageid=i,title=t,description=d,length=l,thumbnail={'source':'https://upload.wikimedia.org/x%d.png'%i},coordinates=[{'lat':lat+(i%5-2)*.01,'lon':lon+(i%3-1)*.01}],fullurl='https://es.wikipedia.org/wiki/'+t)
@@ -24,6 +25,7 @@ def handle(route, req):
     if 'rest_v1/page/summary' in u:
         return route.fulfill(json={'extract':'Ciudad hermosa con siglos de historia. Su casco antiguo es Patrimonio de la Humanidad desde hace varias décadas. Tiene más de cien torres y campanarios que se ven desde los miradores.','originalimage':{'source':'https://upload.wikimedia.org/hero.png'}})
     if 'open-meteo.com' in u:
+        if q.get('latitude') in (None,'null','undefined'): return route.fulfill(status=400, json={'error':True})
         from datetime import date, timedelta
         s=date.fromisoformat(q['start_date']); e=date.fromisoformat(q['end_date']); n=(e-s).days+1
         t=[str(s+timedelta(i)) for i in range(n)]
@@ -1655,5 +1657,35 @@ with sync_playwright() as p:
     assert pg.evaluate("JSON.stringify(cur.iw)")=='{"aventura":1}', pg.evaluate("JSON.stringify(cur.iw)")
     pg.click('#editTrip'); pg.wait_for_timeout(300); pg.fill('[data-eiw=aventura]','2'); pg.click('#e_save'); pg.wait_for_timeout(800); assert pg.evaluate("'iw' in cur")==False
     pg.evaluate("trips=trips.filter(x=>x.id!==cur.id); saveTrips(); cur=null; renderHome()"); pg.wait_for_timeout(200)
+    # mejora 48: «Sorprendeme» (destinos según fecha, duración, presupuesto, intereses y distancia)
+    assert pg.evaluate("spMonths([12,1,2,3])")=='dic a mar' and pg.evaluate("spMonths([1,2,3,7,8,12])")=='jul a ago y dic a mar' and pg.evaluate("spMonths([1,2,3,4,5,6,7,8,9,10,11,12])")=='todo el año' and pg.evaluate("spMonths([5])")=='may'
+    assert pg.evaluate("SURP.every(d=>d.stops.every(x=>SP_LL[x[0]]))")
+    assert pg.evaluate("SURP.every(d=>d.id&&d.cc&&SP_CONT[d.cc]&&d.stops.length&&d.ints.every(k=>CAT[k])&&d.cost>=1&&d.cost<=4&&d.good.length&&!d.good.some(m=>d.bad.includes(m)))")
+    near=pg.evaluate("spRank({month:'2027-07',nights:7,level:'moderado',ints:['naturaleza'],iw:{},scope:'near',cc:'AR',kids:false}).map(x=>x.d.id)")
+    assert near and all(pg.evaluate(f"SURP.find(d=>d.id==='{i}').cc")=='AR' for i in near) and near.index('calafate')>near.index('norte'), near
+    far=pg.evaluate("spRank({month:'',nights:14,level:'confort',ints:['cultura'],iw:{},scope:'far',cc:'AR',kids:false}).map(x=>SP_CONT[x.d.cc])"); assert far and 'sa' not in far
+    r=pg.evaluate("spRank({month:'2027-02',nights:2,level:'mochilero',ints:['playa'],iw:{},scope:'any',cc:'AR',kids:false})")
+    print('sorprendeme', [x['d']['id'] for x in r[:3]]); assert r[0]['d']['cc'] in ('AR','UY','BR') and 'japon' not in [x['d']['id'] for x in r[:5]]
+    assert any('Rinde más' in w for x in r if x['d']['id']=='japon' for w in x['warn'])
+    pg.evaluate("cur=null; renderHome()"); pg.wait_for_timeout(300); assert pg.query_selector('#ideaSurp')
+    pg.click('#ideaSurp'); pg.wait_for_timeout(400); assert pg.evaluate("WSTEPS[wz.step]")=='destino' and pg.query_selector('.spsheet') and len(pg.query_selector_all('.spr'))==3
+    m=pg.evaluate("document.querySelectorAll('[data-spm]')[5].dataset.spm"); pg.click(f'[data-spm="{m}"]'); pg.click('[data-spl=finde]'); pg.click('[data-spb=mochilero]'); pg.click('[data-spi=naturaleza]')
+    assert pg.evaluate("wz.sp.month")==m and pg.evaluate("wz.sp.ints.join()")=='naturaleza' and pg.get_attribute('[data-spl=finde]','aria-pressed')=='true' and pg.evaluate("document.activeElement.dataset.spi")=='naturaleza'
+    assert pg.evaluate('document.documentElement.scrollWidth')==390; aaSheet(pg,'sorprendeme'); pg.screenshot(path=f'shots/{mode}_60sorprendeme.png', full_page=True)
+    pg.evaluate("setTheme('dark')"); pg.wait_for_timeout(350); pg.screenshot(path=f'shots/{mode}_60sorprendemeDark.png', full_page=True); pg.evaluate("setTheme('light')")
+    pg.click('[data-sps=far]'); assert pg.query_selector('.spr') and 'Sin ideas' in pg.inner_text('#spRes') or len(pg.query_selector_all('.spr'))>0
+    pg.click('[data-sps=any]'); first=pg.get_attribute('.spr [data-spgo]','data-spgo')
+    if pg.query_selector('#spMore'): pg.click('#spMore'); assert pg.get_attribute('.spr [data-spgo]','data-spgo')!=first and '2/' in pg.inner_text('#spMore')
+    pg.click('[data-spl=sem]'); go=pg.get_attribute('.spr [data-spgo]','data-spgo'); pg.click(f'[data-spgo="{go}"]'); pg.wait_for_timeout(500)
+    assert not pg.query_selector('.modal') and pg.evaluate("wz.stops.reduce((a,x)=>a+x.nights,0)")==7 and pg.evaluate("wz.flex.on&&wz.flex.month")==m and pg.evaluate("wz.start.slice(0,7)")==m
+    assert pg.evaluate("wz.mode")==('varios' if pg.evaluate(f"SURP.find(d=>d.id==='{go}').stops.length")>1 else 'uno') and pg.evaluate("wz.interests.join()")=='naturaleza' and pg.evaluate("wz.budget.level")=='mochilero'
+    assert pg.query_selector('#wzSurp') and pg.query_selector('#stops .stop'); pg.screenshot(path=f'shots/{mode}_60cargado.png', full_page=True)
+    pg.click('#wzSurp'); pg.wait_for_timeout(300); assert pg.evaluate("wz.sp.month")==m and pg.get_attribute('[data-spl=sem]','aria-pressed')=='true'; pg.click('.modal [data-close]')
+    pg.evaluate("wz.step=1; renderWizard()"); pg.wait_for_timeout(200); assert pg.query_selector('#fxDyn') and pg.evaluate('wz.stops.every(x=>x.lat!=null)')
+    pg.evaluate("wz.step=4; renderWizard()"); pg.wait_for_timeout(150); pg.click('#wNext'); pg.wait_for_selector('.thero', timeout=30000); pg.wait_for_timeout(600)
+    assert pg.evaluate("'sp' in cur")==False and pg.evaluate("cur.stops.reduce((a,x)=>a+x.nights,0)")==7 and pg.evaluate("cur.start.slice(0,7)")==m
+    pg.evaluate("trips=trips.filter(x=>x.id!==cur.id); saveTrips(); cur=null; startWizard(null,true)"); pg.wait_for_timeout(200)
+    assert pg.query_selector('#wzSurp') and not pg.query_selector('#orig'); pg.click('#wzSurp'); pg.wait_for_timeout(300); pg.click('[data-sps=near]')
+    assert 'tomo la Argentina' in pg.inner_text('.spsheet'); pg.click('.modal [data-close]'); pg.evaluate("wz=null; renderHome()"); pg.wait_for_timeout(200)
     print('ERRORS',errs)
     b.close()
