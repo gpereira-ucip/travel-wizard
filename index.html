@@ -214,6 +214,27 @@ h2.sec{font-family:var(--serif);font-size:28px;font-weight:600;margin:28px 0 12p
 .stop{display:flex;align-items:center;gap:10px;padding:12px 12px;margin-bottom:8px}
 .stop .num{width:28px;height:28px;border-radius:50%;background:var(--night);color:#fff;display:grid;place-items:center;font-size:13px;font-weight:700;flex:none}
 .stepper{display:flex;align-items:center;gap:6px}
+/* v0.51 (mejora 49): ciudades arrastrables + orden sugerido */
+.stop .grip{width:40px;height:34px;border-radius:11px;border:0;background:var(--night);color:#fff;display:flex;align-items:center;justify-content:center;gap:3px;font:700 13px/1 inherit;flex:none;cursor:grab;touch-action:none;user-select:none;-webkit-user-select:none;padding:0 6px}
+.stop .grip .gd{font-size:12px;opacity:.75;letter-spacing:-1px}
+.stop .grip:focus-visible{outline:3px solid var(--gold);outline-offset:2px}
+.stop.dragging{position:relative;z-index:5;box-shadow:0 14px 34px rgba(20,33,61,.28);transition:none!important;cursor:grabbing}
+.stop.dragging .grip{cursor:grabbing;background:var(--coral-ink)}
+#stops.drag .stop:not(.dragging){transition:transform .18s ease}
+#stops.drag{user-select:none;-webkit-user-select:none}
+.stop.moving{outline:2px solid var(--gold);outline-offset:-2px}
+.stop.moving .grip{background:var(--gold-ink)}
+[data-theme=dark] .stop .grip{background:#2c4173;box-shadow:inset 0 0 0 1px #3c548a}
+[data-theme=dark] .stop.moving .grip,[data-theme=dark] .stop.dragging .grip{background:var(--gold);color:#14213d;box-shadow:none}
+.stop .mvok{border:1px solid var(--line);background:var(--bg2);border-radius:10px;height:32px;padding:0 10px;font-weight:700;color:inherit}
+.rsug{display:flex;gap:10px;align-items:flex-start;border:1.5px dashed var(--gold);background:var(--bg2);border-radius:14px;padding:12px 14px;margin:6px 0 10px}
+.rsug .rsi{font-size:22px;line-height:1}
+.rsug .rsr{display:block;margin:3px 0 2px;font-weight:700}
+.rsug .rsa{display:flex;flex-wrap:wrap;gap:8px;margin-top:8px}
+.rsok{font-size:13px;color:var(--teal-ink);margin:2px 2px 10px}
+.sr-only{position:absolute!important;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap;border:0;padding:0;margin:-1px}
+.stophint{font-size:12.5px;color:var(--muted);margin:-2px 2px 8px}
+@media (prefers-reduced-motion:reduce){#stops.drag .stop:not(.dragging){transition:none}}
 .stepper button{width:32px;height:32px;border-radius:10px;border:1px solid var(--line);background:var(--bg2);font-weight:800}
 .stepper b{min-width:22px;text-align:center}
 .chips{display:flex;flex-wrap:wrap;gap:8px}
@@ -1082,7 +1103,7 @@ body.touring{overflow:hidden}
    Un solo archivo. Funciona con conexión (fotos, clima y lugares en vivo),
    dentro de Claude (itinerario armado por Claude) o en modo básico.
    ========================================================= */
-const VERSION = '0.50';
+const VERSION = '0.51';
 const $ = (s, r=document) => r.querySelector(s);
 const $$ = (s, r=document) => [...r.querySelectorAll(s)];
 const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
@@ -1569,6 +1590,7 @@ function affTableHTML(){ const o=affLoad();
 
 /* Novedades por versión (mejora 1) */
 const NEWS = [
+  ['0.51','2 ene 2027',['En un recorrido de varias ciudades ahora podés arrastrar cada ciudad (tomándola del número) para cambiar el orden. Si preferís, tocá el número y movela con las flechas ↑ ↓; con teclado también andan las flechas.','Cuando elegís los destinos, te sugiero solo el orden que te hace viajar menos, con cuántos kilómetros te ahorrás (contando desde donde salís). Lo usás con un toque o dejás el tuyo.','Las distancias son en línea recta: sirven para comparar órdenes, no son el recorrido exacto por ruta.']],
   ['0.50','30 dic 2026',['¿No sabés a dónde ir? Tocá «🎲 Sorprendeme» en el primer paso del asistente (o en las ideas del inicio): elegís el mes, cuánto tiempo, el presupuesto, lo que les gusta y qué tan lejos, y te propongo tres destinos con el porqué de cada uno.','Cada idea dice si es buena época, si encaja con tu presupuesto y si rinde con los días que tenés; con «Otras ideas» ves más. Al elegir una, el asistente queda cargado con los destinos, las noches, la fecha tentativa, los intereses y el presupuesto, y lo ajustás como quieras.','Son ideas orientativas: la época y los costos son aproximados, así que antes de reservar conviene mirar el clima, los requisitos de entrada y los precios.']],
   ['0.49','29 dic 2026',['Nuevo en el asistente (paso «¿Qué les gusta?») y en ✏️ Editar: «¿Cuánto pesa cada uno?», un deslizador por interés con «Un poco», «Normal» o «Mucho». Es opcional.','Lo que pesa «mucho» aparece más seguido en el itinerario (incluso dos veces el mismo día) y lo que pesa «un poco» queda para de vez en cuando, sin desaparecer.','Si cambiás los pesos en ✏️ Editar, se rearma el itinerario; las reservas y la valija se conservan.']],
   ['0.48','28 dic 2026',['Nuevo en el asistente (paso del destino) y en ✏️ Editar: «¿Cómo preferís moverte?» — avión, tren, micro, auto propio o auto alquilado. Es opcional.','Los tramos entre ciudades se sugieren con tu medio preferido mientras tenga sentido (si es muy lejos para manejar o ir en micro, te lo aviso) y el día de traslado trae el enlace que más te sirve: la ruta en el mapa si vas en auto, pasajes si vas en tren o micro.','En Reservas aparece una tarjeta «Cómo te movés» con consejos, los traslados ordenados según lo que elegiste y, con auto alquilado, la búsqueda de alquiler a mano. La valija suma la licencia, los papeles del auto o el abrigo para el micro.']],
@@ -1638,7 +1660,7 @@ function applyAccent(k){
   document.documentElement.classList.toggle('acc', !!a); document.documentElement.dataset.acc = a?k:'clasico';
 }
 function accVars(t){ const a=accOf(t&&t.accent); if(!a) return ''; const [n,n2,g,g2]=a.v; return `--night:${n};--night2:${n2};--gold:${g};--gold2:${g2};--tacc:${g};`; }
-const ROADMAP = {total:200, done:[1,2,3,4,5,6,7,8,9,10,11,12,13,14,15,16,17,18,19,20,21,22,23,24,25,26,27,28,29,30,31,32,33,34,35,36,37,38,39,40,41,42,43,44,45,46,47,48,151,164]};
+const ROADMAP = {total:200, done:[1,2,3,4,5,6,7,8,9,10,11,12,13,14,15,16,17,18,19,20,21,22,23,24,25,26,27,28,29,30,31,32,33,34,35,36,37,38,39,40,41,42,43,44,45,46,47,48,49,151,164]};
 const BK = {
   vuelo:{e:'✈️',l:'Vuelo'}, tren:{e:'🚆',l:'Tren'}, bus:{e:'🚌',l:'Micro / bus'}, barco:{e:'⛴️',l:'Barco / ferry'},
   hotel:{e:'🏨',l:'Hotel'}, airbnb:{e:'🏠',l:'Airbnb / depto'}, auto:{e:'🚗',l:'Alquiler de auto'},
@@ -2720,6 +2742,94 @@ function wireFx(){
   $$('[data-fxl]').forEach(b=>b.onclick=()=>{ const f=wz.flex, L=FX_LEN.find(x=>x[0]===b.dataset.fxl); f.nights=L?L[2]:null; f.kind=L?L[3]:null; f.pick=null; f.miss=false; R(); });
   $$('[data-fxp]').forEach(b=>b.onclick=()=>{ wz.flex.pick=b.dataset.fxp; R(); });
 }
+/* Mejora 49: orden de ciudades arrastrable (dedo, mouse o teclado) y sugerencia del orden más corto */
+function stopRowHTML(s,i){
+  const n=wz.stops.length, drag=wz.mode==='varios'&&n>1, mv=drag&&wz.mv===i;
+  const lbl=`Parada ${i+1} de ${n}: ${s.name}. Arrastrá para moverla, o tocá y usá las flechas`;
+  return `<div class="card stop${mv?' moving':''}" data-si="${i}">${drag?`<button type="button" class="grip" data-drag="${i}" aria-label="${esc(lbl)}" aria-pressed="${mv}" aria-keyshortcuts="ArrowUp ArrowDown"><span class="gd" aria-hidden="true">⋮⋮</span><span aria-hidden="true">${i+1}</span></button>`:`<div class="num">${i+1}</div>`}<div class="grow"><b>${esc(s.name)}</b><div class="small muted">${esc([s.admin,s.country].filter(Boolean).join(', '))}</div></div>
+      ${mv?`<div class="stepper"><button data-mvu aria-label="Subir ${esc(s.name)}" ${i?'':'disabled'}>↑</button><button data-mvd aria-label="Bajar ${esc(s.name)}" ${i<n-1?'':'disabled'}>↓</button></div><button type="button" class="mvok" data-mvok>Listo</button>`
+      :`<div class="stepper"><button data-n="${i}" data-d="-1" aria-label="Una noche menos en ${esc(s.name)}">−</button><b>${s.nights}</b><button data-n="${i}" data-d="1" aria-label="Una noche más en ${esc(s.name)}">+</button></div><span class="small muted">noches</span><button class="x" data-rm="${i}" aria-label="Quitar ${esc(s.name)}">×</button>`}</div>`;
+}
+function routeTour(st,o){ if(!st.length||st.some(x=>x.lat==null)) return Infinity; let t=o&&o.lat!=null?km(o,st[0]):0; for(let i=1;i<st.length;i++) t+=km(st[i-1],st[i]); return t; }
+function routeKey(st){ return st.map(x=>x.name+'@'+x.lat+','+x.lon).join('|'); }
+/* Devuelve {cur, best, order, save} o null si no hay con qué comparar (faltan coordenadas o es un solo destino) */
+function routeSug(stops,origin){
+  const o=origin&&origin.lat!=null?origin:null;
+  if(stops.length<(o?2:3)||stops.some(x=>x.lat==null)) return null;
+  const order=orderRoute(stops,o), cur=routeTour(stops,o), best=routeTour(order,o);
+  return {cur, best, order, save:cur-best};
+}
+function routeSugHTML(){
+  const n=wz.stops.length; if(n<2) return '';
+  const r=routeSug(wz.stops,wz.origin);
+  if(!r) return n>2?`<button class="btn ghost sm" id="optRoute">🧭 Ordenar el recorrido para viajar menos</button>`:'';
+  const worth = r.save>Math.max(40, r.cur*0.08);
+  if(worth && wz.rsNo!==routeKey(wz.stops)) return `<div class="rsug" id="routeSug" role="status"><span class="rsi" aria-hidden="true">🧭</span><div class="grow"><b class="small">Orden sugerido para viajar menos</b>
+    <span class="rsr">${r.order.map(x=>esc(x.name)).join(' → ')}</span><span class="small muted">Unos ${dist(r.save)} menos de viaje (${dist(r.best)} en vez de ${dist(r.cur)}${wz.origin&&wz.origin.lat!=null?', contando desde '+esc(wz.origin.name):''}). Es en línea recta: sirve para comparar, no es el recorrido exacto.</span>
+    <div class="rsa"><button class="btn sm" id="rsUse">Usar este orden</button><button class="btn ghost sm" id="rsNo">Dejar el mío</button></div></div></div>`;
+  return `<p class="rsok" id="routeOk">✓ ${worth?'Dejaste tu orden':'Con este orden viajás lo menos posible'}: ${dist(r.cur)} en total${wz.origin&&wz.origin.lat!=null?' desde '+esc(wz.origin.name):''} (en línea recta).</p>`;
+}
+/* Reordena sin perder nada: las noches originales de «Fechas flexibles» siguen a su ciudad */
+function wzReorder(next){
+  const f=wz.flex, old=wz.stops;
+  if(f&&Array.isArray(f.base)&&f.base.length===old.length) f.base=next.map(s=>f.base[old.indexOf(s)]);
+  wz.stops=next;
+}
+function wzMove(from,to,focus){
+  const n=wz.stops.length; to=Math.max(0,Math.min(n-1,to)); if(from===to||from<0||from>=n) return false;
+  const a=[...wz.stops], [it]=a.splice(from,1); a.splice(to,0,it); wzReorder(a);
+  if(wz.mv!=null) wz.mv=to;
+  const y=window.scrollY; renderWizard(); window.scrollTo(0,y);
+  const msg=`${it.name} ahora es la parada ${to+1} de ${n}`, live=$('#stopLive'); if(live) live.textContent=msg;
+  if(focus){ const b=$(`#stops [data-drag="${to}"]`)||$(`#stops [data-mvu]`); if(b) b.focus({preventScroll:true}); }
+  return true;
+}
+function wireStopsDrag(){
+  const box=$('#stops'); if(!box) return;
+  const rerender=(keep)=>{ const y=window.scrollY; renderWizard(); window.scrollTo(0,y); if(keep){ const b=$(keep); if(b) b.focus({preventScroll:true}); } };
+  $$('#stops [data-drag]').forEach(h=>{
+    const i=+h.dataset.drag;
+    h.addEventListener('keydown',e=>{
+      const k=e.key, n=wz.stops.length;
+      const to = k==='ArrowUp'?i-1 : k==='ArrowDown'?i+1 : k==='Home'?0 : k==='End'?n-1 : null;
+      if(to==null) return; e.preventDefault(); wzMove(i,to,true);
+    });
+    h.addEventListener('click',()=>{ if(h._dragged){ h._dragged=false; return; } wz.mv = wz.mv===i?null:i; rerender(`#stops [data-drag="${i}"]`); });
+    h.addEventListener('pointerdown',e=>{
+      if(e.button>0) return;
+      const cards=$$('#stops .stop'), card=cards[i]; if(!card) return;
+      const tops=cards.map(c=>{ const r=c.getBoundingClientRect(); return {top:r.top+window.scrollY, h:r.height}; });
+      const gap=cards.length>1?tops[1].top-tops[0].top-tops[0].h:8;
+      const st={y0:e.pageY, on:false, to:i};
+      try{ h.setPointerCapture(e.pointerId); }catch(_){}
+      const move=ev=>{
+        const dy=ev.pageY-st.y0;
+        if(!st.on){ if(Math.abs(dy)<6) return; st.on=true; box.classList.add('drag'); card.classList.add('dragging'); }
+        ev.preventDefault();
+        const lim=[tops[0].top-tops[i].top, tops[tops.length-1].top-tops[i].top];
+        const d=Math.max(lim[0]-12,Math.min(lim[1]+12,dy));
+        card.style.transform=`translateY(${d}px)`;
+        const mid=tops[i].top+tops[i].h/2+d; let to=i;
+        tops.forEach((t,j)=>{ const m=t.top+t.h/2; if(j<i&&mid<m) to=Math.min(to,j); if(j>i&&mid>m) to=Math.max(to,j); });
+        st.to=to;
+        cards.forEach((c,j)=>{ if(j===i) return; const sh = (j>=to&&j<i)?tops[i].h+gap : (j<=to&&j>i)?-(tops[i].h+gap) : 0; c.style.transform=sh?`translateY(${sh}px)`:''; });
+        if(ev.clientY<70) window.scrollBy(0,-10); else if(ev.clientY>window.innerHeight-70) window.scrollBy(0,10);
+      };
+      const end=ev=>{
+        h.removeEventListener('pointermove',move); h.removeEventListener('pointerup',end); h.removeEventListener('pointercancel',end);
+        if(!st.on) return;
+        h._dragged=true; setTimeout(()=>{ h._dragged=false; },400);
+        box.classList.remove('drag'); cards.forEach(c=>{ c.style.transform=''; c.classList.remove('dragging'); });
+        if(ev.type==='pointerup'&&st.to!==i){ wzMove(i,st.to,true); const r=routeSug(wz.stops,wz.origin); if(r) toast(`Nuevo orden · ${dist(r.cur)} de viaje en total`); }
+      };
+      h.addEventListener('pointermove',move); h.addEventListener('pointerup',end); h.addEventListener('pointercancel',end);
+    });
+  });
+  $$('#stops [data-mvu],#stops [data-mvd]').forEach(b=>b.onclick=()=>{ const i=wz.mv; wzMove(i, i+('mvu' in b.dataset?-1:1), false); const nb=$('#stops '+('mvu' in b.dataset?'[data-mvu]':'[data-mvd]')); (nb&&!nb.disabled?nb:$('#stops [data-mvok]')).focus({preventScroll:true}); });
+  $$('#stops [data-mvok]').forEach(b=>b.onclick=()=>{ const i=wz.mv; wz.mv=null; rerender(`#stops [data-drag="${i}"]`); });
+  if($('#rsUse')) $('#rsUse').onclick=()=>{ const r=routeSug(wz.stops,wz.origin); if(!r) return; wzReorder(r.order); wz.mv=null; wz.rsNo=null; rerender(); toast(`Listo: ${dist(r.save)} menos de viaje`); const ok=$('#routeOk'); if(ok) ok.setAttribute('tabindex','-1'), ok.focus({preventScroll:true}); };
+  if($('#rsNo')) $('#rsNo').onclick=()=>{ wz.rsNo=routeKey(wz.stops); rerender(); };
+}
 function renderWizard(){
   window.scrollTo(0,0);
   const st = WSTEPS[wz.step];
@@ -2734,10 +2844,9 @@ function renderWizard(){
     ${wz.mode==='varios'?`<div class="field"><label>¿Querés ideas de recorrido? Elegí una zona</label><div class="chips">${Object.keys(ROUTES).map(r=>`<button class="chip ${wz.region===r?'on':''}" data-reg="${esc(r)}">${esc(r)}</button>`).join('')}</div>
       ${wz.region?`<div class="routes">${ROUTES[wz.region].map((r,i)=>`<button class="route" data-route="${i}"><b>${r.e} ${esc(r.t)}</b><span class="small">${r.stops.map(x=>esc(x[0])+' ('+x[1]+')').join(' → ')}</span><br><span class="small muted">${esc(r.how)} · ${r.stops.reduce((a,x)=>a+x[1],0)} noches</span></button>`).join('')}</div><p class="small muted">Tocá uno para cargarlo y después ajustalo como quieras. Son sugerencias: verificá horarios y precios.</p>`:''}</div>`:''}
     <div class="field"><label>${wz.mode==='uno'?'Destino':'Destinos (en el orden en que los visitás)'}</label><div class="sugg"><input class="inp" id="dest" placeholder="Escribí un destino y elegilo de la lista" autocomplete="off"><ul class="hidden" id="destS"></ul></div></div>
-    <div id="stops">${wz.stops.map((s,i)=>`<div class="card stop"><div class="num">${i+1}</div><div class="grow"><b>${esc(s.name)}</b><div class="small muted">${esc([s.admin,s.country].filter(Boolean).join(', '))}</div></div>
-      ${wz.mode==='varios'&&wz.stops.length>1?`<div class="stepper"><button data-up="${i}" aria-label="Subir" ${i?'':'disabled'}>↑</button></div>`:''}
-      <div class="stepper"><button data-n="${i}" data-d="-1">−</button><b>${s.nights}</b><button data-n="${i}" data-d="1">+</button></div><span class="small muted">noches</span><button class="x" data-rm="${i}" aria-label="Quitar">×</button></div>`).join('')}</div>
-    ${wz.mode==='varios'&&wz.stops.length>2?`<button class="btn ghost sm" id="optRoute">🧭 Ordenar el recorrido para viajar menos</button>`:''}
+    ${wz.mode==='varios'&&wz.stops.length>1?'<p class="stophint">Arrastrá el número para cambiar el orden (o tocalo y usá las flechas).</p>':''}
+    <div id="stops">${wz.stops.map((s,i)=>stopRowHTML(s,i)).join('')}</div><span class="sr-only" id="stopLive" role="status" aria-live="polite"></span>
+    ${wz.mode==='varios'?routeSugHTML():''}
     ${wz.mode==='varios'&&wz.stops.length>1?`<div class="card" style="padding:10px 14px;margin-top:10px"><b class="small">Cómo moverte entre destinos</b><div id="wzLegs">${legsHTML(wz.stops,wz)||'<p class="small muted" style="margin:4px 0 0">Elegí los destinos de la lista para ver distancias y cómo conviene moverte.</p>'}</div></div>`:''}
     ${wz.stops.length?`<div class="field mvf" style="margin-top:16px"><label>¿Cómo preferís moverte? <span class="muted small">(opcional)</span></label>${moveChipsHTML(moveOf(wz),'wmv')}<p class="small muted" style="margin:8px 2px 0">${wz.mode==='varios'&&wz.stops.length>1?'Sugiero los tramos con tu medio preferido y':'Te muestro los enlaces que más te sirven y'} sumo lo que haga falta a la valija.</p></div>`:''}
     ${wz.stops.length?'':`<div class="note">💡 ${wz.mode==='uno'?'Ejemplos: <b>Iguazú</b> · <b>Bariloche</b> · <b>Sierra de la Ventana</b>':'Elegí una zona arriba para ver recorridos armados, o agregá los destinos uno por uno.'}</div>`}`:''}`;
@@ -2796,7 +2905,7 @@ function wireSuggest(inp, ul, onPick){
 }
 function wireStep(st){
   if(st==='destino'){
-    $$('[data-mode]').forEach(b=>b.onclick=()=>{ wz.mode=b.dataset.mode; if(wz.mode==='uno'&&wz.stops.length>1) wz.stops=wz.stops.slice(0,1); renderWizard(); });
+    $$('[data-mode]').forEach(b=>b.onclick=()=>{ wz.mode=b.dataset.mode; wz.mv=null; if(wz.mode==='uno'&&wz.stops.length>1) wz.stops=wz.stops.slice(0,1); renderWizard(); });
     if($('#wzSurp')) $('#wzSurp').onclick=()=>openSurprise();
     if(!wz.mode) return;
     $$('[data-reg]').forEach(b=>b.onclick=()=>{ wz.region = wz.region===b.dataset.reg?null:b.dataset.reg; renderWizard(); });
@@ -2804,15 +2913,15 @@ function wireStep(st){
       wz.stops=r.stops.map(([name,nights])=>({name,country:'',cc:'',admin:'',lat:null,lon:null,manual:true,nights}));
       wz.interests=[...new Set([...(wz.interests||[]),...(r.ints||[])])]; renderWizard(); toast(`Recorrido cargado: ${r.t}`);
       detectLive().then(async live=>{ if(!live) return; for(const st of wz.stops){ try{ const g=(await geocode(st.name))[0]; if(g) Object.assign(st,{name:g.name,country:g.country,cc:g.cc,admin:g.admin,lat:g.lat,lon:g.lon,manual:false}); }catch(e){} } if(WSTEPS[wz.step]==='destino'&&$('#stops')) renderWizard(); }); });
-    $$('#stops [data-up]').forEach(b=>b.onclick=()=>{ const i=+b.dataset.up; if(i>0){ [wz.stops[i-1],wz.stops[i]]=[wz.stops[i],wz.stops[i-1]]; renderWizard(); } });
-    if($('#optRoute')) $('#optRoute').onclick=()=>{ const before=routeKm(wz.stops); wz.stops=orderRoute(wz.stops, wz.origin); const after=routeKm(wz.stops); renderWizard();
+    wireStopsDrag();
+    if($('#optRoute')) $('#optRoute').onclick=()=>{ const before=routeKm(wz.stops); wzReorder(orderRoute(wz.stops, wz.origin)); const after=routeKm(wz.stops); renderWizard();
       toast(after<before-1?`Listo: ${dist(before-after)} menos de viaje`:'El orden que tenías ya era el más corto'); };
-    wireSuggest($('#orig'), $('#origS'), r=>{ wz.origin=r; wz.originText=r.name; $('#orig').value=r.name; });
+    wireSuggest($('#orig'), $('#origS'), r=>{ wz.origin=r; wz.originText=r.name; $('#orig').value=r.name; if(wz.mode==='varios'&&wz.stops.length>1){ const y=window.scrollY; renderWizard(); window.scrollTo(0,y); } });
     $('#orig').addEventListener('change', e=>{ wz.originText=e.target.value; if(!wz.origin||wz.origin.name!==e.target.value) wz.origin={name:e.target.value,cc:''}; });
     wireSuggest($('#dest'), $('#destS'), r=>{ if(wz.mode==='uno') wz.stops=[{...r, nights: wz.stops[0]?wz.stops[0].nights:4}]; else wz.stops.push({...r, nights: wz.stops.length? 3 : 4}); renderWizard(); setTimeout(()=>$('#dest')&&$('#dest').focus(),50); });
     moveBind(wz,'wmv',()=>{ const L=$('#wzLegs'); if(L) L.innerHTML=legsHTML(wz.stops,wz)||L.innerHTML; });
     $$('#stops [data-d]').forEach(b=>b.onclick=()=>{ const s=wz.stops[+b.dataset.n]; s.nights=Math.max(1,Math.min(30,s.nights+ +b.dataset.d)); renderWizard(); });
-    $$('#stops [data-rm]').forEach(b=>b.onclick=()=>{ wz.stops.splice(+b.dataset.rm,1); renderWizard(); });
+    $$('#stops [data-rm]').forEach(b=>b.onclick=()=>{ const k=+b.dataset.rm; if(wz.flex&&Array.isArray(wz.flex.base)&&wz.flex.base.length===wz.stops.length) wz.flex.base.splice(k,1); wz.stops.splice(k,1); wz.mv=null; const y=window.scrollY; renderWizard(); window.scrollTo(0,y); });
   }
   if(st==='fechas'){
     $$('[data-fm]').forEach(b=>b.onclick=()=>{ const f=wz.flex, on=b.dataset.fm==='1'; if(on===!!f.on) return; f.on=on;

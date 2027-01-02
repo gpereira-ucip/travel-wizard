@@ -56,7 +56,7 @@ Pedido de Gonzalo (9 nov 2026): «la mejor de todas» las apps de este tipo, par
 - [x] 46. Medio de transporte preferido entre ciudades (avión, tren, auto propio, auto alquilado, micro). **(v0.48)**
 - [x] 47. Peso de cada interés (un poco / mucho) con deslizadores. **(v0.49)**
 - [x] 48. «Sorprendeme»: el asistente propone destinos según presupuesto, fechas e intereses. **(v0.50)**
-- [ ] 49. Orden de ciudades arrastrable y sugerencia del orden más lógico por distancia.
+- [x] 49. Orden de ciudades arrastrable y sugerencia del orden más lógico por distancia. **(v0.51; falta reordenar desde ✏️ Editar de un viaje armado)**
 - [ ] 50. Sugerir cuántas noches por ciudad según tamaño e intereses.
 - [ ] 51. Viaje en ruta (road trip) con paradas intermedias sugeridas.
 - [ ] 52. Guardar el borrador del asistente si se cierra a la mitad.

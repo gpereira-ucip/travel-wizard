@@ -1687,5 +1687,46 @@ with sync_playwright() as p:
     pg.evaluate("trips=trips.filter(x=>x.id!==cur.id); saveTrips(); cur=null; startWizard(null,true)"); pg.wait_for_timeout(200)
     assert pg.query_selector('#wzSurp') and not pg.query_selector('#orig'); pg.click('#wzSurp'); pg.wait_for_timeout(300); pg.click('[data-sps=near]')
     assert 'tomo la Argentina' in pg.inner_text('.spsheet'); pg.click('.modal [data-close]'); pg.evaluate("wz=null; renderHome()"); pg.wait_for_timeout(200)
+    # mejora 49: orden de ciudades arrastrable (dedo/mouse/teclado/tocar + flechas) y orden sugerido por distancia
+    ST4="[{name:'Roma',country:'Italia',cc:'IT',admin:'Lacio',lat:41.9,lon:12.5,nights:3},{name:'Praga',country:'Chequia',cc:'CZ',admin:'',lat:50.0875,lon:14.4214,nights:4},{name:'Florencia',country:'Italia',cc:'IT',admin:'Toscana',lat:43.77,lon:11.25,nights:2},{name:'Viena',country:'Austria',cc:'AT',admin:'',lat:48.2085,lon:16.3721,nights:1}]"
+    assert pg.evaluate(f"routeSug({ST4}.slice(0,2),null)") is None and pg.evaluate(f"routeSug([{{...{ST4}[0]}},{{name:'X',lat:null,lon:null}},{ST4}[2]],null)") is None
+    r=pg.evaluate(f"routeSug({ST4},null)"); assert r['save']>300 and abs(r['cur']-r['best']-r['save'])<0.01 and [x['name'] for x in r['order']] in (['Roma','Florencia','Viena','Praga'],['Praga','Viena','Florencia','Roma']), r
+    assert pg.evaluate(f"routeSug({ST4}.slice(0,2),{{name:'Buenos Aires',lat:-34.61,lon:-58.38}})") is not None
+    pg.evaluate(f"cur=null; startWizard(null,true); wz.mode='varios'; wz.origin={{name:'Buenos Aires',cc:'AR',lat:-34.61,lon:-58.38}}; wz.originText='Buenos Aires'; wz.stops={ST4}; wz.step=0; renderWizard()"); pg.wait_for_timeout(250)
+    names=lambda: pg.evaluate("wz.stops.map(s=>s.name).join()")
+    assert len(pg.query_selector_all('#stops [data-drag]'))==4 and not pg.query_selector('#stops [data-up]') and pg.query_selector('#routeSug') and 'Roma → Florencia → Viena → Praga' in pg.inner_text('#routeSug') and 'Buenos Aires' in pg.inner_text('#routeSug')
+    assert 'Parada 3 de 4: Florencia' in pg.get_attribute('[data-drag="2"]','aria-label')
+    pg.query_selector('#routeSug').scroll_into_view_if_needed(); assert pg.evaluate('document.documentElement.scrollWidth')==390; aa(pg,'orden'); pg.screenshot(path=f'shots/{mode}_61orden.png', full_page=True)
+    pg.evaluate("setTheme('dark')"); pg.wait_for_timeout(350); pg.screenshot(path=f'shots/{mode}_61ordenDark.png', full_page=True); pg.evaluate("setTheme('light')")
+    # arrastrar Florencia (3) arriba de Praga (2), sin que la página salte arriba
+    pg.query_selector('#stops').scroll_into_view_if_needed(); pg.evaluate("window.scrollBy(0,120)"); y0=pg.evaluate('window.scrollY')
+    h=pg.query_selector('[data-drag="2"]').bounding_box(); t=pg.query_selector('[data-drag="1"]').bounding_box()
+    pg.mouse.move(h['x']+20,h['y']+17); pg.mouse.down(); pg.mouse.move(h['x']+20,h['y']+8,steps=3); pg.mouse.move(h['x']+20,t['y']+4,steps=8)
+    assert pg.query_selector('#stops.drag .stop.dragging'); pg.mouse.up(); pg.wait_for_timeout(250)
+    assert names()=='Roma,Florencia,Praga,Viena', names(); assert pg.evaluate("wz.mv") is None and abs(pg.evaluate('window.scrollY')-y0)<30 and pg.evaluate("document.activeElement.dataset.drag")=='1'
+    assert pg.evaluate("wz.stops.map(s=>s.nights).join()")=='3,2,4,1' and not pg.query_selector('#stops.drag,.stop.dragging')
+    # un toque sin mover no reordena: entra en modo mover; tocar y soltar casi sin mover tampoco
+    pg.mouse.move(h['x']+20,t['y']+17); pg.mouse.down(); pg.mouse.move(h['x']+22,t['y']+19); pg.mouse.up(); pg.wait_for_timeout(150); assert names()=='Roma,Florencia,Praga,Viena' and pg.evaluate("wz.mv")==1
+    # teclado
+    pg.focus('[data-drag="1"]'); pg.keyboard.press('ArrowDown'); assert names()=='Roma,Praga,Florencia,Viena' and pg.evaluate("document.activeElement.dataset.drag")=='2' and 'Florencia ahora es la parada 3 de 4' in pg.inner_text('#stopLive')
+    pg.keyboard.press('Home'); assert names()=='Florencia,Roma,Praga,Viena'; pg.keyboard.press('End'); assert names()=='Roma,Praga,Viena,Florencia'; pg.keyboard.press('ArrowDown'); assert names()=='Roma,Praga,Viena,Florencia'
+    # tocar el número → flechas ↑ ↓ y Listo
+    pg.evaluate("wz.mv=null; renderWizard()"); pg.click('[data-drag="0"]'); assert pg.evaluate("wz.mv")==0 and pg.query_selector('.stop.moving [data-mvu][disabled]') and pg.get_attribute('[data-drag="0"]','aria-pressed')=='true'
+    pg.screenshot(path=f'shots/{mode}_61mover.png'); aa(pg,'mover')
+    pg.click('[data-mvd]'); pg.click('[data-mvd]'); assert names()=='Praga,Viena,Roma,Florencia' and pg.evaluate("wz.mv")==2
+    pg.click('[data-mvok]'); assert pg.evaluate("wz.mv") is None and pg.query_selector('[data-rm]') and pg.evaluate("document.activeElement.dataset.drag")=='2'
+    # «Dejar el mío» oculta la sugerencia hasta que cambie el orden; «Usar este orden» la aplica
+    pg.evaluate(f"wz.stops={ST4}; renderWizard()"); assert pg.query_selector('#routeSug'); pg.click('#rsNo'); assert not pg.query_selector('#routeSug') and 'Dejaste tu orden' in pg.inner_text('#routeOk')
+    pg.focus('[data-drag="3"]'); pg.keyboard.press('ArrowUp'); assert 'Dejaste' not in pg.inner_text('#stops ~ *:not(#stopLive)') if pg.query_selector('#routeOk') else pg.query_selector('#routeSug')
+    pg.evaluate(f"wz.stops={ST4}; wz.rsNo=null; wz.flex={{on:true,base:wz.stops.map(s=>s.name.length)}}; renderWizard()"); pg.click('#rsUse'); pg.wait_for_timeout(100)
+    assert names()=='Roma,Florencia,Viena,Praga' and not pg.query_selector('#routeSug') and 'lo menos posible' in pg.inner_text('#routeOk')
+    assert pg.evaluate("wz.flex.base.join()")=='4,9,5,5', pg.evaluate("wz.flex.base.join()")
+    pg.evaluate("wz.flex={on:false}")
+    # quitar una ciudad mantiene el resto; con 2 ciudades y origen sigue comparando; sin coordenadas, el botón de siempre
+    pg.click('[data-rm="1"]'); assert names()=='Roma,Viena,Praga'; pg.evaluate("wz.stops.push({name:'Sin ubicar',manual:true,lat:null,lon:null,nights:2}); renderWizard()")
+    assert pg.query_selector('#optRoute') and not pg.query_selector('#routeSug,#routeOk'); pg.click('[data-rm="3"]'); pg.click('[data-mode=uno]'); assert not pg.query_selector('[data-drag]') and pg.query_selector('#stops .num')
+    pg.evaluate(f"wz.mode='varios'; wz.stops={ST4}; renderWizard()"); pg.evaluate("wz.step=1; renderWizard()"); pg.evaluate("wz.step=4; renderWizard()"); pg.wait_for_timeout(150); pg.click('#wNext'); pg.wait_for_selector('.thero', timeout=30000); pg.wait_for_timeout(600)
+    assert pg.evaluate("cur.stops.map(s=>s.name).join()")=='Roma,Praga,Florencia,Viena' and pg.evaluate("['mv','rsNo'].some(k=>k in cur)")==False
+    pg.evaluate("trips=trips.filter(x=>x.id!==cur.id); saveTrips(); cur=null; wz=null; renderHome()"); pg.wait_for_timeout(200)
     print('ERRORS',errs)
     b.close()
